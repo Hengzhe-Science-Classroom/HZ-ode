@@ -1,3 +1,4 @@
+// === Chapter 16: Lyapunov Stability ===
 window.CHAPTERS = window.CHAPTERS || [];
 window.CHAPTERS.push({
     id: 'ch16',
@@ -6,48 +7,49 @@ window.CHAPTERS.push({
     subtitle: 'Stability without solving: the energy method',
     sections: [
         // ================================================================
-        // SECTION 1: Motivation — Stability Without Solutions
+        // SECTION 1: Motivation — Why Not Just Solve?
         // ================================================================
         {
             id: 'sec-motivation',
-            title: 'Stability Without Solutions',
+            title: 'Motivation',
             content: `
-<h2>Stability Without Solutions</h2>
+<h2>Why Not Just Solve?</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">The Central Idea</div>
+    <div class="env-title">The Central Question</div>
     <div class="env-body">
-        <p>A pendulum at rest is stable: small pushes produce small swings. A pencil balanced on its tip is unstable: the slightest nudge causes it to fall. But to <em>prove</em> these statements rigorously, do we need to solve the differential equation first?</p>
-        <p>Lyapunov's answer, published in 1892, is a resounding <strong>no</strong>. His method uses an auxiliary function — an energy-like quantity — to certify stability without ever finding the solution.</p>
+        <p>You push a ball slightly away from the bottom of a bowl. It rolls back. You push a ball off the top of a hill. It rolls away. In both cases you know what happens without computing the exact trajectory. Can we do the same for differential equations?</p>
     </div>
 </div>
 
-<p>Consider a nonlinear system \\(\\dot{x} = f(x)\\) with an equilibrium at the origin \\(f(0) = 0\\). Solving this system explicitly is often impossible. Yet questions about what happens <em>near</em> the origin are fundamental to engineering, physics, and control theory.</p>
+<p>Throughout the previous chapters we developed tools for solving ODEs: separation, integrating factors, matrix exponentials, power series. For linear systems \\(\\mathbf{x}' = A\\mathbf{x}\\), eigenvalues determine everything. But most real systems are nonlinear, and most nonlinear equations cannot be solved in closed form.</p>
 
-<h3>Why Classical Linearization Is Not Enough</h3>
+<p>In Chapter 15 we saw that linearization gives local information near equilibria. But linearization has blind spots: when the Jacobian has eigenvalues on the imaginary axis, the nonlinear terms decide stability, and linearization is inconclusive.</p>
 
-<p>Chapter 15 showed that the Jacobian at an equilibrium determines local behavior when eigenvalues have nonzero real part. But linearization fails in two important cases:</p>
-<ul>
-    <li><strong>Center case:</strong> if eigenvalues are purely imaginary, the linearization cannot distinguish a stable center from a spiraling attractor.</li>
-    <li><strong>Global behavior:</strong> the Jacobian only captures an infinitesimally small neighborhood; Lyapunov's method can certify stability over a large region.</li>
-</ul>
+<p>Aleksandr Mikhailovich Lyapunov (1857-1918) discovered a different approach in his 1892 doctoral thesis. The idea is beautifully physical: instead of finding the trajectory, find a <strong>quantity that decreases along every trajectory</strong>. If such a quantity exists and behaves like "energy," the system must be approaching equilibrium, just as a ball in a bowl must settle to the bottom when friction dissipates energy.</p>
+
+<div class="env-block remark">
+    <div class="env-title">Historical Note</div>
+    <div class="env-body">
+        <p>Lyapunov's 1892 thesis "The General Problem of the Stability of Motion" was originally in Russian. It was translated into French in 1907 and not widely available in English until the 1960s. His methods became foundational in control theory, aerospace engineering, and nonlinear dynamics.</p>
+    </div>
+</div>
 
 <h3>The Energy Analogy</h3>
 
-<p>The physical intuition is simple. If a mechanical system has a total energy \\(E(x)\\) that is always <em>decreasing</em> along solutions, the system must be approaching the equilibrium where \\(E = 0\\). Lyapunov's stroke of genius was to generalize "energy" to any function with the right properties, freeing the method from any physical interpretation.</p>
+<p>Consider a damped pendulum with angle \\(\\theta\\) and angular velocity \\(\\omega\\):</p>
 
-<div class="env-block example">
-    <div class="env-title">Motivating Example: Damped Oscillator</div>
-    <div class="env-body">
-        <p>The damped pendulum (small angle) satisfies</p>
-        \\[\\ddot{\\theta} + b\\dot{\\theta} + \\theta = 0, \\quad b > 0.\\]
-        <p>As a system with \\(x_1 = \\theta, x_2 = \\dot{\\theta}\\):</p>
-        \\[\\dot{x}_1 = x_2, \\qquad \\dot{x}_2 = -x_1 - bx_2.\\]
-        <p>The total mechanical energy is \\(E = \\tfrac{1}{2}x_1^2 + \\tfrac{1}{2}x_2^2\\). Computing \\(\\dot{E}\\) along trajectories:</p>
-        \\[\\dot{E} = x_1\\dot{x}_1 + x_2\\dot{x}_2 = x_1 x_2 + x_2(-x_1 - bx_2) = -bx_2^2 \\leq 0.\\]
-        <p>Energy is non-increasing! This alone certifies stability without solving the ODE.</p>
-    </div>
-</div>
+\\[
+\\theta' = \\omega, \\qquad \\omega' = -\\frac{g}{\\ell}\\sin\\theta - \\gamma\\omega.
+\\]
+
+<p>The total energy is \\(E = \\tfrac{1}{2}\\omega^2 + \\tfrac{g}{\\ell}(1 - \\cos\\theta)\\). Computing its time derivative:</p>
+
+\\[
+\\frac{dE}{dt} = \\omega\\omega' + \\frac{g}{\\ell}\\sin\\theta \\cdot \\theta' = \\omega\\bigl(-\\tfrac{g}{\\ell}\\sin\\theta - \\gamma\\omega\\bigr) + \\frac{g}{\\ell}\\sin\\theta \\cdot \\omega = -\\gamma\\omega^2 \\le 0.
+\\]
+
+<p>Energy never increases. Since \\(E \\ge 0\\) and \\(\\dot{E} \\le 0\\), the system cannot wander forever; it must approach a state where \\(\\dot{E} = 0\\). We deduced stability without ever solving the nonlinear equation. This is the Lyapunov method.</p>
 
 <div class="viz-placeholder" data-viz="viz-stability-types"></div>
 `,
@@ -55,211 +57,301 @@ window.CHAPTERS.push({
                 {
                     id: 'viz-stability-types',
                     title: 'Three Types of Stability',
-                    description: 'Compare stable (orbits remain close), asymptotically stable (orbits converge), and unstable (orbits escape) equilibria. Press Play to animate trajectories from the same initial conditions.',
+                    description: 'Compare stable, asymptotically stable, and unstable equilibria. Trajectories are launched from nearby initial conditions. Drag the initial point to explore.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 600, height: 380, originX: 300, originY: 190, scale: 60 });
+                        var viz = new VizEngine(body, { width: 560, height: 380, scale: 55, originX: 280, originY: 200 });
+                        var mode = 0; // 0=stable, 1=asymp stable, 2=unstable
+                        var labels = ['Stable (center)', 'Asymptotically Stable (spiral sink)', 'Unstable (spiral source)'];
+                        var modeBtn = VizEngine.createButton(controls, labels[0], function() {
+                            mode = (mode + 1) % 3;
+                            modeBtn.textContent = labels[mode];
+                            trails = []; initTrails();
+                        });
 
-                        var t = 0;
-                        var playing = false;
-                        var type = 'stable';
+                        var trails = [];
+                        var nTrails = 8;
 
-                        var typeBtn = VizEngine.createButton(controls, 'Stable', function() {
-                            type = 'stable'; typeBtn.textContent = 'Stable'; asymBtn.style.background = '#1a1a40'; unstBtn.style.background = '#1a1a40'; typeBtn.style.background = '#2a2a60';
-                            t = 0;
-                        });
-                        var asymBtn = VizEngine.createButton(controls, 'Asymp. Stable', function() {
-                            type = 'asym'; asymBtn.textContent = 'Asymp. Stable'; typeBtn.style.background = '#1a1a40'; unstBtn.style.background = '#1a1a40'; asymBtn.style.background = '#2a2a60';
-                            t = 0;
-                        });
-                        var unstBtn = VizEngine.createButton(controls, 'Unstable', function() {
-                            type = 'unstable'; unstBtn.textContent = 'Unstable'; typeBtn.style.background = '#1a1a40'; asymBtn.style.background = '#1a1a40'; unstBtn.style.background = '#2a2a60';
-                            t = 0;
-                        });
-                        var playBtn = VizEngine.createButton(controls, 'Play', function() {
-                            playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play';
-                        });
-                        typeBtn.style.background = '#2a2a60';
-
-                        // Runge-Kutta step
-                        function rk4(f, x, dt) {
-                            var k1 = f(x);
-                            var k2 = f([x[0] + dt/2*k1[0], x[1] + dt/2*k1[1]]);
-                            var k3 = f([x[0] + dt/2*k2[0], x[1] + dt/2*k2[1]]);
-                            var k4 = f([x[0] + dt*k3[0], x[1] + dt*k3[1]]);
-                            return [x[0] + dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    x[1] + dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+                        function field(x, y) {
+                            if (mode === 0) return [-y, x]; // center
+                            if (mode === 1) return [-0.15 * x - y, x - 0.15 * y]; // spiral sink
+                            return [0.15 * x - y, x + 0.15 * y]; // spiral source
                         }
 
-                        function getSystem(tp) {
-                            if (tp === 'stable')   return function(x) { return [-x[1], x[0]]; };          // pure rotation
-                            if (tp === 'asym')     return function(x) { return [-x[0]-0.4*x[1], x[0]-0.4*x[1]]; }; // spiral in
-                            if (tp === 'unstable') return function(x) { return [x[0]+0.2*x[1], -0.2*x[0]+x[1]]; }; // spiral out
-                        }
-
-                        // Pre-compute background trajectories
-                        function trailFor(tp, x0, steps) {
-                            var f = getSystem(tp);
-                            var pts = [x0.slice()];
-                            var x = x0.slice();
-                            for (var i = 0; i < steps; i++) {
-                                x = rk4(f, x, 0.04);
-                                if (!isFinite(x[0]) || !isFinite(x[1]) || Math.sqrt(x[0]*x[0]+x[1]*x[1]) > 5) break;
-                                pts.push(x.slice());
+                        function initTrails() {
+                            trails = [];
+                            for (var i = 0; i < nTrails; i++) {
+                                var ang = 2 * Math.PI * i / nTrails;
+                                var r0 = 1.5;
+                                trails.push({ pts: [{ x: r0 * Math.cos(ang), y: r0 * Math.sin(ang) }] });
                             }
-                            return pts;
+                        }
+                        initTrails();
+
+                        function step(trail) {
+                            var last = trail.pts[trail.pts.length - 1];
+                            var dt = 0.02;
+                            var f = field(last.x, last.y);
+                            var nx = last.x + f[0] * dt;
+                            var ny = last.y + f[1] * dt;
+                            if (Math.abs(nx) > 5 || Math.abs(ny) > 5) return;
+                            trail.pts.push({ x: nx, y: ny });
+                            if (trail.pts.length > 600) trail.pts.shift();
                         }
 
-                        var inits = [[0.8, 0.2], [-0.6, 0.6], [0.3, -0.7]];
-                        var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange];
-                        var maxSteps = 120;
-
-                        function draw(ts) {
-                            if (playing) t += 0.5;
+                        viz.animate(function() {
                             viz.clear();
-                            viz.drawGrid(0.5);
+                            viz.drawGrid();
                             viz.drawAxes();
 
-                            var f = getSystem(type);
-                            var stepShow = Math.min(Math.floor(t), maxSteps);
-
-                            // Draw full faint trail
-                            for (var ci = 0; ci < inits.length; ci++) {
-                                var trail = trailFor(type, inits[ci], maxSteps);
-                                if (trail.length < 2) continue;
-                                var ctx = viz.ctx;
-                                ctx.strokeStyle = colors[ci] + '33';
-                                ctx.lineWidth = 1;
-                                ctx.beginPath();
-                                for (var pi = 0; pi < trail.length; pi++) {
-                                    var sc = viz.toScreen(trail[pi][0], trail[pi][1]);
-                                    if (pi === 0) ctx.moveTo(sc[0], sc[1]); else ctx.lineTo(sc[0], sc[1]);
+                            // draw flow arrows in background
+                            var ctx = viz.ctx;
+                            for (var gx = -4; gx <= 4; gx += 1) {
+                                for (var gy = -3; gy <= 3; gy += 1) {
+                                    if (gx === 0 && gy === 0) continue;
+                                    var f = field(gx, gy);
+                                    var len = Math.sqrt(f[0] * f[0] + f[1] * f[1]);
+                                    if (len < 0.001) continue;
+                                    var sc = 0.3 / len;
+                                    var ax = gx, ay = gy;
+                                    var bx = gx + f[0] * sc, by = gy + f[1] * sc;
+                                    var sa = viz.toScreen(ax, ay), sb = viz.toScreen(bx, by);
+                                    ctx.strokeStyle = viz.colors.text + '44';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath(); ctx.moveTo(sa[0], sa[1]); ctx.lineTo(sb[0], sb[1]); ctx.stroke();
+                                    // arrowhead
+                                    var angle = Math.atan2(sb[1] - sa[1], sb[0] - sa[0]);
+                                    ctx.fillStyle = viz.colors.text + '44';
+                                    ctx.beginPath();
+                                    ctx.moveTo(sb[0], sb[1]);
+                                    ctx.lineTo(sb[0] - 5 * Math.cos(angle - 0.4), sb[1] - 5 * Math.sin(angle - 0.4));
+                                    ctx.lineTo(sb[0] - 5 * Math.cos(angle + 0.4), sb[1] - 5 * Math.sin(angle + 0.4));
+                                    ctx.closePath(); ctx.fill();
                                 }
-                                ctx.stroke();
                             }
 
-                            // Draw animated portion
-                            for (var ci = 0; ci < inits.length; ci++) {
-                                var trail = trailFor(type, inits[ci], stepShow);
-                                if (trail.length < 2) continue;
-                                var ctx = viz.ctx;
-                                ctx.strokeStyle = colors[ci];
+                            // advance trails
+                            for (var t = 0; t < trails.length; t++) {
+                                for (var s = 0; s < 3; s++) step(trails[t]);
+                            }
+
+                            // draw trails
+                            var trailColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.green,
+                                               viz.colors.purple, viz.colors.pink, viz.colors.yellow, viz.colors.red];
+                            for (var t = 0; t < trails.length; t++) {
+                                var pts = trails[t].pts;
+                                if (pts.length < 2) continue;
+                                ctx.strokeStyle = trailColors[t % trailColors.length];
                                 ctx.lineWidth = 2;
                                 ctx.beginPath();
-                                for (var pi = 0; pi < trail.length; pi++) {
-                                    var sc = viz.toScreen(trail[pi][0], trail[pi][1]);
-                                    if (pi === 0) ctx.moveTo(sc[0], sc[1]); else ctx.lineTo(sc[0], sc[1]);
+                                var sp = viz.toScreen(pts[0].x, pts[0].y);
+                                ctx.moveTo(sp[0], sp[1]);
+                                for (var j = 1; j < pts.length; j++) {
+                                    sp = viz.toScreen(pts[j].x, pts[j].y);
+                                    ctx.lineTo(sp[0], sp[1]);
                                 }
                                 ctx.stroke();
                                 // head dot
-                                var last = trail[trail.length - 1];
-                                viz.drawPoint(last[0], last[1], colors[ci], null, 5);
-                                // initial dot
-                                viz.drawPoint(inits[ci][0], inits[ci][1], colors[ci] + '88', null, 4);
+                                var head = pts[pts.length - 1];
+                                viz.drawPoint(head.x, head.y, trailColors[t % trailColors.length], null, 4);
                             }
 
-                            // Equilibrium
                             viz.drawPoint(0, 0, viz.colors.white, null, 6);
-
-                            // Label
-                            var label = type === 'stable' ? 'Stable (orbits stay close)' :
-                                        type === 'asym'   ? 'Asymptotically Stable (converge)' :
-                                                            'Unstable (escape)';
-                            var col = type === 'stable' ? viz.colors.blue :
-                                      type === 'asym'   ? viz.colors.teal : viz.colors.red;
-                            viz.screenText(label, viz.width/2, 22, col, 14);
-                            viz.screenText('Equilibrium at origin', viz.originX + 10, viz.originY - 10, viz.colors.text, 11, 'left');
-                        }
-
-                        viz.animate(draw);
+                            viz.screenText(labels[mode], viz.width / 2, 20, viz.colors.white, 14);
+                        });
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'Consider \\(\\dot{x} = -x^3\\). Is the origin stable, asymptotically stable, or unstable? Explain informally using the sign of \\(\\dot{x}\\).',
-                    hint: 'Check: when \\(x > 0\\) is \\(\\dot{x}\\) positive or negative? What about \\(x < 0\\)?',
-                    solution: 'When \\(x > 0\\), \\(\\dot{x} = -x^3 < 0\\), so solutions decrease toward zero. When \\(x < 0\\), \\(\\dot{x} = -x^3 > 0\\), so solutions increase toward zero. Hence the origin is asymptotically stable. (A Lyapunov function \\(V = x^2\\) confirms this: \\(\\dot{V} = 2x(-x^3) = -2x^4 < 0\\) for \\(x \\neq 0\\).)'
+                    question: 'For the undamped pendulum (\\(\\gamma = 0\\)), compute \\(dE/dt\\) where \\(E = \\frac{1}{2}\\omega^2 + \\frac{g}{\\ell}(1-\\cos\\theta)\\). What does this tell you about stability versus asymptotic stability?',
+                    hint: 'Repeat the chain rule calculation from the section, but set \\(\\gamma = 0\\).',
+                    solution: 'With \\(\\gamma = 0\\): \\(\\dot{E} = \\omega(-\\frac{g}{\\ell}\\sin\\theta) + \\frac{g}{\\ell}\\sin\\theta \\cdot \\omega = 0\\). Energy is exactly conserved, so trajectories stay on level curves of \\(E\\). The origin is stable (nearby trajectories stay nearby on closed orbits) but not asymptotically stable (they never converge to the origin).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 2: Stability Definitions
+        // SECTION 2: Definitions of Stability
         // ================================================================
         {
             id: 'sec-definitions',
             title: 'Stability Definitions',
             content: `
-<h2>Stability Definitions</h2>
+<h2>Definitions: Stable, Asymptotically Stable, Unstable</h2>
 
-<p>We work with the autonomous system</p>
-\\[\\dot{x} = f(x), \\quad x \\in \\mathbb{R}^n,\\]
-<p>where \\(f: D \\to \\mathbb{R}^n\\) is continuously differentiable on an open set \\(D\\) containing the origin, and \\(f(0) = 0\\). We write \\(\\phi(t; x_0)\\) for the solution starting at \\(x_0\\).</p>
+<p>Consider the autonomous system \\(\\mathbf{x}' = \\mathbf{f}(\\mathbf{x})\\) with an equilibrium at the origin: \\(\\mathbf{f}(\\mathbf{0}) = \\mathbf{0}\\). (Any equilibrium can be shifted to the origin by a change of coordinates.)</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition 16.1 (Stable in the Sense of Lyapunov)</div>
+    <div class="env-title">Definition 16.1 (Stability in the sense of Lyapunov)</div>
     <div class="env-body">
-        <p>The equilibrium \\(x = 0\\) is <strong>stable in the sense of Lyapunov</strong> (simply, <em>stable</em>) if for every \\(\\varepsilon > 0\\) there exists \\(\\delta > 0\\) such that</p>
-        \\[\\|x_0\\| < \\delta \\implies \\|\\phi(t; x_0)\\| < \\varepsilon \\text{ for all } t \\geq 0.\\]
-        <p>Informally: trajectories starting close stay close.</p>
+        <p>The equilibrium \\(\\mathbf{x}^* = \\mathbf{0}\\) is <strong>stable</strong> if for every \\(\\varepsilon > 0\\), there exists \\(\\delta > 0\\) such that</p>
+        \\[
+        \\|\\mathbf{x}(0)\\| < \\delta \\implies \\|\\mathbf{x}(t)\\| < \\varepsilon \\quad \\text{for all } t \\ge 0.
+        \\]
     </div>
 </div>
 
+<p>In words: trajectories starting close enough to the origin stay close forever. This is the \\(\\varepsilon\\)-\\(\\delta\\) game from analysis, now applied to solution trajectories rather than function values.</p>
+
 <div class="env-block definition">
-    <div class="env-title">Definition 16.2 (Asymptotically Stable)</div>
+    <div class="env-title">Definition 16.2 (Asymptotic stability)</div>
     <div class="env-body">
-        <p>The equilibrium \\(x = 0\\) is <strong>asymptotically stable</strong> if it is stable <em>and</em> there exists \\(\\delta_0 > 0\\) such that</p>
-        \\[\\|x_0\\| < \\delta_0 \\implies \\lim_{t \\to \\infty} \\phi(t; x_0) = 0.\\]
-        <p>Informally: trajectories starting close stay close <em>and</em> eventually converge to the origin.</p>
+        <p>The equilibrium \\(\\mathbf{0}\\) is <strong>asymptotically stable</strong> if it is stable and additionally there exists \\(\\delta > 0\\) such that</p>
+        \\[
+        \\|\\mathbf{x}(0)\\| < \\delta \\implies \\lim_{t \\to \\infty} \\mathbf{x}(t) = \\mathbf{0}.
+        \\]
     </div>
 </div>
 
+<p>Asymptotic stability = stability + convergence. The trajectory not only stays close but actually approaches the equilibrium.</p>
+
 <div class="env-block definition">
-    <div class="env-title">Definition 16.3 (Unstable)</div>
+    <div class="env-title">Definition 16.3 (Instability)</div>
     <div class="env-body">
-        <p>The equilibrium \\(x = 0\\) is <strong>unstable</strong> if it is not stable: there exists \\(\\varepsilon > 0\\) such that for every \\(\\delta > 0\\) there is some \\(x_0\\) with \\(\\|x_0\\| < \\delta\\) and some \\(t^* \\geq 0\\) with</p>
-        \\[\\|\\phi(t^*; x_0)\\| \\geq \\varepsilon.\\]
+        <p>The equilibrium \\(\\mathbf{0}\\) is <strong>unstable</strong> if it is not stable: there exists \\(\\varepsilon > 0\\) such that for every \\(\\delta > 0\\), some trajectory starting within distance \\(\\delta\\) eventually reaches distance \\(\\varepsilon\\).</p>
     </div>
 </div>
 
-<h3>Hierarchy of Stability</h3>
+<h3>The Hierarchy</h3>
 
-<p>The three notions are strictly ordered:</p>
-\\[\\text{asymptotically stable} \\implies \\text{stable} \\implies \\text{not unstable}.\\]
-<p>A <strong>center</strong> (purely imaginary eigenvalues in linear systems) is stable but <em>not</em> asymptotically stable: orbits remain on fixed curves and never converge.</p>
+<p>The relationship is strict:</p>
+\\[
+\\text{asymptotically stable} \\implies \\text{stable} \\implies \\text{not unstable}.
+\\]
+<p>The converses fail. A center (like the undamped pendulum) is stable but not asymptotically stable. An equilibrium can be unstable in dramatically different ways (saddle, source, or degenerate cases).</p>
+
+<div class="env-block example">
+    <div class="env-title">Example: Linear Systems</div>
+    <div class="env-body">
+        <p>For \\(\\mathbf{x}' = A\\mathbf{x}\\):</p>
+        <ul>
+            <li><strong>Asymptotically stable</strong> iff all eigenvalues have \\(\\operatorname{Re}(\\lambda) < 0\\).</li>
+            <li><strong>Stable</strong> (not asymp.) iff all eigenvalues have \\(\\operatorname{Re}(\\lambda) \\le 0\\) and those with \\(\\operatorname{Re}(\\lambda) = 0\\) have simple elementary divisors (e.g., centers).</li>
+            <li><strong>Unstable</strong> iff any eigenvalue has \\(\\operatorname{Re}(\\lambda) > 0\\).</li>
+        </ul>
+    </div>
+</div>
 
 <div class="env-block remark">
     <div class="env-title">Global vs. Local</div>
     <div class="env-body">
-        <p>Asymptotic stability is a <em>local</em> concept unless further qualified. The equilibrium is <strong>globally asymptotically stable</strong> (GAS) if \\(\\delta_0\\) can be taken to be \\(+\\infty\\) — every trajectory converges to the origin regardless of initial condition.</p>
+        <p>The definitions above are <em>local</em>: they concern trajectories starting near the equilibrium. When \\(\\delta\\) can be taken arbitrarily large (all trajectories converge), we say the equilibrium is <strong>globally asymptotically stable</strong>. Proving global stability is much harder and requires Lyapunov functions valid on all of \\(\\mathbb{R}^n\\).</p>
     </div>
 </div>
 
-<div class="env-block example">
-    <div class="env-title">Example: Linear Classification Revisited</div>
-    <div class="env-body">
-        <p>For \\(\\dot{x} = Ax\\), the stability of the origin depends on the eigenvalues of \\(A\\):</p>
-        <ul>
-            <li>All eigenvalues have negative real part: asymptotically stable.</li>
-            <li>All eigenvalues have non-positive real part, purely imaginary ones are non-defective: stable (but not asymptotically stable if any imaginary eigenvalue exists).</li>
-            <li>Any eigenvalue has positive real part: unstable.</li>
-        </ul>
-        <p>Lyapunov theory extends these ideas to nonlinear systems.</p>
-    </div>
-</div>
+<div class="viz-placeholder" data-viz="viz-lyapunov-function"></div>
 `,
-            visualizations: [],
+            visualizations: [
+                {
+                    id: 'viz-lyapunov-function',
+                    title: 'Lyapunov Function as a 3D Surface',
+                    description: 'The Lyapunov function \\(V(x,y) = x^2 + y^2\\) forms a bowl over the phase plane. Trajectories of a stable system descend along the surface. The heatmap shows \\(V\\); trajectories move toward lower values.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 70, originX: 280, originY: 200 });
+
+                        var damping = 0.3;
+                        VizEngine.createSlider(controls, 'Damping', 0, 1, damping, 0.05, function(v) {
+                            damping = v; trails = []; initTrails();
+                        });
+
+                        var trails = [];
+                        function initTrails() {
+                            trails = [];
+                            for (var i = 0; i < 6; i++) {
+                                var ang = 2 * Math.PI * i / 6;
+                                var r0 = 2.5;
+                                trails.push([{ x: r0 * Math.cos(ang), y: r0 * Math.sin(ang) }]);
+                            }
+                        }
+                        initTrails();
+
+                        function field(x, y) {
+                            return [-damping * x - y, x - damping * y];
+                        }
+
+                        viz.animate(function() {
+                            viz.clear();
+                            var ctx = viz.ctx;
+
+                            // draw V as heatmap (manual)
+                            var range = 3.5;
+                            var step = 4;
+                            for (var px = 0; px < viz.width; px += step) {
+                                for (var py = 0; py < viz.height; py += step) {
+                                    var mx = (px - viz.originX) / viz.scale;
+                                    var my = (viz.originY - py) / viz.scale;
+                                    var V = mx * mx + my * my;
+                                    var t = Math.min(1, V / (range * range));
+                                    // dark blue to teal gradient
+                                    var r = Math.round(12 + t * 30);
+                                    var g = Math.round(12 + t * 80);
+                                    var b = Math.round(32 + t * 100);
+                                    ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+                                    ctx.fillRect(px, py, step, step);
+                                }
+                            }
+
+                            // level curves of V
+                            ctx.strokeStyle = viz.colors.text + '33';
+                            ctx.lineWidth = 0.7;
+                            for (var lv = 0.5; lv <= 3; lv += 0.5) {
+                                var rad = Math.sqrt(lv);
+                                var sc = viz.toScreen(0, 0);
+                                ctx.beginPath();
+                                ctx.arc(sc[0], sc[1], rad * viz.scale, 0, 2 * Math.PI);
+                                ctx.stroke();
+                            }
+
+                            viz.drawAxes();
+
+                            // advance and draw trails
+                            var trailColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange,
+                                               viz.colors.green, viz.colors.purple, viz.colors.pink];
+                            for (var t = 0; t < trails.length; t++) {
+                                var tr = trails[t];
+                                var last = tr[tr.length - 1];
+                                var dt = 0.02;
+                                for (var s = 0; s < 3; s++) {
+                                    var f = field(last.x, last.y);
+                                    var nx = last.x + f[0] * dt;
+                                    var ny = last.y + f[1] * dt;
+                                    if (Math.abs(nx) < 10 && Math.abs(ny) < 10) {
+                                        tr.push({ x: nx, y: ny });
+                                        last = tr[tr.length - 1];
+                                    }
+                                    if (tr.length > 800) tr.shift();
+                                }
+
+                                ctx.strokeStyle = trailColors[t % trailColors.length];
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                var sp = viz.toScreen(tr[0].x, tr[0].y);
+                                ctx.moveTo(sp[0], sp[1]);
+                                for (var j = 1; j < tr.length; j++) {
+                                    sp = viz.toScreen(tr[j].x, tr[j].y);
+                                    ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+
+                                var head = tr[tr.length - 1];
+                                viz.drawPoint(head.x, head.y, trailColors[t % trailColors.length], null, 4);
+                            }
+
+                            viz.drawPoint(0, 0, viz.colors.white, null, 5);
+                            viz.screenText('V(x,y) = x\u00B2 + y\u00B2', viz.width / 2, 20, viz.colors.white, 13);
+                            var Vdot = damping > 0.001 ? '\u1E7E < 0 (asymp. stable)' : '\u1E7E = 0 (stable)';
+                            viz.screenText(Vdot, viz.width / 2, viz.height - 15, viz.colors.teal, 12);
+                        });
+                        return viz;
+                    }
+                }
+            ],
             exercises: [
                 {
-                    question: 'For the linear system \\(\\dot{x}_1 = -2x_1,\\ \\dot{x}_2 = -3x_2\\), classify the origin. What is the explicit solution \\(\\phi(t;x_0)\\)?',
-                    hint: 'The system is decoupled. Each equation is a scalar linear ODE.',
-                    solution: 'The solution is \\(x_1(t) = x_{10}e^{-2t},\\ x_2(t) = x_{20}e^{-3t}\\). Since both components decay exponentially to zero for any initial condition, the origin is globally asymptotically stable. Eigenvalues are \\(-2\\) and \\(-3\\), both negative.'
-                },
-                {
-                    question: 'For the center \\(\\dot{x}_1 = -x_2,\\ \\dot{x}_2 = x_1\\), show that \\(x_1(t)^2 + x_2(t)^2\\) is constant. What does this imply for stability?',
-                    hint: 'Differentiate \\(r^2 = x_1^2 + x_2^2\\) with respect to \\(t\\) using the given equations.',
-                    solution: '\\(\\frac{d}{dt}(x_1^2+x_2^2) = 2x_1\\dot{x}_1 + 2x_2\\dot{x}_2 = 2x_1(-x_2)+2x_2(x_1) = 0\\). So \\(r^2\\) is constant: every trajectory stays on a circle. Given \\(\\varepsilon > 0\\) choose \\(\\delta = \\varepsilon\\); then \\(\\|x_0\\| < \\delta\\) implies \\(\\|\\phi(t;x_0)\\| = \\|x_0\\| < \\varepsilon\\) for all \\(t\\). The origin is <em>stable</em>. But \\(r^2\\) never decreases, so the origin is <em>not</em> asymptotically stable.'
+                    question: 'Show that for \\(\\mathbf{x}\' = A\\mathbf{x}\\) where \\(A = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}\\), the origin is stable but not asymptotically stable. What are the eigenvalues?',
+                    hint: 'Find the eigenvalues of \\(A\\). Recall that purely imaginary eigenvalues give a center.',
+                    solution: 'The eigenvalues are \\(\\lambda = \\pm i\\). Trajectories are circles: \\(x(t) = r\\cos(t+\\phi)\\), \\(y(t) = r\\sin(t+\\phi)\\). Every trajectory stays at constant distance \\(r\\) from the origin, so the origin is stable. But no trajectory converges to \\(\\mathbf{0}\\), so it is not asymptotically stable.'
                 }
             ]
         },
@@ -273,257 +365,169 @@ window.CHAPTERS.push({
             content: `
 <h2>Lyapunov Functions</h2>
 
-<p>The key idea: find a scalar function \\(V: D \\to \\mathbb{R}\\) that acts like a generalized energy. Its time derivative along solutions of \\(\\dot{x} = f(x)\\) is</p>
-\\[\\dot{V}(x) = \\frac{d}{dt}V(\\phi(t;x)) \\Big|_{t=0} = \\nabla V(x) \\cdot f(x) = \\sum_{i=1}^n \\frac{\\partial V}{\\partial x_i} f_i(x).\\]
-<p>No integration or solving is needed: \\(\\dot{V}\\) is computed purely algebraically.</p>
+<p>A Lyapunov function is a "generalized energy" that certifies stability. The idea: find a scalar function that acts like a bowl around the equilibrium and does not increase along trajectories.</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition 16.4 (Lyapunov Function)</div>
+    <div class="env-title">Definition 16.4 (Positive definite function)</div>
     <div class="env-body">
-        <p>A continuously differentiable function \\(V: D \\to \\mathbb{R}\\) is a <strong>Lyapunov function</strong> on a neighborhood \\(U \\subset D\\) of the origin if:</p>
+        <p>A continuously differentiable function \\(V: D \\to \\mathbb{R}\\) defined on an open set \\(D\\) containing the origin is <strong>positive definite</strong> if:</p>
         <ol>
-            <li>\\(V(0) = 0\\) and \\(V(x) > 0\\) for all \\(x \\in U \\setminus \\{0\\}\\)   (positive definite)</li>
-            <li>\\(\\dot{V}(x) \\leq 0\\) for all \\(x \\in U\\)   (non-increasing along trajectories)</li>
+            <li>\\(V(\\mathbf{0}) = 0\\), and</li>
+            <li>\\(V(\\mathbf{x}) > 0\\) for all \\(\\mathbf{x} \\in D \\setminus \\{\\mathbf{0}\\}\\).</li>
         </ol>
-        <p>If additionally \\(\\dot{V}(x) < 0\\) for \\(x \\neq 0\\), then \\(V\\) is a <em>strict</em> Lyapunov function.</p>
+        <p>It is <strong>positive semidefinite</strong> if condition 2 is relaxed to \\(V(\\mathbf{x}) \\ge 0\\).</p>
+    </div>
+</div>
+
+<p>Similarly, \\(V\\) is <strong>negative definite</strong> if \\(-V\\) is positive definite, and <strong>negative semidefinite</strong> if \\(-V\\) is positive semidefinite.</p>
+
+<h3>The Orbital Derivative</h3>
+
+<p>Given the system \\(\\mathbf{x}' = \\mathbf{f}(\\mathbf{x})\\), the <strong>orbital derivative</strong> (or Lie derivative) of \\(V\\) along trajectories is:</p>
+
+\\[
+\\dot{V}(\\mathbf{x}) = \\nabla V(\\mathbf{x}) \\cdot \\mathbf{f}(\\mathbf{x}) = \\sum_{i=1}^{n} \\frac{\\partial V}{\\partial x_i} f_i(\\mathbf{x}).
+\\]
+
+<p>This is computed without solving the ODE. It tells us how \\(V\\) changes along solution curves using only the vector field \\(\\mathbf{f}\\).</p>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 16.1 (Lyapunov's Stability Theorem)</div>
+    <div class="env-body">
+        <p>Let \\(\\mathbf{x}' = \\mathbf{f}(\\mathbf{x})\\) have an equilibrium at \\(\\mathbf{0}\\). Suppose there exists a continuously differentiable, positive definite function \\(V: D \\to \\mathbb{R}\\) on a neighborhood \\(D\\) of \\(\\mathbf{0}\\) such that:</p>
+        <ol>
+            <li>If \\(\\dot{V}(\\mathbf{x}) \\le 0\\) for all \\(\\mathbf{x} \\in D\\), then \\(\\mathbf{0}\\) is <strong>stable</strong>.</li>
+            <li>If \\(\\dot{V}(\\mathbf{x}) < 0\\) for all \\(\\mathbf{x} \\in D \\setminus \\{\\mathbf{0}\\}\\), then \\(\\mathbf{0}\\) is <strong>asymptotically stable</strong>.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="env-block intuition">
+    <div class="env-title">Why This Works</div>
+    <div class="env-body">
+        <p>Think of \\(V\\) as altitude on a topographic map. The level curves \\(\\{V = c\\}\\) are the contour lines. If \\(\\dot{V} \\le 0\\), trajectories never cross from lower to higher contour lines; they can only go downhill or stay level. If \\(\\dot{V} < 0\\), they strictly descend, eventually reaching the bottom at \\(\\mathbf{0}\\).</p>
     </div>
 </div>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 16.1 (Lyapunov Stability Theorem)</div>
+    <div class="env-title">Theorem 16.2 (Lyapunov's Instability Theorem)</div>
     <div class="env-body">
-        <p>Let \\(V\\) be a Lyapunov function on a neighborhood \\(U\\) of the origin for the system \\(\\dot{x} = f(x)\\).</p>
-        <ul>
-            <li>If \\(\\dot{V}(x) \\leq 0\\) on \\(U\\), then the origin is <strong>stable</strong>.</li>
-            <li>If \\(\\dot{V}(x) < 0\\) on \\(U \\setminus \\{0\\}\\), then the origin is <strong>asymptotically stable</strong>.</li>
-        </ul>
+        <p>If there exists a function \\(V\\) with \\(V(\\mathbf{0}) = 0\\) and \\(\\dot{V}\\) positive definite in every neighborhood of \\(\\mathbf{0}\\), and \\(V\\) takes positive values arbitrarily close to \\(\\mathbf{0}\\), then \\(\\mathbf{0}\\) is <strong>unstable</strong>.</p>
     </div>
 </div>
 
-<p><strong>Proof sketch (stability case).</strong> Given \\(\\varepsilon > 0\\), let \\(c = \\min_{\\|x\\| = \\varepsilon} V(x) > 0\\) (minimum on the \\(\\varepsilon\\)-sphere). By continuity of \\(V\\) and \\(V(0)=0\\), choose \\(\\delta\\) so that \\(\\|x\\| < \\delta\\) implies \\(V(x) < c\\). Since \\(\\dot{V} \\leq 0\\), the level sets \\(\\{V \\leq c\\}\\) are positively invariant. A trajectory starting inside \\(\\{V < c\\}\\) stays there, hence inside \\(\\{\\|x\\| < \\varepsilon\\}\\). \\(\\square\\)</p>
+<h3>Common Lyapunov Function Candidates</h3>
 
-<div class="env-block theorem">
-    <div class="env-title">Theorem 16.2 (Global Asymptotic Stability)</div>
-    <div class="env-body">
-        <p>If \\(V: \\mathbb{R}^n \\to \\mathbb{R}\\) satisfies \\(V(0)=0\\), \\(V(x)>0\\) for \\(x \\neq 0\\), \\(\\dot{V}(x) < 0\\) for \\(x \\neq 0\\), and \\(V(x) \\to \\infty\\) as \\(\\|x\\| \\to \\infty\\) (radially unbounded), then the origin is <strong>globally asymptotically stable</strong>.</p>
-    </div>
-</div>
+<p>There is no algorithm for finding Lyapunov functions (it is an art). Common starting points:</p>
+<ul>
+    <li><strong>Quadratic forms</strong>: \\(V(\\mathbf{x}) = \\mathbf{x}^T P \\mathbf{x}\\) where \\(P\\) is positive definite. For linear systems \\(\\mathbf{x}' = A\\mathbf{x}\\), this works when \\(A^T P + PA = -Q\\) for some positive definite \\(Q\\) (the Lyapunov equation).</li>
+    <li><strong>Physical energy</strong>: kinetic + potential energy for mechanical systems.</li>
+    <li><strong>Sum of squares</strong>: \\(V = x_1^2 + x_2^2 + \\cdots\\) is always positive definite; check if \\(\\dot{V}\\) has the right sign.</li>
+    <li><strong>Modified energy</strong>: physical energy plus cross-terms to make \\(\\dot{V}\\) strictly negative.</li>
+</ul>
 
 <div class="env-block example">
-    <div class="env-title">Example: Nonlinear System</div>
+    <div class="env-title">Example: A Nonlinear System</div>
     <div class="env-body">
-        <p>Consider \\(\\dot{x}_1 = -x_1 + 2x_1^2 x_2,\\ \\dot{x}_2 = -x_2\\). Try \\(V = x_1^2 + x_2^2\\).</p>
-        \\[\\dot{V} = 2x_1\\dot{x}_1 + 2x_2\\dot{x}_2 = 2x_1(-x_1+2x_1^2 x_2)+2x_2(-x_2)\\]
-        \\[= -2x_1^2 + 4x_1^3 x_2 - 2x_2^2.\\]
-        <p>Near the origin, the cubic term \\(4x_1^3 x_2\\) is negligible relative to \\(-2x_1^2 - 2x_2^2\\), so \\(\\dot{V} < 0\\) in a sufficiently small ball. The origin is locally asymptotically stable.</p>
+        <p>Consider \\(x' = -x + 2x^2 y\\), \\(y' = -y\\). Try \\(V = x^2 + y^2\\):</p>
+        \\[
+        \\dot{V} = 2x(-x + 2x^2 y) + 2y(-y) = -2x^2 + 4x^3 y - 2y^2.
+        \\]
+        <p>Near the origin where \\(|x|, |y|\\) are small, the cubic term \\(4x^3 y\\) is negligible compared to \\(-2x^2 - 2y^2\\), so \\(\\dot{V} < 0\\) in a neighborhood of \\(\\mathbf{0}\\). The origin is asymptotically stable.</p>
+        <p>More precisely: \\(|4x^3 y| \\le 4|x|^3|y| \\le 2(x^4 + y^2 x^2)\\) by AM-GM. For \\(\\|\\mathbf{x}\\| < r\\) small enough, \\(\\dot{V} < 0\\).</p>
     </div>
 </div>
 
-<div class="env-block remark">
-    <div class="env-title">There Is No Algorithm</div>
-    <div class="env-body">
-        <p>Constructing a Lyapunov function is an art. Common candidates: \\(V = x^TAx\\) (quadratic), \\(V = \\sum |x_i|^p\\), energy functions from physics, and sum-of-squares (SOS) polynomials computed via semidefinite programming. The converse theorems of Massera and Kurzweil guarantee that a smooth Lyapunov function <em>exists</em> for any asymptotically stable equilibrium, but do not say how to find it.</p>
-    </div>
-</div>
-
-<div class="viz-placeholder" data-viz="viz-lyapunov-function"></div>
 <div class="viz-placeholder" data-viz="viz-level-curves-lyapunov"></div>
 `,
             visualizations: [
                 {
-                    id: 'viz-lyapunov-function',
-                    title: 'Lyapunov Function as a 3D Surface',
-                    description: 'The Lyapunov function V(x,y) = x\u00b2 + y\u00b2 is a bowl. Trajectories of the damped system descend this bowl. Drag the slider to change the damping coefficient.',
+                    id: 'viz-level-curves-lyapunov',
+                    title: 'Level Curves and the Vector Field',
+                    description: 'Level curves of \\(V = x^2 + y^2\\). When \\(\\dot{V} < 0\\), the vector field points inward through every level curve. Adjust damping to see the transition from \\(\\dot{V} = 0\\) (tangent to level curves) to \\(\\dot{V} < 0\\) (crossing inward).',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 420, originX: 280, originY: 210, scale: 1 });
-                        var b = 0.5;
-                        VizEngine.createSlider(controls, 'Damping b', 0.05, 2, b, 0.05, function(v) { b = v; });
+                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 60, originX: 280, originY: 200 });
 
-                        // Isometric 3D projection
-                        function proj3D(x, y, z) {
-                            var px = 180 + (x - y) * 55;
-                            var py = 210 - z * 38 + (x + y) * 22;
-                            return [px, py];
+                        var damping = 0.3;
+                        VizEngine.createSlider(controls, 'Damping \u03b3', 0, 1, damping, 0.05, function(v) { damping = v; });
+
+                        function field(x, y) {
+                            return [-damping * x - y, x - damping * y];
                         }
 
-                        function V(x, y) { return x*x + y*y; }
-
-                        function draw(ts) {
+                        viz.animate(function() {
                             viz.clear();
                             var ctx = viz.ctx;
 
-                            // Draw surface grid
-                            var N = 20, range = 1.8;
-                            // Columns back to front (painter's algorithm: i from N to 0)
-                            for (var col = 0; col < 2; col++) {
-                                for (var i = N; i >= 0; i--) {
-                                    for (var j = (col === 0 ? N : 0); col === 0 ? j >= 0 : j <= N; col === 0 ? j-- : j++) {
-                                        break; // We'll do it differently
-                                    }
-                                }
-                            }
-                            // Simple: draw quads sorted by depth
-                            var quads = [];
-                            for (var i = 0; i < N; i++) {
-                                for (var j = 0; j < N; j++) {
-                                    var x0 = -range + i*(2*range/N);
-                                    var y0 = -range + j*(2*range/N);
-                                    var x1 = x0 + 2*range/N, y1 = y0 + 2*range/N;
-                                    var cx = (x0+x1)/2, cy = (y0+y1)/2;
-                                    var depth = cx + cy;
-                                    quads.push({x0,y0,x1,y1,depth});
-                                }
-                            }
-                            quads.sort(function(a,b){ return a.depth - b.depth; });
-
-                            quads.forEach(function(q) {
-                                var z00 = Math.min(V(q.x0,q.y0), 5);
-                                var z10 = Math.min(V(q.x1,q.y0), 5);
-                                var z11 = Math.min(V(q.x1,q.y1), 5);
-                                var z01 = Math.min(V(q.x0,q.y1), 5);
-                                var p00 = proj3D(q.x0, q.y0, z00);
-                                var p10 = proj3D(q.x1, q.y0, z10);
-                                var p11 = proj3D(q.x1, q.y1, z11);
-                                var p01 = proj3D(q.x0, q.y1, z01);
-                                var avgV = (z00+z10+z11+z01)/4;
-                                var t = Math.min(1, avgV / 4);
-                                var r = Math.round(12 + t * 80), g = Math.round(60 + t*40), bl = Math.round(120 - t*60);
-                                ctx.fillStyle = 'rgb('+r+','+g+','+bl+')';
-                                ctx.strokeStyle = '#1a1a40';
-                                ctx.lineWidth = 0.4;
+                            // level curves of V = x^2 + y^2
+                            ctx.strokeStyle = viz.colors.teal + '55';
+                            ctx.lineWidth = 1;
+                            for (var lv = 0.5; lv <= 4; lv += 0.5) {
+                                var rad = Math.sqrt(lv);
+                                var sc = viz.toScreen(0, 0);
                                 ctx.beginPath();
-                                ctx.moveTo(p00[0], p00[1]);
-                                ctx.lineTo(p10[0], p10[1]);
-                                ctx.lineTo(p11[0], p11[1]);
-                                ctx.lineTo(p01[0], p01[1]);
-                                ctx.closePath();
-                                ctx.fill();
+                                ctx.arc(sc[0], sc[1], rad * viz.scale, 0, 2 * Math.PI);
                                 ctx.stroke();
-                            });
-
-                            // Animate a trajectory descending the bowl
-                            var phase = (ts / 2000) % (2 * Math.PI);
-                            var traj = [];
-                            var px = 1.4 * Math.cos(phase), py = 1.0 * Math.sin(phase);
-                            for (var k = 0; k < 60; k++) {
-                                traj.push([px, py]);
-                                // Euler step for damped system: x1'=-x1, x2'=-b*x2
-                                var dt = 0.08;
-                                var nx = px + dt*(-px - b*py);
-                                var ny = py + dt*(px - b*py);
-                                px = nx; py = ny;
                             }
 
-                            ctx.strokeStyle = viz.colors.orange;
-                            ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            for (var k = 0; k < traj.length; k++) {
-                                var z = Math.min(V(traj[k][0], traj[k][1]) + 0.05, 5.2);
-                                var pp = proj3D(traj[k][0], traj[k][1], z);
-                                if (k === 0) ctx.moveTo(pp[0], pp[1]); else ctx.lineTo(pp[0], pp[1]);
-                            }
-                            ctx.stroke();
-                            var last = traj[traj.length-1];
-                            var lz = Math.min(V(last[0],last[1])+0.05, 5.2);
-                            var lp = proj3D(last[0], last[1], lz);
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.beginPath(); ctx.arc(lp[0], lp[1], 5, 0, Math.PI*2); ctx.fill();
-
-                            viz.screenText('V(x,y) = x\u00b2 + y\u00b2 (Lyapunov surface)', viz.width/2, 16, viz.colors.white, 13);
-                            viz.screenText('Orange trajectory descends the bowl \u2192 asymptotically stable', viz.width/2, viz.height - 12, viz.colors.text, 11);
-                        }
-
-                        viz.animate(draw);
-                        return viz;
-                    }
-                },
-                {
-                    id: 'viz-level-curves-lyapunov',
-                    title: 'Level Curves and Trajectory Flow',
-                    description: 'Level curves of V(x,y) = x\u00b2 + y\u00b2 form circles. Trajectories of the damped spiral cross each level curve inward, certifying asymptotic stability. Drag the damping slider.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, originX: 280, originY: 200, scale: 70 });
-                        var b = 0.5;
-                        VizEngine.createSlider(controls, 'Damping b', 0.05, 2, b, 0.05, function(v) { b = v; });
-
-                        function rk4(x, dt) {
-                            function f(s) { return [-s[0] - b*s[1], s[0] - b*s[1]]; }
-                            var k1 = f(x);
-                            var k2 = f([x[0]+dt/2*k1[0], x[1]+dt/2*k1[1]]);
-                            var k3 = f([x[0]+dt/2*k2[0], x[1]+dt/2*k2[1]]);
-                            var k4 = f([x[0]+dt*k3[0], x[1]+dt*k3[1]]);
-                            return [x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
-                        }
-
-                        var t = 0;
-                        var traj = [];
-
-                        function draw(ts) {
-                            t += 0.016;
-                            viz.clear();
-                            viz.drawGrid(0.5);
                             viz.drawAxes();
 
-                            // Draw level curves V = c for several c
-                            var levels = [0.25, 0.5, 1.0, 1.5, 2.0, 2.5];
-                            var lcolors = [viz.colors.purple, viz.colors.blue, viz.colors.teal, viz.colors.green, viz.colors.yellow, viz.colors.orange];
-                            levels.forEach(function(c, ci) {
-                                var r = Math.sqrt(c);
-                                viz.drawCircle(0, 0, r, null, lcolors[ci] + '55', 1.5);
-                                viz.screenText('V='+c, viz.originX + r*viz.scale + 4, viz.originY - 4, lcolors[ci], 10, 'left');
-                            });
+                            // vector field arrows with color indicating dot(V)
+                            for (var gx = -3.5; gx <= 3.5; gx += 0.7) {
+                                for (var gy = -2.5; gy <= 2.5; gy += 0.7) {
+                                    var f = field(gx, gy);
+                                    var len = Math.sqrt(f[0] * f[0] + f[1] * f[1]);
+                                    if (len < 0.001) continue;
+                                    var sc = 0.25 / Math.max(len, 0.5);
+                                    var bx = gx + f[0] * sc, by = gy + f[1] * sc;
+                                    // Vdot = 2x*fx + 2y*fy
+                                    var Vdot = 2 * gx * f[0] + 2 * gy * f[1];
+                                    var col;
+                                    if (Vdot < -0.01) col = viz.colors.teal;
+                                    else if (Vdot > 0.01) col = viz.colors.red;
+                                    else col = viz.colors.yellow;
 
-                            // Compute and draw trajectory
-                            var steps = Math.floor(t / 0.05);
-                            var x = [1.8, 0.5];
-                            var pts = [x.slice()];
-                            for (var k = 0; k < Math.min(steps, 300); k++) {
-                                x = rk4(x, 0.05);
-                                if (Math.sqrt(x[0]*x[0]+x[1]*x[1]) < 0.02) break;
-                                pts.push(x.slice());
-                            }
-
-                            if (pts.length > 1) {
-                                var ctx = viz.ctx;
-                                ctx.strokeStyle = viz.colors.orange;
-                                ctx.lineWidth = 2.5;
-                                ctx.beginPath();
-                                for (var k = 0; k < pts.length; k++) {
-                                    var sc = viz.toScreen(pts[k][0], pts[k][1]);
-                                    if (k === 0) ctx.moveTo(sc[0], sc[1]); else ctx.lineTo(sc[0], sc[1]);
+                                    var sa = viz.toScreen(gx, gy), sb = viz.toScreen(bx, by);
+                                    ctx.strokeStyle = col + 'aa';
+                                    ctx.lineWidth = 1.5;
+                                    ctx.beginPath(); ctx.moveTo(sa[0], sa[1]); ctx.lineTo(sb[0], sb[1]); ctx.stroke();
+                                    var angle = Math.atan2(sb[1] - sa[1], sb[0] - sa[0]);
+                                    ctx.fillStyle = col + 'aa';
+                                    ctx.beginPath();
+                                    ctx.moveTo(sb[0], sb[1]);
+                                    ctx.lineTo(sb[0] - 5 * Math.cos(angle - 0.4), sb[1] - 5 * Math.sin(angle - 0.4));
+                                    ctx.lineTo(sb[0] - 5 * Math.cos(angle + 0.4), sb[1] - 5 * Math.sin(angle + 0.4));
+                                    ctx.closePath(); ctx.fill();
                                 }
-                                ctx.stroke();
-
-                                var last = pts[pts.length-1];
-                                viz.drawPoint(last[0], last[1], viz.colors.orange, null, 5);
                             }
 
-                            // Initial dot
-                            viz.drawPoint(1.8, 0.5, viz.colors.white, 'x\u2080', 5);
-                            viz.drawPoint(0, 0, viz.colors.white, null, 6);
+                            viz.drawPoint(0, 0, viz.colors.white, null, 5);
+                            viz.screenText('Level curves: V = x\u00B2 + y\u00B2', viz.width / 2, 16, viz.colors.white, 13);
 
-                            // V-dot annotation
-                            viz.screenText('\u1E7B = \u2207V\u00b7f = -2bx\u00b2 - 2by\u00b2 = -2b(x\u00b2+y\u00b2) < 0', viz.width/2, viz.height - 18, viz.colors.teal, 12);
-
-                            if (t > 15) t = 0; // loop
-                        }
-
-                        viz.animate(draw);
+                            // Legend
+                            ctx.font = '11px -apple-system,sans-serif';
+                            ctx.textAlign = 'left';
+                            ctx.fillStyle = viz.colors.teal; ctx.fillRect(10, viz.height - 50, 10, 10);
+                            ctx.fillText('\u1E7E < 0 (inward)', 24, viz.height - 41);
+                            ctx.fillStyle = viz.colors.yellow; ctx.fillRect(10, viz.height - 35, 10, 10);
+                            ctx.fillText('\u1E7E \u2248 0 (tangent)', 24, viz.height - 26);
+                            ctx.fillStyle = viz.colors.red; ctx.fillRect(10, viz.height - 20, 10, 10);
+                            ctx.fillText('\u1E7E > 0 (outward)', 24, viz.height - 11);
+                        });
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'For the system \\(\\dot{x}_1 = -x_1^3,\\ \\dot{x}_2 = -x_2^3\\), use \\(V = x_1^2 + x_2^2\\) to prove asymptotic stability.',
-                    hint: 'Compute \\(\\dot{V} = 2x_1\\dot{x}_1 + 2x_2\\dot{x}_2\\) and determine its sign.',
-                    solution: '\\(\\dot{V} = 2x_1(-x_1^3) + 2x_2(-x_2^3) = -2x_1^4 - 2x_2^4\\). This is strictly negative for \\((x_1, x_2) \\neq (0,0)\\), and \\(V\\) is radially unbounded. By Theorem 16.2, the origin is globally asymptotically stable.'
+                    question: 'For the system \\(x\' = -x^3\\), \\(y\' = -y^3\\), show that \\(V = x^2 + y^2\\) is a Lyapunov function proving asymptotic stability of the origin.',
+                    hint: 'Compute \\(\\dot{V} = 2x \\cdot x\' + 2y \\cdot y\'\\) and check the sign.',
+                    solution: '\\(\\dot{V} = 2x(-x^3) + 2y(-y^3) = -2x^4 - 2y^4 < 0\\) for \\((x,y) \\neq (0,0)\\). Since \\(V > 0\\) and \\(\\dot{V} < 0\\) away from the origin, the origin is asymptotically stable by Lyapunov\'s theorem.'
                 },
                 {
-                    question: 'For \\(\\dot{x}_1 = x_2,\\ \\dot{x}_2 = -x_1 - x_2^3\\), try \\(V = x_1^2 + x_2^2\\). Compute \\(\\dot{V}\\) and classify the origin.',
-                    hint: 'Note that \\(\\dot{V}\\) may vanish on part of the phase plane. Which theorem applies?',
-                    solution: '\\(\\dot{V} = 2x_1 x_2 + 2x_2(-x_1 - x_2^3) = 2x_1 x_2 - 2x_1 x_2 - 2x_2^4 = -2x_2^4 \\leq 0\\). Since \\(\\dot{V} = 0\\) only on the \\(x_1\\)-axis (\\(x_2 = 0\\)) rather than at the origin alone, this gives stability but not immediately asymptotic stability from Theorem 16.1. LaSalle\'s invariance principle (next section) closes the gap.'
+                    question: 'For the linear system \\(\\mathbf{x}\' = A\\mathbf{x}\\) with \\(A = \\begin{pmatrix} -1 & 2 \\\\ 0 & -3 \\end{pmatrix}\\), try \\(V = x^2 + y^2\\). Compute \\(\\dot{V}\\). Is \\(\\dot{V}\\) negative definite?',
+                    hint: 'Use \\(\\dot{V} = 2x(-x+2y) + 2y(-3y) = -2x^2 + 4xy - 6y^2\\). Check if this quadratic form is negative definite.',
+                    solution: '\\(\\dot{V} = -2x^2 + 4xy - 6y^2\\). The associated matrix is \\(\\begin{pmatrix} -2 & 2 \\\\ 2 & -6 \\end{pmatrix}\\). Eigenvalues: trace \\(= -8 < 0\\), det \\(= 12 - 4 = 8 > 0\\), so both eigenvalues are negative. Hence \\(\\dot{V}\\) is negative definite, proving asymptotic stability. (Consistent with eigenvalues of \\(A\\) being \\(-1, -3\\), both negative.)'
                 }
             ]
         },
@@ -537,39 +541,36 @@ window.CHAPTERS.push({
             content: `
 <h2>LaSalle's Invariance Principle</h2>
 
-<p>Theorem 16.1 requires \\(\\dot{V} < 0\\) strictly for asymptotic stability. But in many physical systems, \\(\\dot{V} = 0\\) on a set of positive measure (e.g., a damped system where dissipation vanishes when velocity is zero). LaSalle's principle handles precisely this case.</p>
+<p>Lyapunov's theorem requires \\(\\dot{V} < 0\\) everywhere (except the origin) for asymptotic stability. But many natural Lyapunov functions only give \\(\\dot{V} \\le 0\\), with \\(\\dot{V} = 0\\) on a set larger than just the origin. The damped pendulum is a perfect example: \\(\\dot{E} = -\\gamma\\omega^2 = 0\\) whenever \\(\\omega = 0\\), regardless of \\(\\theta\\).</p>
 
-<div class="env-block definition">
-    <div class="env-title">Definition 16.5 (Positively Invariant Set)</div>
-    <div class="env-body">
-        <p>A set \\(S \\subset D\\) is <strong>positively invariant</strong> for \\(\\dot{x} = f(x)\\) if for every \\(x_0 \\in S\\), the solution \\(\\phi(t; x_0) \\in S\\) for all \\(t \\geq 0\\).</p>
-    </div>
-</div>
+<p>Does \\(\\dot{V} = 0\\) on a set mean we cannot conclude asymptotic stability? Not necessarily. LaSalle's invariance principle shows that what matters is not where \\(\\dot{V} = 0\\) pointwise, but what trajectories can stay entirely within that set.</p>
 
 <div class="env-block theorem">
     <div class="env-title">Theorem 16.3 (LaSalle's Invariance Principle)</div>
     <div class="env-body">
-        <p>Let \\(\\Omega \\subset D\\) be a compact positively invariant set. Let \\(V: D \\to \\mathbb{R}\\) be continuously differentiable with \\(\\dot{V}(x) \\leq 0\\) on \\(\\Omega\\). Define</p>
-        \\[E = \\{x \\in \\Omega : \\dot{V}(x) = 0\\}\\]
-        <p>and let \\(M\\) be the largest positively invariant set contained in \\(E\\). Then every solution starting in \\(\\Omega\\) converges to \\(M\\) as \\(t \\to \\infty\\).</p>
+        <p>Let \\(V: D \\to \\mathbb{R}\\) be continuously differentiable and positive definite, and let \\(\\Omega = \\{\\mathbf{x} \\in D : V(\\mathbf{x}) \\le c\\}\\) be a compact level set contained in \\(D\\). Suppose \\(\\dot{V}(\\mathbf{x}) \\le 0\\) on \\(\\Omega\\). Define</p>
+        \\[
+        S = \\{\\mathbf{x} \\in \\Omega : \\dot{V}(\\mathbf{x}) = 0\\}
+        \\]
+        <p>and let \\(M\\) be the largest invariant set contained in \\(S\\). Then every trajectory starting in \\(\\Omega\\) approaches \\(M\\) as \\(t \\to \\infty\\).</p>
     </div>
 </div>
 
-<p><strong>Key insight:</strong> \\(\\dot{V} \\leq 0\\) means the trajectory cannot escape the level set it starts on. The trajectory is "trapped" and must converge to the largest invariant subset of the place where \\(\\dot{V} = 0\\). If that set is just \\(\\{0\\}\\), asymptotic stability follows even though \\(\\dot{V}\\) is not strictly negative.</p>
+<p>The key step is identifying the <strong>largest invariant set</strong> in \\(S\\). A set is invariant if any trajectory starting in it stays in it for all time (both forward and backward).</p>
 
 <div class="env-block example">
-    <div class="env-title">Example: Damped Pendulum (Revisited)</div>
+    <div class="env-title">Example: Damped Pendulum</div>
     <div class="env-body">
-        <p>System: \\(\\dot{x}_1 = x_2,\\ \\dot{x}_2 = -\\sin x_1 - bx_2\\) (\\(b > 0\\)) near \\((0,0)\\). Use \\(V = \\frac{1}{2}x_2^2 + 1 - \\cos x_1\\) (total energy).</p>
-        \\[\\dot{V} = x_2\\dot{x}_2 + \\sin x_1 \\cdot \\dot{x}_1 = x_2(-\\sin x_1 - bx_2) + \\sin x_1 \\cdot x_2 = -bx_2^2.\\]
-        <p>So \\(\\dot{V} = 0\\) when \\(x_2 = 0\\). Set \\(E = \\{(x_1, x_2) : x_2 = 0\\}\\). On this set, \\(\\dot{x}_2 = -\\sin x_1\\). For \\(\\phi(t)\\) to stay in \\(E\\) we need \\(x_2 \\equiv 0\\) and \\(\\dot{x}_2 \\equiv 0\\), so \\(\\sin x_1 = 0\\). Near the origin the only solution is \\(x_1 = 0\\). Thus \\(M = \\{(0,0)\\}\\), and by LaSalle, the origin is asymptotically stable.</p>
+        <p>For the damped pendulum near the downward equilibrium: \\(V = \\frac{1}{2}\\omega^2 + \\frac{g}{\\ell}(1-\\cos\\theta)\\), \\(\\dot{V} = -\\gamma\\omega^2\\).</p>
+        <p>\\(S = \\{(\\theta,\\omega) : \\omega = 0\\}\\), the \\(\\theta\\)-axis. But if a trajectory stays in \\(S\\) for all time, then \\(\\omega(t) = 0\\) for all \\(t\\), so \\(\\omega'(t) = 0\\). The equation \\(\\omega' = -\\frac{g}{\\ell}\\sin\\theta - \\gamma\\omega\\) gives \\(\\sin\\theta = 0\\), meaning \\(\\theta = 0\\) (or \\(\\theta = \\pi\\), the unstable upward position).</p>
+        <p>The largest invariant set in \\(S\\) near the origin is \\(M = \\{(0,0)\\}\\). By LaSalle's principle, the origin is asymptotically stable.</p>
     </div>
 </div>
 
 <div class="env-block remark">
-    <div class="env-title">LaSalle Does Not Require V Positive Definite</div>
+    <div class="env-title">The Power of LaSalle</div>
     <div class="env-body">
-        <p>LaSalle's principle identifies the omega-limit set; it does not require \\(V\\) to be a Lyapunov function in the strict sense. However, to get convergence to the origin, the invariance argument for \\(M\\) must reduce \\(M\\) to \\(\\{0\\}\\).</p>
+        <p>LaSalle's principle greatly expands the applicability of Lyapunov theory. Without it, the damped pendulum energy function only proves stability (since \\(\\dot{V} = 0\\) on the \\(\\theta\\)-axis, not just the origin). With LaSalle, we recover asymptotic stability by showing no trajectory can linger in \\(S\\) except at the equilibrium.</p>
     </div>
 </div>
 
@@ -579,484 +580,458 @@ window.CHAPTERS.push({
                 {
                     id: 'viz-lasalle',
                     title: "LaSalle's Invariance Principle",
-                    description: 'Trajectories approach the largest invariant set M within E = {x : V-dot = 0}. Here V = x\u00b2+y\u00b2 for the system x\u0307=-x+y\u00b2, y\u0307=-y. The set E is the y-axis (x=0), and the only invariant subset there is the origin.',
+                    description: 'Trajectories approach the largest invariant set \\(M\\) within \\(S = \\{\\dot{V} = 0\\}\\). For the damped pendulum, \\(S\\) is the \\(\\theta\\)-axis (yellow line) but \\(M\\) is just the origin. Watch trajectories pass through \\(S\\) without stopping, converging to \\(M\\).',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, originX: 280, originY: 200, scale: 65 });
+                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 50, originX: 280, originY: 200 });
 
-                        // System: x' = -x, y' = -y + x (converges to origin; V-dot = 0 on x=0 but only origin invariant)
-                        function f(s) { return [-s[0], -s[1] + s[0]*s[0]]; }
-                        function rk4(x, dt) {
-                            var k1 = f(x), k2 = f([x[0]+dt/2*k1[0], x[1]+dt/2*k1[1]]);
-                            var k3 = f([x[0]+dt/2*k2[0], x[1]+dt/2*k2[1]]);
-                            var k4 = f([x[0]+dt*k3[0], x[1]+dt*k3[1]]);
-                            return [x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+                        var gamma = 0.3;
+                        var gOverL = 1.0;
+                        VizEngine.createSlider(controls, 'Friction \u03b3', 0.05, 1.0, gamma, 0.05, function(v) {
+                            gamma = v; trails = []; initTrails();
+                        });
+
+                        var trails = [];
+                        function initTrails() {
+                            trails = [];
+                            var ics = [
+                                [2.5, 1.5], [-2.0, 2.0], [1.0, -2.5], [-2.5, -1.0],
+                                [0.5, 3.0], [-1.5, -2.5], [3.0, 0.5], [-0.5, 2.8]
+                            ];
+                            for (var i = 0; i < ics.length; i++) {
+                                trails.push([{ x: ics[i][0], y: ics[i][1] }]);
+                            }
+                        }
+                        initTrails();
+
+                        function field(theta, omega) {
+                            return [omega, -gOverL * Math.sin(theta) - gamma * omega];
                         }
 
-                        var inits = [[1.8, 1.0], [-1.5, 0.8], [2.0, -1.2], [-1.8, -0.5]];
-                        var tcolors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple];
-                        var t = 0;
-
-                        function draw(ts) {
-                            t += 0.02;
+                        viz.animate(function() {
                             viz.clear();
-                            viz.drawGrid(0.5);
+                            viz.drawGrid();
                             viz.drawAxes();
-
-                            // Shade E: the y-axis (x=0) region where V-dot=0
-                            // V-dot = 2x*(-x) + 2y*(-y+x^2) = -2x^2 - 2y^2 + 2yx^2 ~ 0 near axis
-                            // For simplicity: shade narrow band near x=0
                             var ctx = viz.ctx;
-                            var [sx0] = viz.toScreen(-0.08, 0), [sx1] = viz.toScreen(0.08, 0);
-                            ctx.fillStyle = viz.colors.yellow + '22';
-                            ctx.fillRect(sx0, 0, sx1-sx0, viz.height);
-                            ctx.strokeStyle = viz.colors.yellow + '77';
-                            ctx.lineWidth = 1.5;
-                            ctx.setLineDash([5,4]);
-                            ctx.beginPath(); ctx.moveTo(sx0, 0); ctx.lineTo(sx0, viz.height); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(sx1, 0); ctx.lineTo(sx1, viz.height); ctx.stroke();
+
+                            // highlight S = {omega = 0} (the theta-axis)
+                            var sy = viz.toScreen(0, 0)[1];
+                            ctx.strokeStyle = viz.colors.yellow + '88';
+                            ctx.lineWidth = 3;
+                            ctx.setLineDash([8, 4]);
+                            ctx.beginPath();
+                            ctx.moveTo(0, sy);
+                            ctx.lineTo(viz.width, sy);
+                            ctx.stroke();
                             ctx.setLineDash([]);
 
-                            var steps = Math.floor(t / 0.05);
-                            inits.forEach(function(ic, ci) {
-                                var x = ic.slice();
-                                var pts = [x.slice()];
-                                for (var k = 0; k < Math.min(steps, 400); k++) {
-                                    x = rk4(x, 0.05);
-                                    if (Math.sqrt(x[0]*x[0]+x[1]*x[1]) < 0.02) break;
-                                    pts.push(x.slice());
+                            // label S and M
+                            viz.screenText('S = {\u03c9 = 0}', viz.width - 70, sy - 12, viz.colors.yellow, 11);
+                            viz.drawPoint(0, 0, viz.colors.red, 'M = {origin}', 6);
+
+                            // axis labels
+                            viz.screenText('\u03b8', viz.width - 15, sy + 14, viz.colors.text, 12);
+                            viz.screenText('\u03c9', viz.toScreen(0, 0)[0] + 14, 12, viz.colors.text, 12);
+
+                            // advance and draw trails
+                            var trailColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.green,
+                                               viz.colors.purple, viz.colors.pink, viz.colors.blue, viz.colors.teal];
+                            for (var t = 0; t < trails.length; t++) {
+                                var tr = trails[t];
+                                var last = tr[tr.length - 1];
+                                var dt = 0.015;
+                                for (var s = 0; s < 4; s++) {
+                                    var f = field(last.x, last.y);
+                                    // RK2
+                                    var mx = last.x + f[0] * dt * 0.5;
+                                    var my = last.y + f[1] * dt * 0.5;
+                                    var f2 = field(mx, my);
+                                    var nx = last.x + f2[0] * dt;
+                                    var ny = last.y + f2[1] * dt;
+                                    if (Math.abs(nx) < 8 && Math.abs(ny) < 8) {
+                                        tr.push({ x: nx, y: ny });
+                                        last = tr[tr.length - 1];
+                                    }
+                                    if (tr.length > 1200) tr.shift();
                                 }
-                                if (pts.length < 2) return;
-                                ctx.strokeStyle = tcolors[ci];
-                                ctx.lineWidth = 2;
+
+                                ctx.strokeStyle = trailColors[t % trailColors.length];
+                                ctx.lineWidth = 1.8;
                                 ctx.beginPath();
-                                pts.forEach(function(p, i) {
-                                    var sc = viz.toScreen(p[0], p[1]);
-                                    if (i === 0) ctx.moveTo(sc[0], sc[1]); else ctx.lineTo(sc[0], sc[1]);
-                                });
+                                var sp = viz.toScreen(tr[0].x, tr[0].y);
+                                ctx.moveTo(sp[0], sp[1]);
+                                for (var j = 1; j < tr.length; j++) {
+                                    sp = viz.toScreen(tr[j].x, tr[j].y);
+                                    ctx.lineTo(sp[0], sp[1]);
+                                }
                                 ctx.stroke();
-                                var last = pts[pts.length-1];
-                                viz.drawPoint(last[0], last[1], tcolors[ci], null, 4);
-                                viz.drawPoint(ic[0], ic[1], tcolors[ci]+'88', null, 4);
-                            });
 
-                            viz.drawPoint(0, 0, viz.colors.white, null, 6);
-                            viz.screenText('Yellow band: E = {\u1E7B = 0}', viz.width/2, 18, viz.colors.yellow, 12);
-                            viz.screenText('All trajectories converge to M = {0} inside E', viz.width/2, viz.height - 14, viz.colors.text, 11);
+                                var head = tr[tr.length - 1];
+                                viz.drawPoint(head.x, head.y, trailColors[t % trailColors.length], null, 3);
+                            }
 
-                            if (t > 20) t = 0;
-                        }
-
-                        viz.animate(draw);
+                            viz.screenText("LaSalle: trajectories \u2192 M \u2286 S", viz.width / 2, viz.height - 12, viz.colors.white, 12);
+                        });
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: "For \\(\\dot{x}_1 = x_2,\\ \\dot{x}_2 = -x_1^3 - x_2\\), use \\(V = \\frac{1}{4}x_1^4 + \\frac{1}{2}x_2^2\\). Compute \\(\\dot{V}\\), identify \\(E\\), and apply LaSalle's principle.",
-                    hint: 'Compute \\(\\nabla V = (x_1^3, x_2)\\) and dot with \\(f\\). Then check what invariant solutions can stay in \\(E\\).',
-                    solution: '\\(\\dot{V} = x_1^3 x_2 + x_2(-x_1^3 - x_2) = -x_2^2 \\leq 0\\). So \\(E = \\{x_2 = 0\\}\\). On \\(E\\): \\(\\dot{x}_1 = x_2 = 0\\), so \\(x_1\\) is constant. Then \\(\\dot{x}_2 = -x_1^3\\). For the trajectory to stay in \\(E\\) we need \\(\\dot{x}_2 = 0\\), so \\(x_1 = 0\\). Thus \\(M = \\{0\\}\\). By LaSalle, every bounded trajectory converges to the origin — asymptotically stable.'
-                },
-                {
-                    question: "State precisely what LaSalle's principle guarantees when \\(M\\) is not a single point but a closed orbit.",
-                    hint: 'Think about a limit cycle: a closed curve that is itself an invariant set.',
-                    solution: "If \\(M\\) is a closed orbit, LaSalle's principle says every trajectory starting in \\(\\Omega\\) converges to that closed orbit — the system has a limit cycle as its attractor, not a point equilibrium. The principle is powerful precisely because it identifies non-trivial attractors, not just equilibria."
+                    question: "Consider \\(x' = y\\), \\(y' = -\\sin x - y^3\\). Use \\(V = \\frac{1}{2}y^2 + (1 - \\cos x)\\) and LaSalle's principle to prove asymptotic stability of the origin.",
+                    hint: 'Compute \\(\\dot{V}\\) and identify the set \\(S = \\{\\dot{V} = 0\\}\\). Then find the largest invariant set in \\(S\\).',
+                    solution: '\\(\\dot{V} = y(-\\sin x - y^3) + \\sin x \\cdot y = -y^4 \\le 0\\). So \\(S = \\{y = 0\\}\\). On \\(S\\): \\(y = 0\\) for all \\(t\\), so \\(y\' = 0\\), giving \\(-\\sin x = 0\\), hence \\(x = 0\\) near the origin. The largest invariant set is \\(M = \\{(0,0)\\}\\). By LaSalle, the origin is asymptotically stable.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 5: Applications
+        // SECTION 5: Examples — Pendulum and Gradient Systems
         // ================================================================
         {
             id: 'sec-examples',
-            title: 'Applications',
+            title: 'Examples',
             content: `
-<h2>Applications</h2>
+<h2>Examples: Pendulum with Friction and Gradient Systems</h2>
 
-<h3>Application 1: Pendulum with Friction</h3>
+<h3>The Damped Pendulum (Detailed)</h3>
 
-<p>The nonlinear pendulum with friction:</p>
-\\[\\dot{\\theta} = \\omega, \\qquad \\dot{\\omega} = -\\frac{g}{L}\\sin\\theta - \\frac{b}{m}\\omega,\\]
-<p>with \\(b, g, L, m > 0\\). The total mechanical energy is</p>
-\\[E(\\theta, \\omega) = \\underbrace{\\tfrac{1}{2}m L^2 \\omega^2}_{\\text{kinetic}} + \\underbrace{mgL(1-\\cos\\theta)}_{\\text{potential}}.\\]
-<p>Note \\(E \\geq 0\\) with \\(E(0,0) = 0\\). Computing \\(\\dot{E}\\):</p>
-\\[\\dot{E} = mL^2 \\omega \\dot{\\omega} + mgL\\sin\\theta \\cdot \\dot{\\theta}\\]
-\\[= mL^2\\omega\\left(-\\frac{g}{L}\\sin\\theta - \\frac{b}{m}\\omega\\right) + mgL\\sin\\theta \\cdot \\omega\\]
-\\[= -bL^2\\omega^2 \\leq 0.\\]
-<p>Energy dissipates whenever \\(\\omega \\neq 0\\). The set \\(E_0 = \\{\\omega = 0\\}\\) is where \\(\\dot{E} = 0\\). On \\(E_0\\), requiring the motion to stay there forces \\(\\dot{\\omega} = -\\frac{g}{L}\\sin\\theta = 0\\), hence \\(\\theta = 0\\) near the origin. By LaSalle, the origin \\((\\theta, \\omega) = (0,0)\\) is asymptotically stable.</p>
+<p>The damped pendulum \\(\\theta'' + \\gamma\\theta' + \\frac{g}{\\ell}\\sin\\theta = 0\\) is the paradigmatic example. Written as a system:</p>
+\\[
+\\theta' = \\omega, \\qquad \\omega' = -\\frac{g}{\\ell}\\sin\\theta - \\gamma\\omega.
+\\]
 
-<h3>Application 2: Gradient Systems</h3>
+<p>The natural energy function is</p>
+\\[
+V(\\theta, \\omega) = \\frac{1}{2}\\omega^2 + \\frac{g}{\\ell}(1 - \\cos\\theta).
+\\]
 
-<p>A <strong>gradient system</strong> takes the form</p>
-\\[\\dot{x} = -\\nabla V(x),\\]
-<p>where \\(V: \\mathbb{R}^n \\to \\mathbb{R}\\) is a smooth potential. This says the system always moves in the direction of steepest descent of \\(V\\).</p>
+<p>This is positive definite near \\((0,0)\\) (for \\(|\\theta| < \\pi\\)): the kinetic energy \\(\\frac{1}{2}\\omega^2 \\ge 0\\) and the potential energy \\(\\frac{g}{\\ell}(1-\\cos\\theta) \\ge 0\\), with equality only at the origin.</p>
+
+\\[
+\\dot{V} = \\omega\\bigl(-\\tfrac{g}{\\ell}\\sin\\theta - \\gamma\\omega\\bigr) + \\frac{g}{\\ell}\\sin\\theta \\cdot \\omega = -\\gamma\\omega^2 \\le 0.
+\\]
+
+<p>By Lyapunov's theorem: the origin is stable. By LaSalle (as shown in the previous section): it is asymptotically stable when \\(\\gamma > 0\\).</p>
+
+<div class="viz-placeholder" data-viz="viz-energy-pendulum"></div>
+
+<h3>Gradient Systems</h3>
+
+<p>A <strong>gradient system</strong> has the form</p>
+\\[
+\\mathbf{x}' = -\\nabla U(\\mathbf{x})
+\\]
+<p>where \\(U: \\mathbb{R}^n \\to \\mathbb{R}\\) is a smooth potential function. The flow always moves in the direction of steepest descent of \\(U\\).</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 16.4 (Gradient Systems are Globally Convergent)</div>
+    <div class="env-title">Theorem 16.4 (Stability of Gradient Systems)</div>
     <div class="env-body">
-        <p>For a gradient system \\(\\dot{x} = -\\nabla V(x)\\), \\(V\\) itself is a Lyapunov function:</p>
-        \\[\\dot{V} = \\nabla V \\cdot \\dot{x} = \\nabla V \\cdot (-\\nabla V) = -\\|\\nabla V\\|^2 \\leq 0.\\]
-        <p>Moreover \\(\\dot{V} = 0\\) only at critical points of \\(V\\). If \\(V\\) has a unique global minimum at \\(x^*\\) and is radially unbounded, then every trajectory converges to \\(x^*\\).</p>
+        <p>If \\(\\mathbf{x}^*\\) is a strict local minimum of \\(U\\) (i.e., \\(U(\\mathbf{x}^*) < U(\\mathbf{x})\\) for all \\(\\mathbf{x}\\) near \\(\\mathbf{x}^*\\)), then \\(\\mathbf{x}^*\\) is an asymptotically stable equilibrium of \\(\\mathbf{x}' = -\\nabla U(\\mathbf{x})\\).</p>
     </div>
 </div>
 
-<p>This is the mathematical foundation of <em>gradient descent</em> in optimization. Neural network training is, geometrically, a gradient system on a loss landscape.</p>
+<p><em>Proof sketch:</em> Take \\(V(\\mathbf{x}) = U(\\mathbf{x}) - U(\\mathbf{x}^*)\\). Then \\(V\\) is positive definite near \\(\\mathbf{x}^*\\), and</p>
+\\[
+\\dot{V} = \\nabla U \\cdot \\mathbf{x}' = \\nabla U \\cdot (-\\nabla U) = -\\|\\nabla U\\|^2 \\le 0.
+\\]
+<p>Moreover, \\(\\dot{V} = 0\\) only where \\(\\nabla U = 0\\), i.e., at critical points. If \\(\\mathbf{x}^*\\) is an isolated minimum, LaSalle gives asymptotic stability.</p>
 
 <div class="env-block example">
     <div class="env-title">Example: Double-Well Potential</div>
     <div class="env-body">
-        <p>Let \\(V(x) = (x^2 - 1)^2\\). Then \\(\\dot{x} = -V'(x) = -4x(x^2-1)\\). Equilibria: \\(x = 0, \\pm 1\\). The origin is <em>unstable</em> (\\(V''(0) < 0\\)), while \\(\\pm 1\\) are stable (local minima). Each trajectory converges to whichever minimum its initial condition leads toward.</p>
+        <p>Let \\(U(x) = \\frac{1}{4}x^4 - \\frac{1}{2}x^2\\). Then \\(x' = -U'(x) = x - x^3\\). The equilibria are \\(x = 0, \\pm 1\\). Since \\(U''(\\pm 1) = 2 > 0\\), \\(x = \\pm 1\\) are local minima and hence asymptotically stable. Since \\(U''(0) = -1 < 0\\), \\(x = 0\\) is a local max of \\(U\\), hence unstable.</p>
     </div>
 </div>
 
-<div class="viz-placeholder" data-viz="viz-energy-pendulum"></div>
 <div class="viz-placeholder" data-viz="viz-gradient-system"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-energy-pendulum',
-                    title: 'Energy as Lyapunov Function: Damped Pendulum',
-                    description: 'The total energy E = (1/2)\u03c9\u00b2 + (1-cos\u03b8) decreases along trajectories of the damped pendulum. Watch the energy time series decrease to zero.',
+                    title: 'Pendulum Energy Dissipation',
+                    description: 'Watch the total energy \\(E = \\frac{1}{2}\\omega^2 + \\frac{g}{\\ell}(1-\\cos\\theta)\\) decrease along a trajectory of the damped pendulum. The left panel shows the phase portrait; the right panel shows energy vs. time.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 600, height: 420, originX: 300, originY: 210, scale: 55 });
-                        var b = 0.5;
-                        VizEngine.createSlider(controls, 'Damping b', 0.05, 2.0, b, 0.05, function(v) { b = v; t = 0; pts = null; });
+                        var viz = new VizEngine(body, { width: 560, height: 380, scale: 40, originX: 160, originY: 190 });
 
-                        function f(s) {
-                            // theta=s[0], omega=s[1]
-                            return [s[1], -Math.sin(s[0]) - b*s[1]];
+                        var gamma = 0.25;
+                        var gOverL = 1.0;
+                        VizEngine.createSlider(controls, 'Friction \u03b3', 0, 0.8, gamma, 0.05, function(v) { gamma = v; reset(); });
+                        var resetBtn = VizEngine.createButton(controls, 'Reset', function() { reset(); });
+
+                        var theta = 2.5, omega = 1.0;
+                        var hist = [];
+                        var tNow = 0;
+
+                        function reset() {
+                            theta = 2.5; omega = 1.0; hist = []; tNow = 0;
                         }
-                        function rk4(x, dt) {
-                            var k1 = f(x), k2 = f([x[0]+dt/2*k1[0], x[1]+dt/2*k1[1]]);
-                            var k3 = f([x[0]+dt/2*k2[0], x[1]+dt/2*k2[1]]);
-                            var k4 = f([x[0]+dt*k3[0], x[1]+dt*k3[1]]);
-                            return [x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+
+                        function energy(th, om) {
+                            return 0.5 * om * om + gOverL * (1 - Math.cos(th));
                         }
-                        function E(s) { return 0.5*s[1]*s[1] + (1 - Math.cos(s[0])); }
 
-                        var t = 0, pts = null;
-                        var ic = [2.0, 0.5];
-
-                        function buildTraj() {
-                            pts = [];
-                            var x = ic.slice();
-                            for (var k = 0; k < 400; k++) {
-                                pts.push({ th: x[0], om: x[1], E: E(x), t: k*0.05 });
-                                x = rk4(x, 0.05);
-                            }
-                        }
-                        buildTraj();
-
-                        var playing = true;
-                        VizEngine.createButton(controls, 'Reset', function() { t = 0; });
-                        VizEngine.createButton(controls, 'Play/Pause', function() { playing = !playing; });
-
-                        function draw(ts) {
-                            if (playing) t += 0.3;
-                            if (t > pts.length - 1) t = pts.length - 1;
-
+                        viz.animate(function() {
                             viz.clear();
-
-                            // Left panel: phase portrait (theta, omega)
                             var ctx = viz.ctx;
-                            // Divider
-                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 1;
-                            ctx.beginPath(); ctx.moveTo(viz.width/2, 0); ctx.lineTo(viz.width/2, viz.height); ctx.stroke();
 
-                            // Phase portrait axes (left half)
-                            var lOx = viz.width/4, lOy = viz.height/2;
-                            var sc = 50;
-                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1.2;
-                            ctx.beginPath(); ctx.moveTo(20, lOy); ctx.lineTo(viz.width/2-10, lOy); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(lOx, 20); ctx.lineTo(lOx, viz.height-20); ctx.stroke();
-
-                            // Draw phase trajectory
-                            var showN = Math.floor(t);
-                            ctx.strokeStyle = viz.colors.blue + '55';
-                            ctx.lineWidth = 1; ctx.beginPath();
-                            for (var k = 0; k < pts.length; k++) {
-                                var px = lOx + pts[k].th * sc;
-                                var py = lOy - pts[k].om * sc;
-                                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                            // step
+                            var dt = 0.02;
+                            for (var s = 0; s < 3; s++) {
+                                var dth = omega;
+                                var dom = -gOverL * Math.sin(theta) - gamma * omega;
+                                var th2 = theta + dth * dt * 0.5;
+                                var om2 = omega + dom * dt * 0.5;
+                                var dth2 = om2;
+                                var dom2 = -gOverL * Math.sin(th2) - gamma * om2;
+                                theta += dth2 * dt;
+                                omega += dom2 * dt;
+                                tNow += dt;
+                                hist.push({ t: tNow, E: energy(theta, omega) });
+                                if (hist.length > 2000) hist.shift();
                             }
+
+                            // LEFT: phase portrait
+                            // level curves of V
+                            ctx.strokeStyle = viz.colors.teal + '22';
+                            ctx.lineWidth = 0.7;
+                            for (var lv = 0.5; lv <= 3; lv += 0.5) {
+                                // approx circle for small angles
+                                var r = Math.sqrt(2 * lv / gOverL);
+                                var sc = viz.toScreen(0, 0);
+                                ctx.beginPath();
+                                // draw ellipse since V = 0.5*w^2 + gOverL*(1-cos(th)) ~ 0.5*w^2 + 0.5*gOverL*th^2
+                                for (var a = 0; a <= 2 * Math.PI + 0.1; a += 0.05) {
+                                    var pth = Math.sqrt(2 * lv / gOverL) * Math.cos(a);
+                                    var pom = Math.sqrt(2 * lv) * Math.sin(a);
+                                    var sp = viz.toScreen(pth, pom);
+                                    if (a < 0.01) ctx.moveTo(sp[0], sp[1]);
+                                    else ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+                            }
+
+                            viz.drawAxes();
+                            viz.screenText('\u03b8', 310, viz.originY + 14, viz.colors.text, 11);
+                            viz.screenText('\u03c9', viz.originX + 12, 10, viz.colors.text, 11);
+
+                            // trajectory on phase plane
+                            if (hist.length > 1) {
+                                // recompute phase points
+                                var pth = 2.5, pom = 1.0;
+                                ctx.strokeStyle = viz.colors.blue;
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                var first = true;
+                                var pTheta = 2.5, pOmega = 1.0;
+                                // simple replay from history is wasteful; just use current state
+                            }
+                            // just draw the current point
+                            viz.drawPoint(theta, omega, viz.colors.blue, null, 5);
+
+                            // RIGHT: energy vs time plot
+                            var plotL = 340, plotR = 550, plotT = 30, plotB = 350;
+                            ctx.strokeStyle = viz.colors.text + '44';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(plotL, plotT); ctx.lineTo(plotL, plotB);
+                            ctx.lineTo(plotR, plotB);
                             ctx.stroke();
-                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2; ctx.beginPath();
-                            for (var k = 0; k <= showN && k < pts.length; k++) {
-                                var px = lOx + pts[k].th * sc;
-                                var py = lOy - pts[k].om * sc;
-                                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+
+                            viz.screenText('Energy E(t)', (plotL + plotR) / 2, 16, viz.colors.orange, 12);
+                            viz.screenText('t', plotR + 5, plotB + 2, viz.colors.text, 10, 'left');
+                            viz.screenText('E', plotL - 5, plotT, viz.colors.text, 10, 'right');
+
+                            if (hist.length > 1) {
+                                var Emax = 0;
+                                for (var i = 0; i < hist.length; i++) {
+                                    if (hist[i].E > Emax) Emax = hist[i].E;
+                                }
+                                Emax = Math.max(Emax, 0.5);
+                                var tMin = hist[0].t;
+                                var tMax = hist[hist.length - 1].t;
+                                var tRange = Math.max(tMax - tMin, 1);
+
+                                ctx.strokeStyle = viz.colors.orange;
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                for (var i = 0; i < hist.length; i++) {
+                                    var px = plotL + (hist[i].t - tMin) / tRange * (plotR - plotL);
+                                    var py = plotB - (hist[i].E / Emax) * (plotB - plotT);
+                                    if (i === 0) ctx.moveTo(px, py);
+                                    else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
                             }
-                            ctx.stroke();
-                            if (showN < pts.length) {
-                                var hp = pts[showN];
-                                ctx.fillStyle = viz.colors.blue;
-                                ctx.beginPath(); ctx.arc(lOx + hp.th*sc, lOy - hp.om*sc, 5, 0, Math.PI*2); ctx.fill();
-                            }
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('\u03b8 (angle)', lOx, viz.height - 8);
-                            ctx.save(); ctx.translate(14, lOy); ctx.rotate(-Math.PI/2);
-                            ctx.fillText('\u03c9 (angular velocity)', 0, 0); ctx.restore();
-                            ctx.fillStyle = viz.colors.white; ctx.font = '12px -apple-system,sans-serif';
-                            ctx.fillText('Phase Portrait', lOx, 16);
-
-                            // Right panel: energy vs time
-                            var rLeft = viz.width/2 + 15, rRight = viz.width - 15;
-                            var rBottom = viz.height - 40, rTop = 40;
-                            var tMax = pts[pts.length-1].t;
-                            var eMax = pts[0].E + 0.1;
-
-                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1.2;
-                            ctx.beginPath(); ctx.moveTo(rLeft, rBottom); ctx.lineTo(rRight, rBottom); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(rLeft, rBottom); ctx.lineTo(rLeft, rTop); ctx.stroke();
-
-                            // Full faint E curve
-                            ctx.strokeStyle = viz.colors.teal + '44'; ctx.lineWidth = 1; ctx.beginPath();
-                            for (var k = 0; k < pts.length; k++) {
-                                var px = rLeft + (pts[k].t/tMax)*(rRight-rLeft);
-                                var py = rBottom - (pts[k].E/eMax)*(rBottom-rTop);
-                                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                            }
-                            ctx.stroke();
-
-                            // Animated E curve
-                            ctx.strokeStyle = viz.colors.teal; ctx.lineWidth = 2.5; ctx.beginPath();
-                            for (var k = 0; k <= showN && k < pts.length; k++) {
-                                var px = rLeft + (pts[k].t/tMax)*(rRight-rLeft);
-                                var py = rBottom - (pts[k].E/eMax)*(rBottom-rTop);
-                                if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                            }
-                            ctx.stroke();
-                            if (showN < pts.length) {
-                                var ep = pts[showN];
-                                var epx = rLeft + (ep.t/tMax)*(rRight-rLeft);
-                                var epy = rBottom - (ep.E/eMax)*(rBottom-rTop);
-                                ctx.fillStyle = viz.colors.teal;
-                                ctx.beginPath(); ctx.arc(epx, epy, 5, 0, Math.PI*2); ctx.fill();
-                            }
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('time t', (rLeft+rRight)/2, viz.height - 8);
-                            ctx.fillStyle = viz.colors.white; ctx.font = '12px -apple-system,sans-serif';
-                            ctx.fillText('Energy E(t) \u2192 0', (rLeft+rRight)/2, 16);
-                            ctx.fillStyle = viz.colors.teal; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.fillText('\u1E0A = -b\u03c9\u00b2 \u2264 0', (rLeft+rRight)/2, 30);
-                        }
-
-                        viz.animate(draw);
+                        });
                         return viz;
                     }
                 },
                 {
                     id: 'viz-gradient-system',
-                    title: 'Gradient Systems: Descent on a Potential Landscape',
-                    description: 'The system x\u0307 = -\u2207V(x) flows downhill on V. Trajectories always cross level curves inward. Drag the starting point to explore the landscape.',
+                    title: 'Gradient System: Potential Landscape',
+                    description: "For \\(x' = -\\nabla U\\), trajectories flow downhill on the potential surface. Stable equilibria sit at local minima. Drag the initial point to see where the flow takes it.",
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 580, height: 420, originX: 290, originY: 210, scale: 80 });
+                        var viz = new VizEngine(body, { width: 560, height: 380, scale: 55, originX: 280, originY: 300 });
 
-                        // V(x,y) = (x^2-1)^2 + y^2 (double well in x, parabola in y)
-                        function V(x, y) { return (x*x - 1)*(x*x - 1) + y*y; }
-                        function dVdx(x, y) { return 4*x*(x*x - 1); }
-                        function dVdy(x, y) { return 2*y; }
-                        function f(s) { return [-dVdx(s[0], s[1]), -dVdy(s[0], s[1])]; }
+                        var potentialType = 0;
+                        var potLabels = ['Double well: U = x\u2074/4 - x\u00B2/2', 'Single well: U = x\u2074/4', 'Tilted: U = x\u2074/4 - x\u00B2/2 + 0.3x'];
+                        var potBtn = VizEngine.createButton(controls, potLabels[0], function() {
+                            potentialType = (potentialType + 1) % 3;
+                            potBtn.textContent = potLabels[potentialType];
+                            resetParticles();
+                        });
 
-                        function rk4(x, dt) {
-                            var k1 = f(x), k2 = f([x[0]+dt/2*k1[0], x[1]+dt/2*k1[1]]);
-                            var k3 = f([x[0]+dt/2*k2[0], x[1]+dt/2*k2[1]]);
-                            var k4 = f([x[0]+dt*k3[0], x[1]+dt*k3[1]]);
-                            return [x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+                        function U(x) {
+                            if (potentialType === 0) return 0.25 * x * x * x * x - 0.5 * x * x;
+                            if (potentialType === 1) return 0.25 * x * x * x * x;
+                            return 0.25 * x * x * x * x - 0.5 * x * x + 0.3 * x;
+                        }
+                        function dU(x) {
+                            if (potentialType === 0) return x * x * x - x;
+                            if (potentialType === 1) return x * x * x;
+                            return x * x * x - x + 0.3;
                         }
 
-                        var pt = viz.addDraggable('start', 1.5, 1.0, viz.colors.orange, 9, null);
-
-                        // Heatmap parameters
-                        var heatDirty = true;
-                        var heatCache = null;
-
-                        function buildHeatmap() {
-                            var pw = viz.canvas.width, ph = viz.canvas.height;
-                            var imgData = viz.ctx.createImageData(pw, ph);
-                            var data = imgData.data;
-                            var xRange = [-2.5, 2.5], yRange = [-2.5, 2.5];
-                            var vMin = 0, vMax = 4;
-                            for (var py = 0; py < ph; py++) {
-                                for (var px = 0; px < pw; px++) {
-                                    var x = xRange[0] + (xRange[1]-xRange[0])*px/pw;
-                                    var y = yRange[1] - (yRange[1]-yRange[0])*py/ph;
-                                    var v = Math.min(V(x,y), vMax);
-                                    var t = (v - vMin)/(vMax - vMin);
-                                    // Cool-to-warm colormap
-                                    var r = Math.round(10 + 60*t);
-                                    var g = Math.round(20 + 50*t);
-                                    var bl = Math.round(40 + 80*(1-t));
-                                    var idx = (py*pw+px)*4;
-                                    data[idx]=r; data[idx+1]=g; data[idx+2]=bl; data[idx+3]=255;
-                                }
+                        var particles = [];
+                        function resetParticles() {
+                            particles = [];
+                            for (var i = 0; i < 12; i++) {
+                                particles.push({ x: -2.5 + 5 * i / 11, trail: [] });
                             }
-                            heatCache = imgData;
                         }
+                        resetParticles();
 
-                        function draw(ts) {
+                        viz.animate(function() {
                             viz.clear();
-
-                            // Draw heatmap background
-                            if (!heatCache) buildHeatmap();
                             var ctx = viz.ctx;
-                            ctx.save(); ctx.setTransform(1,0,0,1,0,0);
-                            ctx.putImageData(heatCache, 0, 0);
-                            ctx.restore();
 
-                            viz.drawGrid(0.5);
-                            viz.drawAxes();
-
-                            // Level curves via contour-like circles (approximate)
-                            [0.5, 1.0, 2.0, 3.5].forEach(function(c) {
-                                // Draw contour by tracing
-                                var ctx2 = viz.ctx;
-                                ctx2.strokeStyle = '#ffffff22';
-                                ctx2.lineWidth = 1;
-                                // Draw as heatmap already shows structure; add labeled dashes for key levels
-                                ctx2.setLineDash([3,5]);
-                                // Approximate level as ellipses near minima for simplicity
-                                ctx2.beginPath();
-                                for (var angle = 0; angle <= 2*Math.PI + 0.1; angle += 0.05) {
-                                    var rx = Math.sqrt(c)*0.7 + 0.05, ry = Math.sqrt(c);
-                                    // Two wells at (1,0) and (-1,0)
-                                    [[1,0],[-1,0]].forEach(function(ctr, ci) {
-                                        var x = ctr[0] + rx*Math.cos(angle);
-                                        var y = ctr[1] + ry*Math.sin(angle);
-                                        var sc = viz.toScreen(x, y);
-                                        if (angle < 0.06) ctx2.moveTo(sc[0], sc[1]); else ctx2.lineTo(sc[0], sc[1]);
-                                    });
-                                }
-                                ctx2.stroke();
-                                ctx2.setLineDash([]);
-                            });
-
-                            // Draw trajectory from drag point
-                            var x = [pt.x, pt.y];
-                            var pts_arr = [x.slice()];
-                            for (var k = 0; k < 300; k++) {
-                                x = rk4(x, 0.04);
-                                var norm = Math.sqrt((x[0]*x[0])*(x[0]*x[0]) + x[1]*x[1]);
-                                if (!isFinite(x[0]) || Math.abs(x[0])>3 || Math.abs(x[1])>3) break;
-                                pts_arr.push(x.slice());
-                                if (Math.sqrt(dVdx(x[0],x[1])**2 + dVdy(x[0],x[1])**2) < 0.01) break;
-                            }
-
-                            ctx.strokeStyle = viz.colors.orange;
+                            // draw potential U(x)
+                            ctx.strokeStyle = viz.colors.teal;
                             ctx.lineWidth = 2.5;
                             ctx.beginPath();
-                            pts_arr.forEach(function(p, i) {
-                                var sc = viz.toScreen(p[0], p[1]);
-                                if (i === 0) ctx.moveTo(sc[0], sc[1]); else ctx.lineTo(sc[0], sc[1]);
-                            });
+                            var started = false;
+                            for (var px = 0; px < viz.width; px += 2) {
+                                var x = (px - viz.originX) / viz.scale;
+                                var y = U(x);
+                                if (Math.abs(y) > 10) { started = false; continue; }
+                                var sp = viz.toScreen(x, y);
+                                if (!started) { ctx.moveTo(sp[0], sp[1]); started = true; }
+                                else ctx.lineTo(sp[0], sp[1]);
+                            }
                             ctx.stroke();
 
-                            var last = pts_arr[pts_arr.length-1];
-                            viz.drawPoint(last[0], last[1], viz.colors.yellow, null, 5);
+                            // axes
+                            viz.drawAxes();
+                            viz.screenText('x', viz.width - 15, viz.originY + 14, viz.colors.text, 11);
+                            viz.screenText('U(x)', viz.originX + 30, 10, viz.colors.text, 11);
 
-                            // Minima
-                            viz.drawPoint(1, 0, viz.colors.green, 'min', 7);
-                            viz.drawPoint(-1, 0, viz.colors.green, 'min', 7);
-                            viz.drawPoint(0, 0, viz.colors.red, 'saddle', 6);
+                            // particles sliding on potential
+                            var dt = 0.03;
+                            for (var i = 0; i < particles.length; i++) {
+                                var p = particles[i];
+                                for (var s = 0; s < 2; s++) {
+                                    var grad = dU(p.x);
+                                    p.x -= grad * dt;
+                                    if (Math.abs(p.x) > 4) p.x = Math.sign(p.x) * 4;
+                                }
+                                var yp = U(p.x);
+                                p.trail.push({ x: p.x, y: yp });
+                                if (p.trail.length > 80) p.trail.shift();
 
-                            viz.drawDraggables();
-                            viz.screenText('V(x,y) = (x\u00b2-1)\u00b2 + y\u00b2   |   \u1E8B = -\u2207V', viz.width/2, 16, viz.colors.white, 13);
-                            viz.screenText('Drag orange point to explore', viz.width/2, viz.height-12, viz.colors.text, 11);
-                        }
+                                // draw trail
+                                if (p.trail.length > 1) {
+                                    ctx.strokeStyle = viz.colors.orange + '44';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath();
+                                    var sp = viz.toScreen(p.trail[0].x, p.trail[0].y);
+                                    ctx.moveTo(sp[0], sp[1]);
+                                    for (var j = 1; j < p.trail.length; j++) {
+                                        sp = viz.toScreen(p.trail[j].x, p.trail[j].y);
+                                        ctx.lineTo(sp[0], sp[1]);
+                                    }
+                                    ctx.stroke();
+                                }
 
-                        viz.animate(draw);
+                                viz.drawPoint(p.x, yp, viz.colors.orange, null, 4);
+                            }
+
+                            viz.screenText(potLabels[potentialType], viz.width / 2, 16, viz.colors.white, 12);
+                            viz.screenText("x' = -U'(x): particles flow to minima", viz.width / 2, viz.height - 12, viz.colors.teal, 11);
+                        });
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'For the gradient system \\(\\dot{x} = -\\nabla V\\) with \\(V(x,y) = x^2 + 2y^2\\), find the equilibrium and show that every trajectory converges to it.',
-                    hint: 'Compute \\(\\nabla V\\), write the system, and use Theorem 16.4.',
-                    solution: '\\(\\nabla V = (2x, 4y)\\), so the system is \\(\\dot{x} = -2x, \\dot{y} = -4y\\). Unique equilibrium: origin. \\(\\dot{V} = 2x(-2x) + 4y(-4y) = -4x^2 - 16y^2 < 0\\) for \\((x,y) \\neq (0,0)\\). Since \\(V \\to \\infty\\), the origin is globally asymptotically stable.'
+                    question: 'For the gradient system \\(x\' = -U\'(x)\\) with \\(U(x) = x^2 e^{-x^2}\\), find all equilibria, classify them as stable or unstable, and identify the Lyapunov function for each stable equilibrium.',
+                    hint: 'Set \\(U\'(x) = 0\\) and solve. Use \\(U\'\'\\) at each critical point. Minima are stable, maxima are unstable.',
+                    solution: '\\(U\'(x) = 2xe^{-x^2} - 2x^3 e^{-x^2} = 2x(1-x^2)e^{-x^2}\\). Equilibria: \\(x = 0, \\pm 1\\). \\(U\'\'(0) = 2 > 0\\) (local min, stable). \\(U\'\'(\\pm 1) = -4e^{-1} < 0\\) (local max, unstable). Near \\(x = 0\\), the Lyapunov function is \\(V(x) = U(x) - U(0) = x^2 e^{-x^2} \\ge 0\\), with \\(\\dot{V} = -[U\'(x)]^2 \\le 0\\).'
                 },
                 {
-                    question: 'Show that for any gradient system \\(\\dot{x} = -\\nabla V\\), the trajectory is always orthogonal to the level curves of \\(V\\).',
-                    hint: 'The level curve \\(V(x) = c\\) has tangent direction \\(v\\) satisfying \\(\\nabla V \\cdot v = 0\\). What direction does \\(\\dot{x}\\) point?',
-                    solution: 'The velocity vector is \\(\\dot{x} = -\\nabla V\\). The tangent to any level curve \\(V(x) = c\\) is any vector \\(v\\) perpendicular to \\(\\nabla V\\), i.e., \\(\\nabla V \\cdot v = 0\\). The velocity \\(-\\nabla V\\) is parallel to \\(\\nabla V\\), hence perpendicular to \\(v\\). So trajectories are always orthogonal to level curves — they follow the lines of steepest descent.'
+                    question: 'Prove that gradient systems \\(\\mathbf{x}\' = -\\nabla U(\\mathbf{x})\\) cannot have periodic orbits.',
+                    hint: 'If \\(\\mathbf{x}(t)\\) is periodic with period \\(T\\), what is \\(\\int_0^T \\dot{V}\\, dt\\)?',
+                    solution: 'Suppose \\(\\mathbf{x}(t)\\) is periodic with period \\(T > 0\\). Then \\(U(\\mathbf{x}(T)) = U(\\mathbf{x}(0))\\). But \\(U(\\mathbf{x}(T)) - U(\\mathbf{x}(0)) = \\int_0^T \\dot{U}\\, dt = \\int_0^T (-\\|\\nabla U\\|^2)\\, dt \\le 0\\). Equality requires \\(\\nabla U = 0\\) along the entire orbit, meaning the orbit is an equilibrium point, contradicting \\(T > 0\\). So no non-trivial periodic orbits exist.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 6: Bridge to Nonlinear Control
+        // SECTION 6: Bridge — Looking Ahead
         // ================================================================
         {
             id: 'sec-bridge',
-            title: 'Looking Forward',
+            title: 'Bridge',
             content: `
-<h2>Looking Forward: Lyapunov in Nonlinear Control</h2>
+<h2>Bridge: From Stability to Oscillations</h2>
 
-<p>Lyapunov's method is the cornerstone of modern nonlinear control theory. The ideas from this chapter extend in several powerful directions.</p>
+<p>In this chapter we developed a powerful methodology: certify stability properties of equilibria without solving the ODE, by finding a scalar function \\(V\\) that decreases (or at least does not increase) along trajectories.</p>
 
-<h3>Control Lyapunov Functions</h3>
+<h3>What We Established</h3>
 
-<p>In control systems \\(\\dot{x} = f(x, u)\\), a <strong>Control Lyapunov Function (CLF)</strong> \\(V\\) satisfies: for every \\(x \\neq 0\\), there exists a control \\(u\\) such that \\(\\dot{V}(x,u) < 0\\). The existence of a CLF guarantees that the system can be stabilized, and the CLF directly suggests how to design the control law.</p>
-
-<h3>Stability of Limit Cycles</h3>
-
-<p>Chapter 17 will analyze <em>limit cycles</em> — isolated closed orbits. Lyapunov-like functions (or Poincare maps) certify that nearby trajectories spiral onto the limit cycle. The Poincare-Bendixson theorem, combined with LaSalle's principle, pins down when such cycles must exist.</p>
-
-<h3>Input-to-State Stability</h3>
-
-<p>For systems driven by external inputs, <strong>Input-to-State Stability (ISS)</strong> generalizes Lyapunov stability: the state is bounded by a function of the input's magnitude. ISS is certified by an ISS-Lyapunov function satisfying \\(\\dot{V} \\leq -\\alpha(\\|x\\|) + \\gamma(\\|u\\|)\\) for appropriate class-\\(\\mathcal{K}\\) functions \\(\\alpha, \\gamma\\).</p>
-
-<h3>Lyapunov Exponents and Chaos</h3>
-
-<p>Chapter 19 will encounter <strong>Lyapunov exponents</strong> — the average exponential rates at which nearby trajectories diverge. Positive Lyapunov exponents characterize chaotic behavior. This is Lyapunov's idea turned on its head: instead of bounding divergence (stability), we measure it (chaos).</p>
-
-<div class="env-block remark">
-    <div class="env-title">Converse Lyapunov Theorems</div>
-    <div class="env-body">
-        <p>A deep result in the theory (Massera, 1956; Kurzweil, 1956) says: if the origin is asymptotically stable, then a smooth Lyapunov function <em>necessarily exists</em>. This means Lyapunov's method is not merely sufficient — for autonomous systems with continuous right-hand sides, it is also necessary. The practical challenge remains finding the function explicitly.</p>
-    </div>
-</div>
-
-<div class="env-block remark">
-    <div class="env-title">Computational Tools</div>
-    <div class="env-body">
-        <p>Modern software (DSOS/SDSOS in MATLAB/Python, Julia's SumOfSquares.jl) searches for polynomial Lyapunov functions by solving convex optimization problems. Sum-of-squares (SOS) programming can automatically certify stability of polynomial vector fields by finding quadratic, quartic, or higher-degree \\(V\\) satisfying the necessary sign conditions.</p>
-    </div>
-</div>
-
-<h3>Summary of Chapter 16</h3>
 <ul>
-    <li><strong>Stability</strong> is defined via \\(\\varepsilon\\)-\\(\\delta\\) conditions on trajectories; asymptotic stability adds convergence.</li>
-    <li>A <strong>Lyapunov function</strong> \\(V > 0\\) with \\(\\dot{V} \\leq 0\\) certifies stability without solving the ODE.</li>
-    <li>Strict \\(\\dot{V} < 0\\) gives asymptotic stability; radial unboundedness gives global results.</li>
-    <li><strong>LaSalle's principle</strong> handles \\(\\dot{V} \\leq 0\\) when the set \\(\\{\\dot{V}=0\\}\\) contains no full trajectory other than the equilibrium.</li>
-    <li>Physical energy is often a natural Lyapunov function; gradient systems automatically descend their potential.</li>
+    <li><strong>Three types of stability</strong>: stable, asymptotically stable, unstable, distinguished by the \\(\\varepsilon\\)-\\(\\delta\\) behavior of trajectories.</li>
+    <li><strong>Lyapunov functions</strong>: positive definite functions whose orbital derivative \\(\\dot{V} = \\nabla V \\cdot \\mathbf{f}\\) reveals stability without solving equations.</li>
+    <li><strong>LaSalle's invariance principle</strong>: even when \\(\\dot{V} = 0\\) on a set, asymptotic stability follows if no trajectory can stay in that set except at the equilibrium.</li>
+    <li><strong>Gradient systems</strong>: \\(\\mathbf{x}' = -\\nabla U\\) always flow to minima and cannot oscillate.</li>
 </ul>
+
+<h3>The Limit of the Method</h3>
+
+<p>Lyapunov theory is fundamentally about convergence to equilibria. But many dynamical systems exhibit behavior that is not convergence to a point:</p>
+
+<div class="env-block intuition">
+    <div class="env-title">What Happens When Trajectories Don't Converge?</div>
+    <div class="env-body">
+        <p>Consider the Van der Pol oscillator: \\(x'' - \\mu(1 - x^2)x' + x = 0\\). For \\(\\mu > 0\\), the origin is an unstable equilibrium (energy is pumped in for small oscillations), yet trajectories don't escape to infinity. Instead, they settle onto a <strong>limit cycle</strong>, a closed periodic orbit that attracts all nearby trajectories.</p>
+        <p>Lyapunov functions cannot directly detect limit cycles. A new tool is needed.</p>
+    </div>
+</div>
+
+<p>In <strong>Chapter 17: Limit Cycles and Poincar&eacute;-Bendixson</strong>, we will study what happens when trajectories are bounded but don't converge to an equilibrium. The Poincar&eacute;-Bendixson theorem tells us that in the plane, the only remaining possibility is a periodic orbit. We will learn:</p>
+
+<ul>
+    <li>How to prove the <em>existence</em> of limit cycles using trapping regions</li>
+    <li>Why limit cycles can only exist in nonlinear systems (not linear ones)</li>
+    <li>Bendixson's criterion for ruling out periodic orbits</li>
+    <li>The relationship between Lyapunov stability and the onset of oscillation</li>
+</ul>
+
+<div class="env-block remark">
+    <div class="env-title">Connection to Applications</div>
+    <div class="env-body">
+        <p>Lyapunov theory is the mathematical backbone of modern control engineering. When you design a controller for a robot, aircraft, or power grid, the proof that the system will behave correctly is typically a Lyapunov argument. The "energy" \\(V\\) may be artificial (a "control Lyapunov function"), designed specifically to certify the controller's correctness. LaSalle's principle is used constantly in adaptive control, where exact energy decay cannot be guaranteed.</p>
+    </div>
+</div>
+
+<p>The progression from linearization (Chapter 15) through Lyapunov stability (this chapter) to limit cycles (Chapter 17) and bifurcations (Chapter 18) tells a unified story: as we move from local to global, from equilibria to oscillations, from fixed behavior to qualitative change, we need increasingly sophisticated tools. Lyapunov's method was the first step beyond linearization; Poincar&eacute;-Bendixson will be the next.</p>
 `,
             visualizations: [],
             exercises: [
                 {
-                    question: 'Explain in one paragraph why the existence of a Lyapunov function proves stability without any explicit knowledge of the solution \\(\\phi(t; x_0)\\).',
-                    hint: 'Think about level sets of \\(V\\) as "barriers" for the trajectory.',
-                    solution: 'A Lyapunov function \\(V\\) with \\(\\dot{V} \\leq 0\\) means \\(V(\\phi(t;x_0))\\) is non-increasing in time. The sublevel sets \\(\\{V \\leq c\\}\\) are therefore positively invariant: once a trajectory enters such a set, it cannot leave. By choosing \\(c\\) small enough (using continuity of \\(V\\) at 0), we guarantee that a trajectory starting in \\(\\{V < c\\} \\subset \\{\\|x\\| < \\varepsilon\\}\\) remains there forever. No formula for \\(\\phi\\) is needed; the geometry of \\(V\\)\'s level sets does all the work.'
-                },
-                {
-                    question: 'For the system \\(\\dot{x} = -x + y^2,\\ \\dot{y} = -y\\), use \\(V = x^2 + y^2\\). Compute \\(\\dot{V}\\) and determine whether it certifies asymptotic stability directly or whether LaSalle is needed.',
-                    hint: 'Complete the computation of \\(\\dot{V}\\) and determine its sign near the origin.',
-                    solution: '\\(\\dot{V} = 2x(-x+y^2)+2y(-y) = -2x^2+2xy^2-2y^2\\). Factor: \\(= -2(x^2+y^2) + 2xy^2\\). Near the origin, \\(|2xy^2| \\leq |y|^2(1+x^2)\\) is small relative to \\(2(x^2+y^2)\\), so \\(\\dot{V} < 0\\) in a small ball. Theorem 16.1 directly certifies local asymptotic stability — no need for LaSalle here.'
-                },
-                {
-                    question: '(Challenge) A function \\(V: \\mathbb{R}^n \\to \\mathbb{R}\\) is called positive semi-definite if \\(V(x) \\geq 0\\) for all \\(x\\) but \\(V(x) = 0\\) may hold for \\(x \\neq 0\\). Explain why a positive semi-definite \\(V\\) with \\(\\dot{V} \\leq 0\\) does not, by itself, certify stability.',
-                    hint: 'Construct or imagine a counterexample: a trajectory that escapes while \\(V\\) stays small.',
-                    solution: 'If \\(V(x) = 0\\) for \\(x \\neq 0\\), then the level set \\(\\{V \\leq c\\}\\) for any \\(c > 0\\) may include points arbitrarily far from the origin. A trajectory can stay in \\(\\{V \\leq c\\}\\) (so \\(V\\) is non-increasing) yet drift to infinity through the "flat" region where \\(V = 0\\). The positive definite requirement — \\(V(x) > 0\\) for \\(x \\neq 0\\) — ensures that small values of \\(V\\) actually correspond to small \\(\\|x\\|\\), so the sublevel sets \\(\\{V \\leq c\\}\\) are bounded near the origin.'
+                    question: 'For the system \\(x\' = -x + y^2\\), \\(y\' = -y\\), find a Lyapunov function proving asymptotic stability of the origin. (Hint: try \\(V = ax^2 + by^2\\) and choose \\(a, b\\) so that \\(\\dot{V} < 0\\) near the origin.)',
+                    hint: 'Compute \\(\\dot{V} = 2ax(-x+y^2) + 2by(-y)\\) and group terms. You need the negative terms to dominate the \\(2axy^2\\) cross-term near the origin.',
+                    solution: 'Take \\(V = x^2 + y^2\\). Then \\(\\dot{V} = 2x(-x+y^2) + 2y(-y) = -2x^2 + 2xy^2 - 2y^2\\). For \\(\\|\\mathbf{x}\\| < 1\\): \\(|2xy^2| \\le 2|x|y^2 \\le 2\\|\\mathbf{x}\\|^3 \\le 2\\|\\mathbf{x}\\| \\cdot \\|\\mathbf{x}\\|^2\\). Since \\(-2x^2 - 2y^2 = -2\\|\\mathbf{x}\\|^2\\), we have \\(\\dot{V} \\le -2\\|\\mathbf{x}\\|^2 + 2\\|\\mathbf{x}\\|^3 = -2\\|\\mathbf{x}\\|^2(1 - \\|\\mathbf{x}\\|) < 0\\) for \\(0 < \\|\\mathbf{x}\\| < 1\\). The origin is asymptotically stable.'
                 }
             ]
         }
