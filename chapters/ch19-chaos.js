@@ -15,136 +15,140 @@ window.CHAPTERS.push({
 <h2>Determinism vs Predictability</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">A Philosophical Puzzle</div>
+    <div class="env-title">A Paradox</div>
     <div class="env-body">
-        <p>Laplace famously imagined a demon who knew the position and velocity of every particle in the universe. Given the laws of physics, the demon could compute the future with perfect certainty. This is the promise of determinism: equations determine everything.</p>
-        <p>And yet the weather forecast is wrong after a week. The solar system may become chaotic on billion-year timescales. A dripping faucet can produce irregular, seemingly random drips. How can deterministic equations produce behavior that looks random?</p>
+        <p>Suppose you have an ODE \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\) with a unique solution for every initial condition. The system is <em>deterministic</em>: once you fix \\(\\mathbf{x}(0)\\), the entire future trajectory is determined. Does this mean you can <em>predict</em> the long-term behavior? Remarkably, the answer is no. Some deterministic systems are inherently unpredictable in practice, because tiny measurement errors in the initial condition grow exponentially fast. This is the essence of chaos.</p>
     </div>
 </div>
 
-<p>For most of the history of differential equations, mathematicians and physicists assumed that simple equations produce simple, predictable behavior. A small change in initial conditions should produce a correspondingly small change in the solution. This intuition is reasonable, and for many systems it is correct.</p>
+<p>Throughout this course we have studied ODEs by classifying their long-term behavior: fixed points, limit cycles, stability, bifurcations. In every case, nearby initial conditions led to qualitatively similar outcomes. A stable node attracts nearby trajectories; a limit cycle entrains them. Even in the Poincar&eacute;-Bendixson theorem (Chapter 17), we saw that bounded planar flows have orderly \\(\\omega\\)-limit sets.</p>
 
-<p>It is not always correct.</p>
-
-<h3>What Is Chaos?</h3>
-
-<p>Informally, a dynamical system is <em>chaotic</em> if it is:</p>
-<ol>
-    <li><strong>Deterministic</strong>: governed by exact equations with no randomness.</li>
-    <li><strong>Sensitive to initial conditions</strong>: two trajectories starting arbitrarily close together eventually diverge exponentially.</li>
-    <li><strong>Topologically mixing</strong>: trajectories from any region eventually pass through every other region.</li>
-    <li><strong>Dense periodic orbits</strong>: periodic trajectories are dense in the attractor.</li>
-</ol>
-
-<p>Sensitivity to initial conditions is the most practically important property. It means that long-term prediction is impossible in practice, even though the equations are perfectly deterministic. This is not a failure of mathematics; it is a fundamental feature of the dynamics.</p>
-
-<h3>The History</h3>
-
-<p>Henri Poincaré first glimpsed chaos around 1890 while studying the three-body problem. He realized that small perturbations could lead to wildly different orbits, a result so disturbing he initially tried to suppress the published paper. The subject lay dormant for decades.</p>
-
-<p>The modern era began in 1963 when meteorologist Edward Lorenz, working with a primitive computer, discovered that rounding initial conditions to three decimal places instead of six completely changed the long-term weather simulation. He published "Deterministic Nonperiodic Flow," describing what we now call the Lorenz system. Within twenty years, chaos had transformed physics, biology, economics, and engineering.</p>
+<p>Chaos shatters this expectation. In three or more dimensions, deterministic flows can exhibit <strong>sensitive dependence on initial conditions</strong>: two trajectories starting arbitrarily close will diverge exponentially, making long-term prediction impossible despite perfect knowledge of the governing equations.</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Chaotic Dynamical System)</div>
+    <div class="env-title">Definition (Chaos, informal)</div>
     <div class="env-body">
-        <p>A dynamical system \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\) (or map \\(\\mathbf{x}_{n+1} = \\mathbf{f}(\\mathbf{x}_n)\\)) is <strong>chaotic</strong> on an invariant set \\(\\Lambda\\) if:</p>
+        <p>A bounded, deterministic dynamical system is <strong>chaotic</strong> if it exhibits:</p>
         <ol>
-            <li>\\(\\mathbf{f}\\) is sensitive to initial conditions on \\(\\Lambda\\): there exists \\(\\delta > 0\\) such that for every \\(x \\in \\Lambda\\) and every \\(\\epsilon > 0\\), there exists \\(y\\) with \\(|x - y| < \\epsilon\\) and \\(n \\geq 0\\) such that \\(|f^n(x) - f^n(y)| > \\delta\\).</li>
-            <li>\\(\\mathbf{f}\\) is topologically transitive on \\(\\Lambda\\).</li>
-            <li>The periodic points of \\(\\mathbf{f}\\) are dense in \\(\\Lambda\\).</li>
+            <li><strong>Sensitive dependence on initial conditions</strong>: nearby trajectories separate exponentially.</li>
+            <li><strong>Topological transitivity</strong>: the system cannot be decomposed into two non-interacting open invariant sets.</li>
+            <li><strong>Dense periodic orbits</strong>: periodic trajectories are densely woven throughout the attractor.</li>
         </ol>
+        <p>(Devaney's definition. Other formulations exist; sensitive dependence is the hallmark.)</p>
     </div>
 </div>
 
-<p>This chapter explores chaos through three complementary lenses: the Lorenz system (a continuous-time ODE), the logistic map (a discrete-time map), and the geometric structure of strange attractors. Together they reveal a landscape more intricate and beautiful than anyone expected from simple deterministic equations.</p>
+<h3>Why Three Dimensions?</h3>
+
+<p>The Poincar&eacute;-Bendixson theorem forbids chaos in continuous-time planar (\\(\\mathbb{R}^2\\)) systems: every bounded trajectory must approach a fixed point or a limit cycle. Chaos requires at least \\(n \\geq 3\\) for continuous flows, or \\(n \\geq 1\\) for discrete maps. This is why the Lorenz system lives in \\(\\mathbb{R}^3\\), and the logistic map (a one-dimensional discrete system) can exhibit full chaos.</p>
+
+<div class="env-block remark">
+    <div class="env-title">Historical Context</div>
+    <div class="env-body">
+        <p>Henri Poincar&eacute; glimpsed chaos in the 1890s while studying the three-body problem, noting that "small differences in the initial conditions produce very great ones in the final phenomena." But the modern era of chaos began in 1963, when Edward Lorenz, a meteorologist at MIT, discovered sensitive dependence while running a simplified weather model on a Royal McBee LGP-30 computer. He re-entered initial data rounded to three decimal places instead of six, and the simulation diverged completely within a few "days" of model time. This accident launched an entire field.</p>
+    </div>
+</div>
 
 <div class="viz-placeholder" data-viz="viz-lorenz"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-lorenz',
-                    title: 'The Lorenz Attractor — Showpiece',
-                    description: 'The iconic butterfly-shaped attractor. Adjust \\(\\sigma\\), \\(r\\), \\(b\\) with sliders. Watch the trajectory spiral around one lobe, then jump unpredictably to the other. Press Reset to restart from near the same initial condition.',
+                    title: 'The Lorenz Attractor',
+                    description: 'The Lorenz system projected from 3D onto the x-z plane. Adjust the parameters \\(\\sigma\\), \\(r\\), and \\(b\\) to explore different dynamical regimes. At the classic values \\(\\sigma=10, r=28, b=8/3\\), the trajectory traces the famous butterfly-shaped strange attractor, never repeating its path.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 460, originX: 340, originY: 230, scale: 1 });
+                        var viz = new VizEngine(body, {
+                            width: 700, height: 500,
+                            originX: 350, originY: 420, scale: 8
+                        });
 
                         var sigma = 10, r = 28, b = 8/3;
                         var trail = [];
-                        var maxTrail = 3000;
-                        var t = 0, dt = 0.005;
+                        var maxTrail = 8000;
+                        var x = 1, y = 1, z = 1;
+                        var dt = 0.005;
+                        var stepsPerFrame = 8;
+                        var running = true;
 
-                        // project 3D (x,y,z) -> 2D using oblique projection
-                        function project(x, y, z) {
-                            var px = x * 5 + y * (-3);
-                            var py = -z * 6 + (x + y) * 1.2;
-                            return [px, py];
+                        VizEngine.createSlider(controls, '\u03C3', 0, 30, sigma, 0.5, function(v) { sigma = v; resetTrail(); });
+                        VizEngine.createSlider(controls, 'r', 0, 50, r, 0.5, function(v) { r = v; resetTrail(); });
+                        VizEngine.createSlider(controls, 'b', 0, 8, b, 0.1, function(v) { b = v; resetTrail(); });
+                        var playBtn = VizEngine.createButton(controls, 'Pause', function() {
+                            running = !running;
+                            playBtn.textContent = running ? 'Pause' : 'Play';
+                        });
+                        VizEngine.createButton(controls, 'Reset', function() { resetTrail(); });
+
+                        function resetTrail() {
+                            x = 1 + (Math.random() - 0.5) * 0.1;
+                            y = 1 + (Math.random() - 0.5) * 0.1;
+                            z = 1 + (Math.random() - 0.5) * 0.1;
+                            trail = [];
                         }
 
-                        var state = [0.1, 0, 0];
-                        function lorenzStep(s) {
-                            var dx = sigma * (s[1] - s[0]);
-                            var dy = s[0] * (r - s[2]) - s[1];
-                            var dz = s[0] * s[1] - b * s[2];
-                            // RK4
-                            var k1 = [dx, dy, dz];
-                            var s2 = [s[0] + dt/2*k1[0], s[1] + dt/2*k1[1], s[2] + dt/2*k1[2]];
-                            var k2 = [sigma*(s2[1]-s2[0]), s2[0]*(r-s2[2])-s2[1], s2[0]*s2[1]-b*s2[2]];
-                            var s3 = [s[0] + dt/2*k2[0], s[1] + dt/2*k2[1], s[2] + dt/2*k2[2]];
-                            var k3 = [sigma*(s3[1]-s3[0]), s3[0]*(r-s3[2])-s3[1], s3[0]*s3[1]-b*s3[2]];
-                            var s4 = [s[0] + dt*k3[0], s[1] + dt*k3[1], s[2] + dt*k3[2]];
-                            var k4 = [sigma*(s4[1]-s4[0]), s4[0]*(r-s4[2])-s4[1], s4[0]*s4[1]-b*s4[2]];
-                            return [
-                                s[0] + dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                s[1] + dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]),
-                                s[2] + dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2])
-                            ];
+                        function step() {
+                            var dx = sigma * (y - x);
+                            var dy = r * x - y - x * z;
+                            var dz = x * y - b * z;
+                            x += dx * dt;
+                            y += dy * dt;
+                            z += dz * dt;
                         }
 
-                        VizEngine.createSlider(controls, '\u03c3', 1, 20, sigma, 0.5, function(v) { sigma = v; trail = []; state = [0.1, 0, 0]; });
-                        VizEngine.createSlider(controls, 'r', 1, 50, r, 0.5, function(v) { r = v; trail = []; state = [0.1, 0, 0]; });
-                        VizEngine.createSlider(controls, 'b', 0.5, 5, b, 0.1, function(v) { b = v; trail = []; state = [0.1, 0, 0]; });
-                        VizEngine.createButton(controls, 'Reset', function() { trail = []; state = [0.1, 0, 0]; t = 0; });
+                        function toScreenXZ(xx, zz) {
+                            return [viz.originX + xx * viz.scale, viz.originY - zz * viz.scale];
+                        }
 
                         viz.animate(function() {
-                            // step several times per frame
-                            for (var i = 0; i < 8; i++) {
-                                state = lorenzStep(state);
-                                var p = project(state[0], state[1], state[2]);
-                                trail.push([p[0], p[1], t]);
-                                t += dt;
+                            if (running) {
+                                for (var i = 0; i < stepsPerFrame; i++) {
+                                    step();
+                                    trail.push([x, z]);
+                                    if (trail.length > maxTrail) trail.shift();
+                                }
                             }
-                            if (trail.length > maxTrail) trail.splice(0, trail.length - maxTrail);
 
                             viz.clear();
                             var ctx = viz.ctx;
 
-                            // Draw faded trail
-                            for (var j = 1; j < trail.length; j++) {
-                                var age = j / trail.length;
-                                var alpha = Math.min(1, age * 2);
-                                // color shifts from purple to teal based on lobe
-                                var hue = trail[j][0] > 0 ? 200 : 280;
-                                ctx.strokeStyle = 'hsla(' + hue + ',80%,65%,' + alpha.toFixed(2) + ')';
-                                ctx.lineWidth = 1.2;
-                                ctx.beginPath();
-                                var sc1 = viz.toScreen(trail[j-1][0], trail[j-1][1]);
-                                var sc2 = viz.toScreen(trail[j][0], trail[j][1]);
-                                ctx.moveTo(sc1[0], sc1[1]);
-                                ctx.lineTo(sc2[0], sc2[1]);
-                                ctx.stroke();
+                            // Title
+                            viz.screenText('Lorenz Attractor (x-z projection)', viz.width / 2, 18, viz.colors.white, 14);
+
+                            // Draw trail with fading
+                            if (trail.length > 1) {
+                                for (var i = 1; i < trail.length; i++) {
+                                    var alpha = (i / trail.length);
+                                    var hue = 200 + 160 * (i / trail.length);
+                                    ctx.strokeStyle = 'hsla(' + hue + ',80%,60%,' + (alpha * 0.8) + ')';
+                                    ctx.lineWidth = 1.2;
+                                    ctx.beginPath();
+                                    var p0 = toScreenXZ(trail[i-1][0], trail[i-1][1]);
+                                    var p1 = toScreenXZ(trail[i][0], trail[i][1]);
+                                    ctx.moveTo(p0[0], p0[1]);
+                                    ctx.lineTo(p1[0], p1[1]);
+                                    ctx.stroke();
+                                }
                             }
 
                             // Current point
-                            var cur = viz.toScreen(trail[trail.length-1][0], trail[trail.length-1][1]);
-                            ctx.fillStyle = '#ffffff';
-                            ctx.beginPath(); ctx.arc(cur[0], cur[1], 3, 0, Math.PI*2); ctx.fill();
+                            if (trail.length > 0) {
+                                var last = trail[trail.length - 1];
+                                var sp = toScreenXZ(last[0], last[1]);
+                                ctx.fillStyle = viz.colors.white;
+                                ctx.beginPath();
+                                ctx.arc(sp[0], sp[1], 3, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
 
-                            // Labels
-                            viz.screenText('Lorenz Attractor   \u03c3=' + sigma.toFixed(1) + '  r=' + r.toFixed(1) + '  b=' + b.toFixed(2),
-                                viz.width/2, 18, viz.colors.white, 13);
-                            viz.screenText('x\u2032 = \u03c3(y \u2212 x)', viz.width - 10, viz.height - 50, viz.colors.text, 11, 'right');
-                            viz.screenText('y\u2032 = rx \u2212 y \u2212 xz', viz.width - 10, viz.height - 35, viz.colors.text, 11, 'right');
-                            viz.screenText('z\u2032 = xy \u2212 bz', viz.width - 10, viz.height - 20, viz.colors.text, 11, 'right');
+                            // Axes labels
+                            viz.screenText('x', viz.width - 20, viz.originY + 15, viz.colors.text, 12);
+                            viz.screenText('z', viz.originX + 15, 30, viz.colors.text, 12);
+
+                            // Parameter display
+                            viz.screenText(
+                                '\u03C3=' + sigma.toFixed(1) + '  r=' + r.toFixed(1) + '  b=' + b.toFixed(2),
+                                viz.width / 2, viz.height - 12, viz.colors.text, 11
+                            );
                         });
                         return viz;
                     }
@@ -152,14 +156,9 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Explain in your own words why a deterministic system can be unpredictable in practice. What does "sensitive dependence on initial conditions" mean mathematically?',
-                    hint: 'Think about what happens to the distance between two nearby trajectories as time increases.',
-                    solution: 'A deterministic system has unique solutions for each initial condition, so in principle the future is determined. However, if two trajectories starting a distance \\(\\epsilon\\) apart diverge as \\(\\epsilon e^{\\lambda t}\\) with \\(\\lambda > 0\\) (the Lyapunov exponent), then any finite measurement error in the initial condition grows exponentially. After time \\(T \\sim \\lambda^{-1} \\ln(L/\\epsilon)\\) (where \\(L\\) is the attractor size), the error is comparable to the full range of the dynamics, and prediction is impossible. Determinism guarantees unique solutions, not that those solutions are computable from imprecise data.'
-                },
-                {
-                    question: 'The Lorenz system with \\(\\sigma = 10\\), \\(r = 28\\), \\(b = 8/3\\) has three equilibrium points. Find them.',
-                    hint: 'Set \\(\\dot{x} = \\dot{y} = \\dot{z} = 0\\). The origin is one. For the others, use \\(\\sigma(y-x) = 0\\) to get \\(y = x\\), then substitute into the remaining equations.',
-                    solution: 'Setting \\(\\dot{x} = 0\\) gives \\(y = x\\). Setting \\(\\dot{z} = 0\\) gives \\(x^2 = bz\\), so \\(z = x^2/b\\). Setting \\(\\dot{y} = 0\\) gives \\(x(r - z) - y = 0\\), so \\(x(r - x^2/b) - x = 0\\), giving \\(x = 0\\) (the origin) or \\(x^2 = b(r-1)\\). For \\(r = 28\\), \\(b = 8/3\\): \\(x = \\pm\\sqrt{8/3 \\cdot 27} = \\pm 6\\sqrt{2}\\). The three equilibria are \\((0,0,0)\\) and \\((\\pm 6\\sqrt{2}, \\pm 6\\sqrt{2}, 27)\\).'
+                    question: 'Why does the Poincar&eacute;-Bendixson theorem rule out chaos in \\(\\mathbb{R}^2\\) for continuous flows? What property of \\(\\mathbb{R}^2\\) is essential?',
+                    hint: 'Think about what the Jordan curve theorem says about closed curves in the plane, and how trajectories interact with them.',
+                    solution: 'In \\(\\mathbb{R}^2\\), a closed curve (limit cycle) divides the plane into inside and outside, so trajectories cannot cross it (by uniqueness of solutions). This constrains the topology of \\(\\omega\\)-limit sets to fixed points and periodic orbits. In \\(\\mathbb{R}^3\\), trajectories can "go around" closed curves by moving in the third dimension, allowing the stretching and folding that produces chaos.'
                 }
             ]
         },
@@ -173,65 +172,67 @@ window.CHAPTERS.push({
             content: `
 <h2>The Lorenz System</h2>
 
-<div class="env-block intuition">
-    <div class="env-title">From Weather to Waterwheels</div>
-    <div class="env-body">
-        <p>Lorenz derived his famous equations from a drastic simplification of atmospheric convection: warm air rises from the ground, cool air descends from above. Truncating a Fourier expansion to just three modes gives three coupled ODEs. The same equations also describe a chaotic waterwheel: a wheel with leaky buckets around its rim, filled by a steady stream of water from above.</p>
-    </div>
-</div>
+<p>The most famous chaotic system is the Lorenz system, derived by Edward Lorenz (1963) as a drastically simplified model of atmospheric convection:</p>
 
-<div class="env-block definition">
-    <div class="env-title">Definition (Lorenz System)</div>
-    <div class="env-body">
-        <p>The Lorenz system is:</p>
-        \\[
-        \\dot{x} = \\sigma(y - x), \\quad
-        \\dot{y} = rx - y - xz, \\quad
-        \\dot{z} = xy - bz,
-        \\]
-        <p>where \\(\\sigma > 0\\) is the Prandtl number, \\(r > 0\\) is the Rayleigh number (normalized), and \\(b > 0\\) is a geometric parameter. Lorenz's original choice was \\(\\sigma = 10\\), \\(r = 28\\), \\(b = 8/3\\).</p>
-    </div>
-</div>
-
-<h3>Physical Interpretation</h3>
-
-<p>In the convection model: \\(x\\) is proportional to the intensity of the convective motion, \\(y\\) is proportional to the temperature difference between ascending and descending currents, and \\(z\\) measures the departure from linearity of the vertical temperature profile.</p>
-
-<h3>Equilibria and Their Stability</h3>
-
-<p>The origin \\((0,0,0)\\) is always an equilibrium. For \\(r > 1\\), two additional equilibria appear:</p>
 \\[
-C^\\pm = (\\pm\\sqrt{b(r-1)},\\ \\pm\\sqrt{b(r-1)},\\ r-1).
+\\begin{aligned}
+\\dot{x} &= \\sigma(y - x), \\\\
+\\dot{y} &= rx - y - xz, \\\\
+\\dot{z} &= xy - bz.
+\\end{aligned}
 \\]
 
-<p>For \\(\\sigma = 10\\), \\(b = 8/3\\), linearization at \\(C^\\pm\\) shows these are stable spirals for \\(1 < r < r_H\\) and unstable (with a Hopf bifurcation) at \\(r_H = \\sigma(\\sigma + b + 3)/(\\sigma - b - 1) \\approx 24.74\\).</p>
+<p>Here \\(x\\) represents the intensity of convective motion, \\(y\\) the temperature difference between ascending and descending currents, and \\(z\\) the deviation of the vertical temperature profile from linearity. The parameters are:</p>
+<ul>
+    <li>\\(\\sigma\\) (Prandtl number): ratio of kinematic viscosity to thermal diffusivity.</li>
+    <li>\\(r\\) (normalized Rayleigh number): measures the temperature difference driving convection.</li>
+    <li>\\(b\\) (geometric factor): related to the aspect ratio of the convection rolls.</li>
+</ul>
+
+<h3>Fixed Points</h3>
+
+<p>Setting \\(\\dot{x} = \\dot{y} = \\dot{z} = 0\\), we find:</p>
+<ul>
+    <li>The origin \\(\\mathbf{0} = (0,0,0)\\) is always a fixed point.</li>
+    <li>For \\(r > 1\\), two additional fixed points appear: \\(C^{\\pm} = (\\pm\\sqrt{b(r-1)},\\, \\pm\\sqrt{b(r-1)},\\, r-1)\\).</li>
+</ul>
+
+<p>This is a <strong>pitchfork bifurcation</strong> at \\(r = 1\\) (Chapter 18). The origin is stable for \\(r < 1\\) and unstable for \\(r > 1\\).</p>
+
+<h3>The Route to Chaos</h3>
+
+<p>Fix \\(\\sigma = 10\\) and \\(b = 8/3\\) (Lorenz's original values). As \\(r\\) increases:</p>
+<ol>
+    <li><strong>\\(r < 1\\)</strong>: The origin is globally attracting. All motion decays.</li>
+    <li><strong>\\(1 < r < r_H \\approx 24.74\\)</strong>: The fixed points \\(C^{\\pm}\\) are stable spirals. Trajectories wind into one or the other.</li>
+    <li><strong>\\(r > r_H\\)</strong>: A subcritical Hopf bifurcation destabilizes \\(C^{\\pm}\\). For \\(r \\gtrsim 24.74\\), trajectories are attracted to a <strong>strange attractor</strong>: a fractal set on which the dynamics are chaotic.</li>
+</ol>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 19.1 (Lorenz Attractor)</div>
+    <div class="env-title">Theorem 19.1 (Lorenz System Properties)</div>
     <div class="env-body">
-        <p>For \\(\\sigma = 10\\), \\(r = 28\\), \\(b = 8/3\\), the Lorenz system has a compact, invariant, attracting set \\(\\mathcal{A}\\) with the following properties:</p>
+        <p>For the Lorenz system with \\(\\sigma, r, b > 0\\):</p>
         <ol>
-            <li>All trajectories enter a bounded ellipsoid and remain there for all future time.</li>
-            <li>\\(\\mathcal{A}\\) has zero volume (the system is dissipative: \\(\\nabla \\cdot \\mathbf{f} = -(\\sigma + 1 + b) < 0\\)).</li>
-            <li>\\(\\mathcal{A}\\) has a fractal (non-integer) Hausdorff dimension, approximately \\(2.06\\).</li>
-            <li>The dynamics on \\(\\mathcal{A}\\) are chaotic: the largest Lyapunov exponent is approximately \\(0.906\\).</li>
+            <li><strong>Dissipative</strong>: \\(\\nabla \\cdot \\mathbf{f} = -(\\sigma + 1 + b) < 0\\). Volumes in phase space contract exponentially at rate \\(\\sigma + 1 + b\\).</li>
+            <li><strong>Bounded</strong>: All trajectories eventually enter a bounded ellipsoidal region (a trapping region exists via a Lyapunov-like argument).</li>
+            <li><strong>Symmetric</strong>: The system is invariant under \\((x,y,z) \\mapsto (-x,-y,z)\\). The attractor inherits this symmetry.</li>
         </ol>
     </div>
 </div>
 
-<h3>Dissipative Structure</h3>
-
-<p>The divergence of the vector field is constant:</p>
-\\[
-\\nabla \\cdot \\mathbf{f} = \\frac{\\partial \\dot{x}}{\\partial x} + \\frac{\\partial \\dot{y}}{\\partial y} + \\frac{\\partial \\dot{z}}{\\partial z} = -\\sigma - 1 - b.
-\\]
-
-<p>By Liouville's theorem, a volume element \\(V(t)\\) evolves as \\(V(t) = V(0) e^{-(\\sigma + 1 + b)t}\\). For \\(\\sigma = 10\\), \\(b = 8/3\\), this is \\(V(t) = V(0) e^{-13.67 t}\\). Volumes shrink to zero exponentially fast. The attractor must therefore have zero volume — it is a fractal set embedded in three dimensions.</p>
+<div class="env-block proof">
+    <div class="env-title">Proof sketch (dissipativity)</div>
+    <div class="env-body">
+        <p>The divergence of the vector field is</p>
+        \\[\\nabla \\cdot \\mathbf{f} = \\frac{\\partial \\dot{x}}{\\partial x} + \\frac{\\partial \\dot{y}}{\\partial y} + \\frac{\\partial \\dot{z}}{\\partial z} = -\\sigma + (-1) + (-b) = -(\\sigma + 1 + b).\\]
+        <p>Since \\(\\sigma, b > 0\\), this is strictly negative. By Liouville's theorem, any volume \\(V(t)\\) of initial conditions satisfies \\(V(t) = V(0)e^{-(\\sigma+1+b)t} \\to 0\\). The attractor has zero volume (Lebesgue measure zero), consistent with it being a fractal.</p>
+    </div>
+</div>
 
 <div class="env-block remark">
-    <div class="env-title">The Two-Lobe Structure</div>
+    <div class="env-title">The Strange Attractor</div>
     <div class="env-body">
-        <p>A trajectory on the Lorenz attractor spirals outward around one of the two unstable equilibria \\(C^\\pm\\), then jumps to the neighborhood of the other. The number of revolutions around each lobe before switching appears to follow no periodic pattern, despite being completely determined by the initial condition. This is the essence of chaos in continuous time: infinite sensitivity encoded in the topology of a fractal set.</p>
+        <p>At \\(\\sigma = 10, r = 28, b = 8/3\\), the Lorenz attractor has fractal (Hausdorff) dimension approximately 2.06. It is not a surface, not a curve, not a solid, but something in between. Trajectories on it wind around two "lobes" in an apparently random fashion, switching from one to the other unpredictably. Yet the attractor itself is a well-defined geometric object: every trajectory from a large set of initial conditions converges to it.</p>
     </div>
 </div>
 
@@ -240,142 +241,131 @@ C^\\pm = (\\pm\\sqrt{b(r-1)},\\ \\pm\\sqrt{b(r-1)},\\ r-1).
             visualizations: [
                 {
                     id: 'viz-butterfly-effect',
-                    title: 'Butterfly Effect: Two Trajectories Diverge',
-                    description: 'Two trajectories start a tiny distance \\(\\epsilon\\) apart. Watch them follow nearly identical paths at first, then diverge completely. The slider controls the initial separation \\(\\epsilon\\). The distance between them grows exponentially.',
+                    title: 'The Butterfly Effect: Sensitive Dependence',
+                    description: 'Two Lorenz trajectories start with initial conditions differing by just 0.0001. Watch them track each other closely at first, then diverge completely. The red and blue dots mark the current positions. The separation distance (bottom) grows exponentially.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 500, originX: 340, originY: 250, scale: 1 });
+                        var viz = new VizEngine(body, {
+                            width: 700, height: 500,
+                            originX: 350, originY: 400, scale: 8
+                        });
 
-                        var sigma = 10, r = 28, b = 8/3;
-                        var eps = 1e-5;
-                        var trail1 = [], trail2 = [], distTrail = [];
-                        var maxTrail = 2500;
-                        var s1 = [0.1, 0, 0], s2 = [0.1 + eps, 0, 0];
+                        var sigma = 10, r = 28, bParam = 8/3;
+                        var dt = 0.005, stepsPerFrame = 6;
+                        var eps0 = 0.0001;
+                        var x1, y1, z1, x2, y2, z2;
+                        var trail1, trail2, separations;
+                        var maxTrail = 5000;
                         var running = true;
-
-                        function rk4(s) {
-                            var dt = 0.005;
-                            function f(s) { return [sigma*(s[1]-s[0]), s[0]*(r-s[2])-s[1], s[0]*s[1]-b*s[2]]; }
-                            var k1 = f(s);
-                            var s2b = [s[0]+dt/2*k1[0], s[1]+dt/2*k1[1], s[2]+dt/2*k1[2]];
-                            var k2 = f(s2b);
-                            var s3b = [s[0]+dt/2*k2[0], s[1]+dt/2*k2[1], s[2]+dt/2*k2[2]];
-                            var k3 = f(s3b);
-                            var s4b = [s[0]+dt*k3[0], s[1]+dt*k3[1], s[2]+dt*k3[2]];
-                            var k4 = f(s4b);
-                            return [s[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    s[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]),
-                                    s[2]+dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2])];
-                        }
-
-                        function project(x, y, z) {
-                            return [x * 5 + y * (-3), -z * 6 + (x + y) * 1.2];
-                        }
-
-                        var epsOptions = [1e-8, 1e-6, 1e-5, 1e-4, 1e-3, 0.01];
-                        var epsIdx = 2;
+                        var time = 0;
 
                         function reset() {
-                            trail1 = []; trail2 = []; distTrail = [];
-                            s1 = [0.1, 0, 0]; s2 = [0.1 + epsOptions[epsIdx], 0, 0];
+                            x1 = 1; y1 = 1; z1 = 1;
+                            x2 = 1 + eps0; y2 = 1; z2 = 1;
+                            trail1 = []; trail2 = []; separations = [];
+                            time = 0;
                         }
+                        reset();
 
-                        VizEngine.createSlider(controls, '\u03b5 (10\u207f)', 0, epsOptions.length - 1, epsIdx, 1, function(v) {
-                            epsIdx = Math.round(v); reset();
+                        VizEngine.createSlider(controls, '\u0394x\u2080', 0.00001, 0.01, eps0, 0.00001, function(v) { eps0 = v; reset(); });
+                        var playBtn = VizEngine.createButton(controls, 'Pause', function() {
+                            running = !running;
+                            playBtn.textContent = running ? 'Pause' : 'Play';
                         });
                         VizEngine.createButton(controls, 'Reset', reset);
 
+                        function stepLorenz(xx, yy, zz) {
+                            var dx = sigma * (yy - xx);
+                            var dy = r * xx - yy - xx * zz;
+                            var dz = xx * yy - bParam * zz;
+                            return [xx + dx * dt, yy + dy * dt, zz + dz * dt];
+                        }
+
+                        function toScreenXZ(xx, zz) {
+                            return [viz.originX + xx * viz.scale, viz.originY - zz * viz.scale];
+                        }
+
                         viz.animate(function() {
-                            if (!running) return;
-                            for (var i = 0; i < 6; i++) {
-                                s1 = rk4(s1); s2 = rk4(s2);
-                                var p1 = project(s1[0], s1[1], s1[2]);
-                                var p2 = project(s2[0], s2[1], s2[2]);
-                                var d = Math.sqrt((s1[0]-s2[0])**2+(s1[1]-s2[1])**2+(s1[2]-s2[2])**2);
-                                trail1.push(p1); trail2.push(p2); distTrail.push(d);
-                            }
-                            if (trail1.length > maxTrail) {
-                                trail1.splice(0, 6); trail2.splice(0, 6); distTrail.splice(0, 6);
+                            if (running) {
+                                for (var i = 0; i < stepsPerFrame; i++) {
+                                    var s1 = stepLorenz(x1, y1, z1);
+                                    x1 = s1[0]; y1 = s1[1]; z1 = s1[2];
+                                    var s2 = stepLorenz(x2, y2, z2);
+                                    x2 = s2[0]; y2 = s2[1]; z2 = s2[2];
+                                    trail1.push([x1, z1]);
+                                    trail2.push([x2, z2]);
+                                    if (trail1.length > maxTrail) { trail1.shift(); trail2.shift(); }
+                                    var sep = Math.sqrt((x1-x2)*(x1-x2) + (y1-y2)*(y1-y2) + (z1-z2)*(z1-z2));
+                                    separations.push(sep);
+                                    if (separations.length > maxTrail) separations.shift();
+                                    time += dt;
+                                }
                             }
 
                             viz.clear();
                             var ctx = viz.ctx;
 
-                            // Split canvas: top 65% for trajectories, bottom 35% for distance
-                            var splitY = Math.round(viz.height * 0.63);
+                            viz.screenText('Butterfly Effect: Two Nearly Identical Trajectories', viz.width / 2, 18, viz.colors.white, 13);
 
-                            // Trajectory panel
-                            ctx.save();
-                            ctx.beginPath(); ctx.rect(0, 0, viz.width, splitY); ctx.clip();
-
-                            for (var j = 1; j < trail1.length; j++) {
-                                var age = j / trail1.length;
-                                var a = Math.min(1, age * 2.5);
-                                ctx.strokeStyle = 'rgba(88,166,255,' + a.toFixed(2) + ')';
+                            // Draw trails
+                            function drawTrail(tr, color) {
+                                if (tr.length < 2) return;
+                                ctx.strokeStyle = color;
                                 ctx.lineWidth = 1;
+                                ctx.globalAlpha = 0.6;
                                 ctx.beginPath();
-                                var sc = viz.toScreen(trail1[j-1][0], trail1[j-1][1]);
-                                var sc2 = viz.toScreen(trail1[j][0], trail1[j][1]);
-                                ctx.moveTo(sc[0], sc[1]); ctx.lineTo(sc2[0], sc2[1]); ctx.stroke();
-                            }
-                            for (var j = 1; j < trail2.length; j++) {
-                                var age2 = j / trail2.length;
-                                var a2 = Math.min(1, age2 * 2.5);
-                                ctx.strokeStyle = 'rgba(248,129,74,' + a2.toFixed(2) + ')';
-                                ctx.lineWidth = 1;
-                                ctx.beginPath();
-                                var sc3 = viz.toScreen(trail2[j-1][0], trail2[j-1][1]);
-                                var sc4 = viz.toScreen(trail2[j][0], trail2[j][1]);
-                                ctx.moveTo(sc3[0], sc3[1]); ctx.lineTo(sc4[0], sc4[1]); ctx.stroke();
-                            }
-                            ctx.restore();
-
-                            // Legend for trajectories
-                            ctx.fillStyle = viz.colors.blue;
-                            ctx.fillRect(10, 12, 18, 3);
-                            viz.screenText('Trajectory 1 (x\u2080 = 0.1)', 34, 14, viz.colors.blue, 11, 'left');
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.fillRect(10, 26, 18, 3);
-                            viz.screenText('Trajectory 2 (x\u2080 = 0.1 + \u03b5,  \u03b5 = ' + epsOptions[epsIdx].toExponential(0) + ')', 34, 28, viz.colors.orange, 11, 'left');
-
-                            // Distance panel
-                            ctx.fillStyle = '#0c0c20';
-                            ctx.fillRect(0, splitY, viz.width, viz.height - splitY);
-                            ctx.strokeStyle = '#1a1a40'; ctx.lineWidth = 0.5;
-                            ctx.beginPath(); ctx.moveTo(0, splitY); ctx.lineTo(viz.width, splitY); ctx.stroke();
-
-                            viz.screenText('Distance |x\u2081(t) \u2212 x\u2082(t)| between trajectories', viz.width/2, splitY + 12, viz.colors.text, 11);
-
-                            if (distTrail.length > 2) {
-                                var maxD = Math.max.apply(null, distTrail);
-                                var panH = viz.height - splitY - 30;
-                                var panY0 = splitY + 25;
-                                var ww = viz.width - 60;
-                                var x0 = 50;
-
-                                // Log scale
-                                var logMax = Math.log10(Math.max(maxD, 1));
-                                var logMin = Math.log10(Math.max(epsOptions[epsIdx], 1e-10));
-                                var logRange = logMax - logMin || 1;
-
-                                ctx.strokeStyle = viz.colors.green; ctx.lineWidth = 1.5;
-                                ctx.beginPath();
-                                for (var k = 0; k < distTrail.length; k++) {
-                                    var xp = x0 + (k / (distTrail.length - 1)) * ww;
-                                    var logD = Math.log10(Math.max(distTrail[k], 1e-15));
-                                    var yp = panY0 + panH - ((logD - logMin) / logRange) * panH;
-                                    yp = Math.max(panY0, Math.min(panY0 + panH, yp));
-                                    k === 0 ? ctx.moveTo(xp, yp) : ctx.lineTo(xp, yp);
+                                var p = toScreenXZ(tr[0][0], tr[0][1]);
+                                ctx.moveTo(p[0], p[1]);
+                                for (var j = 1; j < tr.length; j++) {
+                                    p = toScreenXZ(tr[j][0], tr[j][1]);
+                                    ctx.lineTo(p[0], p[1]);
                                 }
                                 ctx.stroke();
+                                ctx.globalAlpha = 1;
+                            }
+                            drawTrail(trail1, viz.colors.blue);
+                            drawTrail(trail2, viz.colors.red);
 
-                                // Y axis labels
-                                ctx.fillStyle = viz.colors.text; ctx.font = '9px -apple-system,sans-serif';
-                                ctx.textAlign = 'right';
-                                for (var p = Math.ceil(logMin); p <= Math.ceil(logMax); p++) {
-                                    var yy = panY0 + panH - ((p - logMin) / logRange) * panH;
-                                    if (yy < panY0 || yy > panY0 + panH) continue;
-                                    ctx.fillText('10\u207b' + Math.abs(p < 0 ? -p : '') + (p >= 0 ? p : ''), x0 - 4, yy + 3);
+                            // Current points
+                            if (trail1.length > 0) {
+                                var p1 = toScreenXZ(trail1[trail1.length-1][0], trail1[trail1.length-1][1]);
+                                var p2 = toScreenXZ(trail2[trail2.length-1][0], trail2[trail2.length-1][1]);
+                                ctx.fillStyle = viz.colors.blue;
+                                ctx.beginPath(); ctx.arc(p1[0], p1[1], 4, 0, Math.PI * 2); ctx.fill();
+                                ctx.fillStyle = viz.colors.red;
+                                ctx.beginPath(); ctx.arc(p2[0], p2[1], 4, 0, Math.PI * 2); ctx.fill();
+                            }
+
+                            // Separation chart at bottom
+                            var chartY = viz.height - 80;
+                            var chartH = 55;
+                            var chartW = viz.width - 60;
+                            var chartX = 30;
+                            ctx.strokeStyle = viz.colors.grid;
+                            ctx.lineWidth = 0.5;
+                            ctx.strokeRect(chartX, chartY, chartW, chartH);
+                            viz.screenText('Separation distance (log scale)', chartX + chartW / 2, chartY - 6, viz.colors.text, 10);
+                            viz.screenText('t=' + time.toFixed(1), chartX + chartW - 20, chartY - 6, viz.colors.text, 10);
+
+                            if (separations.length > 1) {
+                                var maxSep = 0;
+                                for (var k = 0; k < separations.length; k++) {
+                                    if (separations[k] > maxSep) maxSep = separations[k];
                                 }
+                                var logMax = Math.log10(Math.max(maxSep, 1e-10));
+                                var logMin = Math.log10(Math.max(eps0 * 0.1, 1e-12));
+                                var logRange = logMax - logMin || 1;
+
+                                ctx.strokeStyle = viz.colors.orange;
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                for (var k = 0; k < separations.length; k++) {
+                                    var sx = chartX + (k / separations.length) * chartW;
+                                    var logVal = Math.log10(Math.max(separations[k], 1e-12));
+                                    var sy = chartY + chartH - ((logVal - logMin) / logRange) * chartH;
+                                    sy = Math.max(chartY, Math.min(chartY + chartH, sy));
+                                    if (k === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                                }
+                                ctx.stroke();
                             }
                         });
                         return viz;
@@ -384,73 +374,73 @@ C^\\pm = (\\pm\\sqrt{b(r-1)},\\ \\pm\\sqrt{b(r-1)},\\ r-1).
             ],
             exercises: [
                 {
-                    question: 'Show that the Lorenz system is dissipative by computing \\(\\nabla \\cdot \\mathbf{f}\\), and deduce that phase volumes shrink. What does this imply about the dimension of any attractor?',
-                    hint: 'Compute the sum of partial derivatives \\(\\partial\\dot{x}/\\partial x + \\partial\\dot{y}/\\partial y + \\partial\\dot{z}/\\partial z\\), then use Liouville\'s theorem.',
-                    solution: '\\(\\partial\\dot{x}/\\partial x = -\\sigma\\), \\(\\partial\\dot{y}/\\partial y = -1\\), \\(\\partial\\dot{z}/\\partial z = -b\\). So \\(\\nabla\\cdot\\mathbf{f} = -(\\sigma+1+b) < 0\\). By Liouville\'s theorem, a volume element satisfies \\(\\dot{V} = (\\nabla\\cdot\\mathbf{f})V\\), giving \\(V(t) = V(0)e^{-(\\sigma+1+b)t} \\to 0\\). Any invariant set that attracts orbits must therefore have zero volume — it cannot contain an open set, so its Hausdorff dimension is strictly less than 3. For the Lorenz attractor, the dimension is approximately 2.06.'
+                    question: 'Find the fixed points of the Lorenz system for general \\(\\sigma, r, b > 0\\). At what value of \\(r\\) do the non-trivial fixed points \\(C^{\\pm}\\) appear?',
+                    hint: 'Set \\(\\dot{x} = \\dot{y} = \\dot{z} = 0\\). From the first equation, \\(y = x\\). Substitute into the third to get \\(z = x^2/b\\). Then use the second equation.',
+                    solution: 'From \\(\\dot{x}=0\\): \\(y=x\\). From \\(\\dot{z}=0\\): \\(x^2 = bz\\), so \\(z = x^2/b\\). Substituting into \\(\\dot{y}=0\\): \\(rx - x - x(x^2/b) = 0\\), giving \\(x(r - 1 - x^2/b) = 0\\). Either \\(x = 0\\) (the origin) or \\(x^2 = b(r-1)\\), which has real solutions iff \\(r > 1\\). Hence \\(C^{\\pm} = (\\pm\\sqrt{b(r-1)}, \\pm\\sqrt{b(r-1)}, r-1)\\) appear via pitchfork bifurcation at \\(r = 1\\).'
                 },
                 {
-                    question: 'The Lorenz equations are invariant under the transformation \\((x,y,z) \\mapsto (-x,-y,z)\\). What does this symmetry imply about the attractor?',
-                    hint: 'Substitute \\(-x\\) for \\(x\\) and \\(-y\\) for \\(y\\) into each equation.',
-                    solution: 'Under \\((x,y,z)\\mapsto(-x,-y,z)\\): \\(\\dot{x}\\mapsto\\sigma(-y-(-x))=\\sigma(y-x)=-\\dot{x}|_{(x,y,z)}\\) — wait, \\(\\frac{d(-x)}{dt} = -\\dot{x} = -\\sigma(y-x) = \\sigma(-y-(-x))\\) which is \\(\\sigma\\) times (new \\(y\\) minus new \\(x\\)). Similarly for the other components. So if \\((x(t),y(t),z(t))\\) is a solution, so is \\((-x(t),-y(t),z(t))\\). This \\(\\mathbb{Z}_2\\) symmetry means the attractor is symmetric: if a point is on the attractor, so is its image under this rotation by \\(\\pi\\) about the \\(z\\)-axis. The two lobes of the butterfly are related by this symmetry.'
+                    question: 'Show that the Lorenz system is dissipative by computing \\(\\nabla \\cdot \\mathbf{f}\\). What does this imply about the volume of the Lorenz attractor?',
+                    hint: 'Compute the three partial derivatives \\(\\partial \\dot{x}/\\partial x\\), \\(\\partial \\dot{y}/\\partial y\\), \\(\\partial \\dot{z}/\\partial z\\) and sum them.',
+                    solution: '\\(\\nabla \\cdot \\mathbf{f} = -\\sigma - 1 - b = -(\\sigma + 1 + b)\\). For the standard Lorenz values, this is \\(-(10 + 1 + 8/3) \\approx -13.67\\). By Liouville\'s theorem, phase-space volumes shrink at this rate: \\(V(t) = V(0)e^{-(\\sigma+1+b)t}\\). The attractor has zero Lebesgue measure (zero volume), consistent with its fractal nature.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 3: Sensitive Dependence on Initial Conditions
+        // SECTION 3: Sensitivity and Lyapunov Exponents
         // ================================================================
         {
             id: 'sec-sensitivity',
-            title: 'Sensitive Dependence on Initial Conditions',
+            title: 'Sensitivity & Lyapunov Exponents',
             content: `
-<h2>Sensitive Dependence on Initial Conditions</h2>
+<h2>Sensitivity & Lyapunov Exponents</h2>
 
-<div class="env-block intuition">
-    <div class="env-title">The Butterfly Effect</div>
-    <div class="env-body">
-        <p>Lorenz asked in a 1972 talk: "Does the flap of a butterfly's wings in Brazil set off a tornado in Texas?" The answer implicit in his work is: in principle, yes. A sufficiently small perturbation anywhere can cascade through the atmosphere's chaotic dynamics into a large effect. The atmosphere is a system with positive Lyapunov exponents, so long-range weather forecasting is fundamentally limited, not just technologically.</p>
-    </div>
-</div>
-
-<h3>Lyapunov Exponents</h3>
-
-<p>The <em>Lyapunov exponents</em> quantify the average rate of divergence (or convergence) of nearby trajectories. For a flow in \\(\\mathbb{R}^n\\), there are \\(n\\) Lyapunov exponents \\(\\lambda_1 \\geq \\lambda_2 \\geq \\cdots \\geq \\lambda_n\\).</p>
+<p>The butterfly effect is not just a metaphor; it can be quantified. The rate of exponential divergence of nearby trajectories is measured by <strong>Lyapunov exponents</strong>, which are among the most important invariants of a dynamical system.</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Lyapunov Exponent)</div>
+    <div class="env-title">Definition (Maximal Lyapunov Exponent)</div>
     <div class="env-body">
-        <p>Let \\(\\Phi^t\\) be the flow of \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\). For an initial condition \\(\\mathbf{x}_0\\) and a tangent vector \\(\\mathbf{v}\\), the <strong>Lyapunov exponent</strong> in direction \\(\\mathbf{v}\\) is</p>
-        \\[
-        \\lambda = \\lim_{t \\to \\infty} \\frac{1}{t} \\ln \\frac{\\|D\\Phi^t(\\mathbf{x}_0)\\mathbf{v}\\|}{\\|\\mathbf{v}\\|},
-        \\]
-        <p>when this limit exists. The largest Lyapunov exponent \\(\\lambda_1\\) determines the exponential rate at which nearby trajectories diverge. If \\(\\lambda_1 > 0\\), the system is chaotic (in the sense of sensitive dependence).</p>
+        <p>Let \\(\\mathbf{x}(t)\\) and \\(\\mathbf{x}(t) + \\boldsymbol{\\delta}(t)\\) be two nearby trajectories of \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\), with initial separation \\(\\|\\boldsymbol{\\delta}(0)\\| = \\delta_0 \\to 0\\). The <strong>maximal Lyapunov exponent</strong> is</p>
+        \\[\\lambda_{\\max} = \\lim_{t \\to \\infty} \\frac{1}{t} \\ln \\frac{\\|\\boldsymbol{\\delta}(t)\\|}{\\delta_0}.\\]
+        <p>If \\(\\lambda_{\\max} > 0\\), perturbations grow exponentially: \\(\\|\\boldsymbol{\\delta}(t)\\| \\sim \\delta_0 \\, e^{\\lambda_{\\max} t}\\). The system is chaotic.</p>
     </div>
 </div>
 
-<p>By Oseledets's multiplicative ergodic theorem, for almost every initial condition on an ergodic attractor, the Lyapunov exponents are the same and independent of the initial condition.</p>
+<h3>The Full Lyapunov Spectrum</h3>
+
+<p>An \\(n\\)-dimensional system has \\(n\\) Lyapunov exponents \\(\\lambda_1 \\geq \\lambda_2 \\geq \\cdots \\geq \\lambda_n\\), measuring rates of expansion or contraction along different directions. The linearized dynamics along a trajectory \\(\\mathbf{x}(t)\\) are governed by</p>
+
+\\[\\dot{\\boldsymbol{\\delta}} = D\\mathbf{f}(\\mathbf{x}(t))\\, \\boldsymbol{\\delta},\\]
+
+<p>where \\(D\\mathbf{f}\\) is the Jacobian evaluated along the trajectory. The Lyapunov exponents are the time-averaged eigenvalue-like quantities of this non-autonomous linear system.</p>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 19.2 (Lyapunov Exponent Classification)</div>
+    <div class="env-body">
+        <p>For a continuous flow \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\) on a compact attractor:</p>
+        <ul>
+            <li>\\(\\lambda_{\\max} < 0\\): the attractor is a stable fixed point.</li>
+            <li>\\(\\lambda_{\\max} = 0\\) and all others negative: the attractor is a stable limit cycle (the zero exponent corresponds to the direction along the orbit).</li>
+            <li>\\(\\lambda_{\\max} > 0\\): the system exhibits <strong>sensitive dependence on initial conditions</strong> (chaos).</li>
+        </ul>
+        <p>The sum \\(\\sum_i \\lambda_i = \\langle \\nabla \\cdot \\mathbf{f} \\rangle\\) equals the time-averaged divergence. For a dissipative system, \\(\\sum_i \\lambda_i < 0\\).</p>
+    </div>
+</div>
 
 <h3>Predictability Horizon</h3>
 
-<p>If two initial conditions differ by \\(\\epsilon\\) and the attractor has size \\(L\\), the <em>predictability horizon</em> is</p>
-\\[
-T_{\\text{pred}} \\approx \\frac{1}{\\lambda_1} \\ln \\frac{L}{\\epsilon}.
-\\]
+<p>If \\(\\lambda_{\\max} > 0\\) and our initial measurement has uncertainty \\(\\delta_0\\), then the time until the error grows to a macroscopic scale \\(\\Delta\\) is approximately</p>
 
-<p>For the atmosphere, \\(\\lambda_1^{-1} \\approx 5\\) days and \\(L/\\epsilon \\approx 10^7\\), giving \\(T_{\\text{pred}} \\approx 5 \\times 7 \\times \\ln 10 \\approx 80\\) days. In practice, uncertainty amplification in the atmosphere limits reliable weather forecasting to about 10--14 days. The logarithmic dependence on \\(\\epsilon\\) is decisive: even infinite precision in measurements improves the horizon only logarithmically.</p>
+\\[T_{\\text{predict}} \\approx \\frac{1}{\\lambda_{\\max}} \\ln \\frac{\\Delta}{\\delta_0}.\\]
 
-<h3>Lorenz Exponents</h3>
+<p>This is the <strong>predictability horizon</strong>. For the Lorenz system (\\(\\lambda_{\\max} \\approx 0.91\\)), doubling measurement precision (halving \\(\\delta_0\\)) buys only \\(\\ln 2 / 0.91 \\approx 0.76\\) additional time units of prediction. This logarithmic dependence on precision is why weather forecasting has a fundamental limit, regardless of computational power.</p>
 
-<p>For the Lorenz system with \\(\\sigma = 10\\), \\(r = 28\\), \\(b = 8/3\\), the three Lyapunov exponents are approximately:</p>
-\\[
-\\lambda_1 \\approx 0.906, \\quad \\lambda_2 \\approx 0, \\quad \\lambda_3 \\approx -14.57.
-\\]
-
-<p>The first is positive (chaotic), the second is zero (corresponds to motion along the flow), and the third is strongly negative (volumes contract). Their sum equals \\(-(\\sigma+1+b) = -13.67\\), consistent with the dissipative structure.</p>
-
-<div class="env-block remark">
-    <div class="env-title">Computing Lyapunov Exponents</div>
+<div class="env-block example">
+    <div class="env-title">Example: Lorenz System Lyapunov Exponents</div>
     <div class="env-body">
-        <p>In practice, one integrates the original ODE together with the <em>variational equations</em> (the linearization along the trajectory), periodically renormalizing the tangent vectors using Gram-Schmidt orthogonalization. The average log-growth rate of each orthonormal vector converges to a Lyapunov exponent. This is the QR method of Benettin et al. (1980).</p>
+        <p>At \\(\\sigma = 10, r = 28, b = 8/3\\), the three Lyapunov exponents are approximately:</p>
+        \\[\\lambda_1 \\approx +0.91, \\quad \\lambda_2 \\approx 0.00, \\quad \\lambda_3 \\approx -14.57.\\]
+        <p>Their sum is \\(0.91 + 0 - 14.57 = -13.66 \\approx -(10 + 1 + 8/3)\\), matching the divergence. The positive exponent confirms chaos; the zero exponent corresponds to the flow direction; the large negative exponent reflects rapid contraction onto the thin attractor.</p>
     </div>
 </div>
 
@@ -459,111 +449,141 @@ T_{\\text{pred}} \\approx \\frac{1}{\\lambda_1} \\ln \\frac{L}{\\epsilon}.
             visualizations: [
                 {
                     id: 'viz-lyapunov-exponent',
-                    title: 'Largest Lyapunov Exponent of the Logistic Map vs r',
-                    description: 'For the logistic map \\(x_{n+1} = rx_n(1-x_n)\\), the largest Lyapunov exponent \\(\\lambda = \\lim_{N\\to\\infty}\\frac{1}{N}\\sum_n \\ln|r(1-2x_n)|\\). Positive \\(\\lambda\\) means chaos; negative means stable orbit; \\(\\lambda=0\\) marks bifurcation points.',
+                    title: 'Lyapunov Exponent vs. r',
+                    description: 'The maximal Lyapunov exponent \\(\\lambda_{\\max}\\) of the Lorenz system as a function of \\(r\\) (with \\(\\sigma=10, b=8/3\\)). Positive values indicate chaos; negative values indicate convergence to a fixed point or periodic orbit. Notice the intricate structure of chaotic and periodic windows.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 360, originX: 60, originY: 280, scale: 1 });
+                        var viz = new VizEngine(body, {
+                            width: 700, height: 400,
+                            originX: 60, originY: 350, scale: 1
+                        });
 
-                        var rMin = 2.5, rMax = 4.0;
-                        var nR = 600;
-                        var warmup = 500, compute = 1000;
-
+                        // Precompute Lyapunov exponents for r in [0, 50]
+                        var sigma = 10, bParam = 8/3;
+                        var rMin = 0, rMax = 50;
+                        var nPoints = 400;
                         var lyapData = [];
-                        function computeLyapunov() {
-                            lyapData = [];
-                            for (var i = 0; i <= nR; i++) {
-                                var rv = rMin + (rMax - rMin) * i / nR;
-                                var x = 0.5;
-                                for (var j = 0; j < warmup; j++) x = rv * x * (1 - x);
-                                var sum = 0, valid = true;
-                                for (var j = 0; j < compute; j++) {
-                                    var deriv = Math.abs(rv * (1 - 2 * x));
-                                    if (deriv < 1e-15) { valid = false; break; }
-                                    sum += Math.log(deriv);
-                                    x = rv * x * (1 - x);
-                                }
-                                lyapData.push(valid ? sum / compute : -Infinity);
+
+                        function computeLyapunov(rVal) {
+                            var x = 1, y = 0, z = 0;
+                            var dx = 1, dy = 0, dz = 0;
+                            var dt = 0.01;
+                            var transient = 2000;
+                            var compute = 5000;
+                            var lyapSum = 0;
+
+                            // Transient
+                            for (var i = 0; i < transient; i++) {
+                                var fx = sigma * (y - x);
+                                var fy = rVal * x - y - x * z;
+                                var fz = x * y - bParam * z;
+                                x += fx * dt; y += fy * dt; z += fz * dt;
                             }
+
+                            // Compute
+                            for (var i = 0; i < compute; i++) {
+                                var fx = sigma * (y - x);
+                                var fy = rVal * x - y - x * z;
+                                var fz = x * y - bParam * z;
+                                // Jacobian times delta
+                                var jdx = sigma * (dy - dx);
+                                var jdy = (rVal - z) * dx - dy - x * dz;
+                                var jdz = y * dx + x * dy - bParam * dz;
+
+                                x += fx * dt; y += fy * dt; z += fz * dt;
+                                dx += jdx * dt; dy += jdy * dt; dz += jdz * dt;
+
+                                var norm = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                                if (norm > 0) {
+                                    lyapSum += Math.log(norm);
+                                    dx /= norm; dy /= norm; dz /= norm;
+                                }
+                            }
+                            return lyapSum / (compute * dt);
                         }
-                        computeLyapunov();
+
+                        // Compute on load (may take a moment)
+                        for (var i = 0; i <= nPoints; i++) {
+                            var rr = rMin + (rMax - rMin) * i / nPoints;
+                            lyapData.push([rr, computeLyapunov(rr)]);
+                        }
 
                         function draw() {
                             viz.clear();
                             var ctx = viz.ctx;
-                            var W = viz.width - 80, H = 240;
-                            var x0 = 60, y0 = 30, yAxis = y0 + H * 0.4;
 
-                            // Background panels
-                            ctx.fillStyle = '#1a1a2e';
-                            ctx.fillRect(x0, y0, W, H);
+                            var plotX = 60, plotY = 40;
+                            var plotW = viz.width - 90;
+                            var plotH = 300;
+
+                            // Find y range
+                            var yMin = -20, yMax = 5;
 
                             // Grid
-                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.4;
-                            for (var yl = -1.5; yl <= 1.0; yl += 0.5) {
-                                var yp = yAxis - yl * (H * 0.4) / 1.5;
-                                if (yp < y0 || yp > y0 + H) continue;
-                                ctx.beginPath(); ctx.moveTo(x0, yp); ctx.lineTo(x0 + W, yp); ctx.stroke();
-                                ctx.fillStyle = viz.colors.text; ctx.font = '9px -apple-system,sans-serif';
-                                ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-                                ctx.fillText(yl.toFixed(1), x0 - 4, yp);
+                            ctx.strokeStyle = viz.colors.grid;
+                            ctx.lineWidth = 0.5;
+                            for (var ly = -20; ly <= 5; ly += 5) {
+                                var sy = plotY + plotH - ((ly - yMin) / (yMax - yMin)) * plotH;
+                                ctx.beginPath(); ctx.moveTo(plotX, sy); ctx.lineTo(plotX + plotW, sy); ctx.stroke();
+                                ctx.fillStyle = viz.colors.text;
+                                ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'right';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(ly.toString(), plotX - 5, sy);
+                            }
+                            for (var rx = 0; rx <= 50; rx += 10) {
+                                var sx = plotX + ((rx - rMin) / (rMax - rMin)) * plotW;
+                                ctx.strokeStyle = viz.colors.grid;
+                                ctx.beginPath(); ctx.moveTo(sx, plotY); ctx.lineTo(sx, plotY + plotH); ctx.stroke();
+                                ctx.fillStyle = viz.colors.text;
+                                ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'top';
+                                ctx.fillText(rx.toString(), sx, plotY + plotH + 4);
                             }
 
                             // Zero line
-                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
-                            ctx.setLineDash([4,3]);
-                            ctx.beginPath(); ctx.moveTo(x0, yAxis); ctx.lineTo(x0+W, yAxis); ctx.stroke();
+                            var zeroY = plotY + plotH - ((0 - yMin) / (yMax - yMin)) * plotH;
+                            ctx.strokeStyle = viz.colors.red + '88';
+                            ctx.lineWidth = 1;
+                            ctx.setLineDash([4, 4]);
+                            ctx.beginPath(); ctx.moveTo(plotX, zeroY); ctx.lineTo(plotX + plotW, zeroY); ctx.stroke();
                             ctx.setLineDash([]);
 
-                            // Shade chaos regions (lambda > 0)
-                            for (var i = 0; i < lyapData.length - 1; i++) {
-                                if (lyapData[i] > 0) {
-                                    var xp = x0 + (i / nR) * W;
-                                    ctx.fillStyle = 'rgba(248,81,73,0.12)';
-                                    ctx.fillRect(xp, y0, W/nR+1, H);
-                                }
-                            }
-
-                            // Lyapunov curve
+                            // Plot data
+                            ctx.strokeStyle = viz.colors.teal;
                             ctx.lineWidth = 1.5;
                             ctx.beginPath();
                             var started = false;
                             for (var i = 0; i < lyapData.length; i++) {
-                                var lv = lyapData[i];
-                                if (!isFinite(lv) || lv < -2.5) { started = false; continue; }
-                                var xp = x0 + (i / nR) * W;
-                                var yp2 = yAxis - lv * (H * 0.4) / 1.5;
-                                yp2 = Math.max(y0, Math.min(y0 + H, yp2));
-                                ctx.strokeStyle = lv > 0 ? viz.colors.red : viz.colors.teal;
-                                if (!started) { ctx.beginPath(); ctx.moveTo(xp, yp2); started = true; }
-                                else ctx.lineTo(xp, yp2);
-                                ctx.stroke();
-                                if (started) { ctx.beginPath(); ctx.moveTo(xp, yp2); }
+                                var rr = lyapData[i][0];
+                                var lam = lyapData[i][1];
+                                if (!isFinite(lam)) { started = false; continue; }
+                                lam = Math.max(yMin, Math.min(yMax, lam));
+                                var sx = plotX + ((rr - rMin) / (rMax - rMin)) * plotW;
+                                var sy = plotY + plotH - ((lam - yMin) / (yMax - yMin)) * plotH;
+                                if (!started) { ctx.moveTo(sx, sy); started = true; } else { ctx.lineTo(sx, sy); }
+                            }
+                            ctx.stroke();
+
+                            // Color regions: positive = red, negative = blue
+                            for (var i = 0; i < lyapData.length - 1; i++) {
+                                var rr = lyapData[i][0];
+                                var lam = lyapData[i][1];
+                                if (!isFinite(lam)) continue;
+                                var sx = plotX + ((rr - rMin) / (rMax - rMin)) * plotW;
+                                var sw = plotW / nPoints;
+                                if (lam > 0) {
+                                    ctx.fillStyle = viz.colors.red + '15';
+                                    ctx.fillRect(sx, plotY, sw, plotH);
+                                }
                             }
 
-                            // X axis labels
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                            for (var rv = 2.5; rv <= 4.0; rv += 0.25) {
-                                var xp3 = x0 + ((rv - rMin) / (rMax - rMin)) * W;
-                                ctx.fillText(rv.toFixed(2), xp3, y0 + H + 5);
-                                ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.4;
-                                ctx.beginPath(); ctx.moveTo(xp3, y0); ctx.lineTo(xp3, y0+H); ctx.stroke();
-                            }
-
-                            viz.screenText('r', x0 + W/2, y0 + H + 26, viz.colors.white, 13);
-                            viz.screenText('\u03bb (Lyapunov exponent)', 14, y0 + H/2, viz.colors.text, 10, 'center');
-                            viz.screenText('Largest Lyapunov Exponent of the Logistic Map', viz.width/2, 14, viz.colors.white, 13);
-
-                            // Annotations
-                            ctx.font = '10px -apple-system,sans-serif';
-                            ctx.fillStyle = viz.colors.teal; ctx.textAlign = 'left';
-                            ctx.fillText('\u03bb < 0: stable', x0 + 5, y0 + H * 0.7);
-                            ctx.fillStyle = viz.colors.red;
-                            ctx.fillText('\u03bb > 0: chaos', x0 + W * 0.75, y0 + 6);
-
-                            // Color legend
-                            viz.screenText('\u2014 stable (\u03bb<0)', viz.width - 150, viz.height - 30, viz.colors.teal, 11, 'left');
-                            viz.screenText('\u2014 chaotic (\u03bb>0)', viz.width - 150, viz.height - 16, viz.colors.red, 11, 'left');
+                            // Labels
+                            viz.screenText('\u03BB_max', plotX - 35, plotY + plotH / 2, viz.colors.white, 12);
+                            viz.screenText('r', plotX + plotW / 2, plotY + plotH + 22, viz.colors.white, 12);
+                            viz.screenText('Maximal Lyapunov Exponent vs. r (Lorenz system)', viz.width / 2, 20, viz.colors.white, 14);
+                            viz.screenText('\u03BB > 0: chaos', plotX + plotW - 60, plotY + 20, viz.colors.red, 10);
+                            viz.screenText('\u03BB < 0: order', plotX + plotW - 60, plotY + 35, viz.colors.blue, 10);
                         }
                         draw();
                         return viz;
@@ -572,72 +592,68 @@ T_{\\text{pred}} \\approx \\frac{1}{\\lambda_1} \\ln \\frac{L}{\\epsilon}.
             ],
             exercises: [
                 {
-                    question: 'The largest Lyapunov exponent of the Lorenz system is \\(\\lambda_1 \\approx 0.906\\). If your initial condition has an error of \\(\\epsilon = 10^{-8}\\) and the attractor has size \\(L \\approx 50\\), estimate the predictability horizon.',
-                    hint: 'Use \\(T_{\\text{pred}} \\approx \\lambda_1^{-1} \\ln(L/\\epsilon)\\).',
-                    solution: '\\(T_{\\text{pred}} \\approx \\frac{1}{0.906} \\ln\\frac{50}{10^{-8}} = \\frac{1}{0.906} \\ln(5 \\times 10^9) \\approx \\frac{1}{0.906} \\times 23.03 \\approx 25.4\\) time units. Since each Lorenz time unit corresponds to roughly a few days in the atmospheric model, this gives a forecast window of weeks at most, regardless of measurement precision.'
-                },
-                {
-                    question: 'Explain why the second Lyapunov exponent \\(\\lambda_2 = 0\\) for the Lorenz attractor. What geometric direction does it correspond to?',
-                    hint: 'Consider the tangent vector that points along the flow direction.',
-                    solution: 'The tangent vector aligned with the flow (the velocity vector \\(\\mathbf{f}(\\mathbf{x})\\) itself) gets mapped to \\(\\mathbf{f}(\\Phi^t(\\mathbf{x}))\\) under the linearized flow. On a bounded attractor, the magnitude of the velocity fluctuates but does not grow or decay on average, so the Lyapunov exponent in the flow direction is exactly 0. This is a general result: any continuous-time flow on a compact set has at least one zero Lyapunov exponent (corresponding to time-translation along the orbit).'
+                    question: 'If the maximal Lyapunov exponent of a system is \\(\\lambda_{\\max} = 0.5\\) and our initial measurement error is \\(10^{-6}\\), how long until the error reaches order 1? What if we improve measurement to \\(10^{-12}\\)?',
+                    hint: 'Use \\(T = \\frac{1}{\\lambda_{\\max}} \\ln(\\Delta/\\delta_0)\\) with \\(\\Delta = 1\\).',
+                    solution: 'With \\(\\delta_0 = 10^{-6}\\): \\(T = \\frac{1}{0.5} \\ln(1/10^{-6}) = 2 \\times 6 \\ln 10 \\approx 27.6\\) time units. With \\(\\delta_0 = 10^{-12}\\): \\(T = 2 \\times 12 \\ln 10 \\approx 55.3\\). Doubling the number of decimal places only doubles the prediction time, illustrating the logarithmic penalty.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 4: Strange Attractors
+        // SECTION 4: Strange Attractors and Fractal Dimension
         // ================================================================
         {
             id: 'sec-strange-attractors',
             title: 'Strange Attractors',
             content: `
-<h2>Strange Attractors</h2>
+<h2>Strange Attractors & Fractal Dimension</h2>
 
-<div class="env-block intuition">
-    <div class="env-title">An Attractor That Is Not a Surface</div>
-    <div class="env-body">
-        <p>A point attractor has dimension 0. A limit cycle has dimension 1. A torus attractor has dimension 2. But the Lorenz attractor has dimension approximately 2.06 — more than a surface but less than a volume. It is a fractal: zooming in reveals more and more fine structure, self-similar across scales. This is the signature of a <em>strange attractor</em>.</p>
-    </div>
-</div>
+<p>A <strong>strange attractor</strong> is an attractor with fractal geometry: it has a non-integer dimension, exhibiting self-similar structure at all scales. Unlike a fixed point (dimension 0), a limit cycle (dimension 1), or a torus (dimension 2), a strange attractor occupies a fractional dimension.</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Strange Attractor)</div>
+    <div class="env-title">Definition (Attractor)</div>
     <div class="env-body">
-        <p>An <strong>attractor</strong> is a compact invariant set \\(\\mathcal{A}\\) with a neighborhood \\(U\\) (basin of attraction) such that every trajectory starting in \\(U\\) converges to \\(\\mathcal{A}\\). An attractor is <strong>strange</strong> if it has a non-integer Hausdorff dimension (it is a fractal set) and the dynamics on it are chaotic.</p>
+        <p>A compact invariant set \\(A\\) is an <strong>attractor</strong> if:</p>
+        <ol>
+            <li>\\(A\\) is invariant: trajectories starting on \\(A\\) remain on \\(A\\) for all time.</li>
+            <li>\\(A\\) attracts an open neighborhood: there exists \\(U \\supset A\\) such that every trajectory starting in \\(U\\) converges to \\(A\\).</li>
+            <li>\\(A\\) is minimal: no proper subset of \\(A\\) satisfies (1) and (2).</li>
+        </ol>
+        <p>An attractor is <strong>strange</strong> if it has fractal (non-integer) dimension.</p>
     </div>
 </div>
 
 <h3>Fractal Dimension</h3>
 
-<p>The <em>box-counting dimension</em> (or Minkowski dimension) of a set \\(S\\) is</p>
-\\[
-d_B = \\lim_{\\epsilon \\to 0} \\frac{\\ln N(\\epsilon)}{\\ln(1/\\epsilon)},
-\\]
-<p>where \\(N(\\epsilon)\\) is the number of boxes of side \\(\\epsilon\\) needed to cover \\(S\\).</p>
+<p>There are several notions of dimension for fractals. The most commonly used in dynamical systems is the <strong>correlation dimension</strong> or the <strong>box-counting dimension</strong>:</p>
 
-<p>The Kaplan-Yorke formula gives an estimate of the attractor dimension from the Lyapunov exponents. If \\(\\lambda_1 \\geq \\lambda_2 \\geq \\cdots \\geq \\lambda_n\\) and \\(j\\) is the largest index such that \\(\\sum_{i=1}^j \\lambda_i \\geq 0\\), then</p>
-\\[
-d_{KY} = j + \\frac{\\sum_{i=1}^j \\lambda_i}{|\\lambda_{j+1}|}.
-\\]
+<div class="env-block definition">
+    <div class="env-title">Definition (Box-Counting Dimension)</div>
+    <div class="env-body">
+        <p>Cover the set \\(A\\) with \\(N(\\epsilon)\\) boxes of side length \\(\\epsilon\\). The box-counting dimension is</p>
+        \\[d_B = \\lim_{\\epsilon \\to 0} \\frac{\\ln N(\\epsilon)}{\\ln(1/\\epsilon)}.\\]
+        <p>For a line segment, \\(N(\\epsilon) \\sim 1/\\epsilon\\) so \\(d_B = 1\\). For a filled square, \\(N(\\epsilon) \\sim 1/\\epsilon^2\\) so \\(d_B = 2\\). For a strange attractor, \\(d_B\\) is typically non-integer.</p>
+    </div>
+</div>
 
-<p>For the Lorenz system: \\(j = 2\\) (since \\(\\lambda_1 + \\lambda_2 \\approx 0.906 > 0\\) but \\(\\lambda_1 + \\lambda_2 + \\lambda_3 < 0\\)), and</p>
-\\[
-d_{KY} = 2 + \\frac{\\lambda_1 + \\lambda_2}{|\\lambda_3|} = 2 + \\frac{0.906 + 0}{14.57} \\approx 2.062.
-\\]
+<h3>The Kaplan-Yorke Conjecture</h3>
 
-<h3>Self-Similarity</h3>
+<p>There is a beautiful connection between Lyapunov exponents and fractal dimension. The <strong>Kaplan-Yorke dimension</strong> is defined as</p>
 
-<p>The Lorenz attractor's fractal nature comes from the repeated folding and stretching of phase-space volumes. At each crossing of the Poincaré section, the attractor resembles a Cantor set in the transverse direction (infinitely many layers, zero measure), while being smooth in the tangential direction. This is the geometric signature of a strange attractor: stretch + fold, iterated infinitely.</p>
+\\[d_{KY} = j + \\frac{\\sum_{i=1}^{j} \\lambda_i}{|\\lambda_{j+1}|},\\]
 
-<h3>A Gallery of Strange Attractors</h3>
+<p>where \\(j\\) is the largest integer such that \\(\\sum_{i=1}^{j} \\lambda_i \\geq 0\\). For the Lorenz system at standard parameters:</p>
 
-<p>The Lorenz system is not unique. Many simple ODE systems produce strange attractors:</p>
+\\[d_{KY} = 2 + \\frac{0.91 + 0}{14.57} \\approx 2.06.\\]
 
-<ul>
-    <li><strong>Rössler attractor</strong>: \\(\\dot{x} = -y - z\\), \\(\\dot{y} = x + ay\\), \\(\\dot{z} = b + z(x-c)\\). One of the simplest chaotic flows; for \\(a = 0.2\\), \\(b = 0.2\\), \\(c = 5.7\\), dimension \\(\\approx 2.01\\).</li>
-    <li><strong>Hénon map</strong>: \\(x_{n+1} = 1 - ax_n^2 + y_n\\), \\(y_{n+1} = bx_n\\). A 2D discrete map with a strange attractor for \\(a = 1.4\\), \\(b = 0.3\\), dimension \\(\\approx 1.26\\).</li>
-    <li><strong>Duffing oscillator</strong>: \\(\\ddot{x} + \\delta\\dot{x} - x + x^3 = \\gamma\\cos(\\omega t)\\). A driven nonlinear oscillator producing chaotic trajectories.</li>
-</ul>
+<p>The attractor is slightly more than two-dimensional: it is a "thick" surface, folded infinitely many times.</p>
+
+<div class="env-block remark">
+    <div class="env-title">Stretching and Folding</div>
+    <div class="env-body">
+        <p>The mechanism behind strange attractors is <strong>stretching and folding</strong>. Nearby trajectories are stretched apart (sensitive dependence) while the overall attractor remains bounded (dissipation), so the phase space must be folded back on itself. This creates the characteristic layered, fractal structure. Think of kneading bread dough: stretch, fold, stretch, fold. After many iterations, the dough has infinitely many layers.</p>
+    </div>
+</div>
 
 <div class="viz-placeholder" data-viz="viz-strange-attractor-gallery"></div>
 `,
@@ -645,119 +661,121 @@ d_{KY} = 2 + \\frac{\\lambda_1 + \\lambda_2}{|\\lambda_3|} = 2 + \\frac{0.906 + 
                 {
                     id: 'viz-strange-attractor-gallery',
                     title: 'Strange Attractor Gallery',
-                    description: 'Select from Lorenz, Rössler, and Hénon attractors. Each is deterministic, each is chaotic, each has fractal structure. Watch the trajectory trace out the attractor.',
+                    description: 'Three famous strange attractors: Lorenz, R&ouml;ssler, and H&eacute;non map. Click the buttons to switch between them. Each has its own characteristic geometry.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 460, originX: 340, originY: 230, scale: 1 });
-
-                        var selected = 0;
-                        var names = ['Lorenz', 'R\xf6ssler', 'H\xe9non'];
-                        var dims = ['d \u2248 2.06', 'd \u2248 2.01', 'd \u2248 1.26'];
-
-                        var trail = [];
-                        var maxTrail = 3000;
-                        var stateC = null; // continuous
-                        var stateD = null; // discrete
-
-                        function resetState() {
-                            trail = [];
-                            if (selected === 0) stateC = [0.1, 0.0, 0.0];
-                            else if (selected === 1) stateC = [0.1, 0.0, 0.0];
-                            else { stateD = [0.1, 0.0]; }
-                        }
-                        resetState();
-
-                        var btnRow = document.createElement('div');
-                        btnRow.style.display = 'inline-flex'; btnRow.style.gap = '8px';
-                        controls.appendChild(btnRow);
-                        var btns = names.map(function(nm, idx) {
-                            var b = document.createElement('button');
-                            b.style.cssText = 'padding:4px 12px;border:1px solid #30363d;border-radius:4px;background:' + (idx===0?'#2a2a60':'#1a1a40') + ';color:#c9d1d9;font-size:0.78rem;cursor:pointer;';
-                            b.textContent = nm;
-                            b.addEventListener('click', function() {
-                                selected = idx;
-                                btns.forEach(function(bb, ii) { bb.style.background = ii===idx ? '#2a2a60' : '#1a1a40'; });
-                                resetState();
-                            });
-                            btnRow.appendChild(b); return b;
+                        var viz = new VizEngine(body, {
+                            width: 700, height: 480,
+                            originX: 350, originY: 380, scale: 8
                         });
 
-                        function rk4C(s, f, dt) {
-                            var k1 = f(s);
-                            var s2 = [s[0]+dt/2*k1[0], s[1]+dt/2*k1[1], s[2]+dt/2*k1[2]];
-                            var k2 = f(s2);
-                            var s3 = [s[0]+dt/2*k2[0], s[1]+dt/2*k2[1], s[2]+dt/2*k2[2]];
-                            var k3 = f(s3);
-                            var s4 = [s[0]+dt*k3[0], s[1]+dt*k3[1], s[2]+dt*k3[2]];
-                            var k4 = f(s4);
-                            return [s[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-                                    s[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]),
-                                    s[2]+dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2])];
+                        var currentAttractor = 'lorenz';
+                        var trail = [];
+                        var maxTrail = 12000;
+                        var running = true;
+
+                        // Lorenz state
+                        var lx = 1, ly = 1, lz = 1;
+                        // Rossler state
+                        var rx = 1, ry = 0, rz = 0;
+                        // Henon state
+                        var hx = 0, hy = 0;
+                        var henonPoints = [];
+
+                        VizEngine.createButton(controls, 'Lorenz', function() { currentAttractor = 'lorenz'; trail = []; lx = 1; ly = 1; lz = 1; });
+                        VizEngine.createButton(controls, 'R\u00F6ssler', function() { currentAttractor = 'rossler'; trail = []; rx = 1; ry = 0; rz = 0; });
+                        VizEngine.createButton(controls, 'H\u00E9non', function() { currentAttractor = 'henon'; computeHenon(); });
+
+                        function computeHenon() {
+                            henonPoints = [];
+                            var hxx = 0, hyy = 0;
+                            // Transient
+                            for (var i = 0; i < 500; i++) {
+                                var newX = 1 - 1.4 * hxx * hxx + hyy;
+                                hyy = 0.3 * hxx;
+                                hxx = newX;
+                            }
+                            for (var i = 0; i < 30000; i++) {
+                                var newX = 1 - 1.4 * hxx * hxx + hyy;
+                                hyy = 0.3 * hxx;
+                                hxx = newX;
+                                if (isFinite(hxx) && isFinite(hyy)) henonPoints.push([hxx, hyy]);
+                            }
                         }
 
-                        function lorenzF(s) {
-                            var sg=10,r=28,b=8/3;
-                            return [sg*(s[1]-s[0]), s[0]*(r-s[2])-s[1], s[0]*s[1]-b*s[2]];
-                        }
-                        function rosslerF(s) {
-                            var a=0.2,b=0.2,c=5.7;
-                            return [-s[1]-s[2], s[0]+a*s[1], b+s[2]*(s[0]-c)];
-                        }
+                        var dt = 0.005;
+                        var stepsPerFrame = 10;
 
                         viz.animate(function() {
-                            if (selected < 2) {
-                                // continuous
-                                var f = selected === 0 ? lorenzF : rosslerF;
-                                var dt = selected === 0 ? 0.005 : 0.01;
-                                for (var i = 0; i < 8; i++) {
-                                    stateC = rk4C(stateC, f, dt);
-                                    var p;
-                                    if (selected === 0) p = [stateC[0]*5+stateC[1]*(-3), -stateC[2]*6+(stateC[0]+stateC[1])*1.2];
-                                    else p = [stateC[0]*9, -stateC[2]*8+stateC[1]*3];
-                                    trail.push(p);
+                            if (running && currentAttractor === 'lorenz') {
+                                for (var i = 0; i < stepsPerFrame; i++) {
+                                    var dx = 10*(ly-lx), dy = 28*lx-ly-lx*lz, dz = lx*ly-(8/3)*lz;
+                                    lx += dx*dt; ly += dy*dt; lz += dz*dt;
+                                    trail.push([lx, lz]);
+                                    if (trail.length > maxTrail) trail.shift();
                                 }
-                            } else {
-                                // Henon - iterate many per frame
-                                var a=1.4, b=0.3;
-                                for (var i = 0; i < 40; i++) {
-                                    var xn = 1 - a*stateD[0]*stateD[0] + stateD[1];
-                                    var yn = b*stateD[0];
-                                    stateD = [xn, yn];
-                                    trail.push([stateD[0] * 150, stateD[1] * 500]);
+                            } else if (running && currentAttractor === 'rossler') {
+                                for (var i = 0; i < stepsPerFrame; i++) {
+                                    var a = 0.2, b = 0.2, c = 5.7;
+                                    var dx = -ry - rz;
+                                    var dy = rx + a * ry;
+                                    var dz = b + rz * (rx - c);
+                                    rx += dx*dt; ry += dy*dt; rz += dz*dt;
+                                    trail.push([rx, ry]);
+                                    if (trail.length > maxTrail) trail.shift();
                                 }
                             }
-                            if (trail.length > maxTrail) trail.splice(0, trail.length - maxTrail);
 
                             viz.clear();
                             var ctx = viz.ctx;
-                            var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange];
-                            var col = colors[selected];
 
-                            if (selected === 2) {
-                                // Henon: draw as dots
-                                for (var j = 0; j < trail.length; j++) {
-                                    var age = j / trail.length;
-                                    var alpha = 0.3 + 0.7 * age;
-                                    ctx.fillStyle = 'rgba(240,136,62,' + alpha.toFixed(2) + ')';
-                                    var sc = viz.toScreen(trail[j][0], trail[j][1]);
-                                    ctx.beginPath(); ctx.arc(sc[0], sc[1], 1.2, 0, Math.PI*2); ctx.fill();
+                            if (currentAttractor === 'henon') {
+                                if (henonPoints.length === 0) computeHenon();
+                                viz.screenText('H\u00E9non Map: x\u2099\u208A\u2081 = 1 \u2212 1.4x\u00B2\u2099 + y\u2099,  y\u2099\u208A\u2081 = 0.3x\u2099', viz.width / 2, 20, viz.colors.white, 13);
+                                var scaleH = 140;
+                                var oxH = viz.width / 2;
+                                var oyH = viz.height / 2;
+                                for (var i = 0; i < henonPoints.length; i++) {
+                                    var sx = oxH + henonPoints[i][0] * scaleH;
+                                    var sy = oyH - henonPoints[i][1] * scaleH;
+                                    var alpha = 0.4;
+                                    ctx.fillStyle = 'rgba(88,166,255,' + alpha + ')';
+                                    ctx.fillRect(sx, sy, 1, 1);
                                 }
-                            } else {
-                                for (var j = 1; j < trail.length; j++) {
-                                    var age2 = j / trail.length;
-                                    var a2 = Math.min(1, age2 * 2.5);
-                                    ctx.globalAlpha = a2;
-                                    ctx.strokeStyle = col;
-                                    ctx.lineWidth = 1.2;
-                                    ctx.beginPath();
-                                    var sc1 = viz.toScreen(trail[j-1][0], trail[j-1][1]);
-                                    var sc2 = viz.toScreen(trail[j][0], trail[j][1]);
-                                    ctx.moveTo(sc1[0], sc1[1]); ctx.lineTo(sc2[0], sc2[1]); ctx.stroke();
+                                viz.screenText('Fractal dimension \u2248 1.26', viz.width / 2, viz.height - 20, viz.colors.text, 11);
+                            } else if (currentAttractor === 'lorenz') {
+                                viz.screenText('Lorenz Attractor (\u03C3=10, r=28, b=8/3)', viz.width / 2, 20, viz.colors.white, 13);
+                                if (trail.length > 1) {
+                                    for (var i = 1; i < trail.length; i++) {
+                                        var alpha = 0.15 + 0.7 * (i / trail.length);
+                                        var hue = 200 + 160 * (i / trail.length);
+                                        ctx.strokeStyle = 'hsla(' + hue + ',70%,55%,' + alpha + ')';
+                                        ctx.lineWidth = 1;
+                                        ctx.beginPath();
+                                        ctx.moveTo(viz.originX + trail[i-1][0]*viz.scale, viz.originY - trail[i-1][1]*viz.scale);
+                                        ctx.lineTo(viz.originX + trail[i][0]*viz.scale, viz.originY - trail[i][1]*viz.scale);
+                                        ctx.stroke();
+                                    }
                                 }
-                                ctx.globalAlpha = 1;
+                                viz.screenText('Fractal dimension \u2248 2.06', viz.width / 2, viz.height - 20, viz.colors.text, 11);
+                            } else if (currentAttractor === 'rossler') {
+                                viz.screenText('R\u00F6ssler Attractor (a=0.2, b=0.2, c=5.7)', viz.width / 2, 20, viz.colors.white, 13);
+                                var scaleR = 12;
+                                var oxR = viz.width / 2;
+                                var oyR = viz.height / 2 + 40;
+                                if (trail.length > 1) {
+                                    for (var i = 1; i < trail.length; i++) {
+                                        var alpha = 0.15 + 0.7 * (i / trail.length);
+                                        var hue = 120 + 120 * (i / trail.length);
+                                        ctx.strokeStyle = 'hsla(' + hue + ',70%,55%,' + alpha + ')';
+                                        ctx.lineWidth = 1;
+                                        ctx.beginPath();
+                                        ctx.moveTo(oxR + trail[i-1][0]*scaleR, oyR - trail[i-1][1]*scaleR);
+                                        ctx.lineTo(oxR + trail[i][0]*scaleR, oyR - trail[i][1]*scaleR);
+                                        ctx.stroke();
+                                    }
+                                }
+                                viz.screenText('Fractal dimension \u2248 2.01', viz.width / 2, viz.height - 20, viz.colors.text, 11);
                             }
-
-                            viz.screenText(names[selected] + ' Attractor   ' + dims[selected],
-                                viz.width/2, 18, viz.colors.white, 14);
                         });
                         return viz;
                     }
@@ -765,14 +783,9 @@ d_{KY} = 2 + \\frac{\\lambda_1 + \\lambda_2}{|\\lambda_3|} = 2 + \\frac{0.906 + 
             ],
             exercises: [
                 {
-                    question: 'Use the Kaplan-Yorke formula with the Lorenz Lyapunov exponents \\(\\lambda_1 \\approx 0.906\\), \\(\\lambda_2 \\approx 0\\), \\(\\lambda_3 \\approx -14.57\\) to compute the dimension of the Lorenz attractor.',
-                    hint: 'Find the largest \\(j\\) such that \\(\\sum_{i=1}^j \\lambda_i \\geq 0\\), then apply the formula.',
-                    solution: '\\(\\lambda_1 = 0.906 \\geq 0\\), so \\(j \\geq 1\\). \\(\\lambda_1 + \\lambda_2 = 0.906 + 0 = 0.906 \\geq 0\\), so \\(j \\geq 2\\). \\(\\lambda_1+\\lambda_2+\\lambda_3 = 0.906-14.57 < 0\\), so \\(j = 2\\). The Kaplan-Yorke dimension is \\(d_{KY} = 2 + (0.906+0)/14.57 \\approx 2.062\\). This matches the numerically computed fractal dimension of the attractor.'
-                },
-                {
-                    question: 'Explain the "stretch and fold" mechanism that creates fractal structure in strange attractors. How does this relate to the coexistence of sensitivity to initial conditions and boundedness of trajectories?',
-                    hint: 'Consider what must happen to keep trajectories bounded while nearby trajectories diverge.',
-                    solution: 'Sensitivity requires nearby trajectories to separate (stretching in some directions). But the attractor is bounded, so trajectories cannot escape to infinity. The resolution is folding: stretched segments are folded back into the attractor. The resulting geometry, repeated infinitely, is fractal — like a Cantor set in the transverse direction. At each fold, trajectories that were on different branches of the fold may have come from the same neighborhood, while trajectories that were close together end up on different branches. This creates the topology of a horseshoe map and is the geometric mechanism behind chaos: stretching causes sensitivity, folding keeps everything bounded, and iteration creates fractal structure.'
+                    question: 'The Lorenz attractor has Lyapunov exponents approximately \\(+0.91, 0, -14.57\\). Use the Kaplan-Yorke formula to estimate the fractal dimension. Why is the result close to 2?',
+                    hint: 'Find the largest \\(j\\) such that \\(\\sum_{i=1}^j \\lambda_i \\geq 0\\). Then apply \\(d_{KY} = j + \\frac{\\sum_{i=1}^j \\lambda_i}{|\\lambda_{j+1}|}\\).',
+                    solution: '\\(\\lambda_1 + \\lambda_2 = 0.91 + 0 = 0.91 \\geq 0\\), so \\(j = 2\\). Then \\(d_{KY} = 2 + 0.91/14.57 \\approx 2.06\\). The dimension is close to 2 because the large negative exponent (\\(-14.57\\)) means the attractor is very "thin" in the contracting direction. It is essentially a surface with an infinitesimal thickness that has fractal structure.'
                 }
             ]
         },
@@ -786,494 +799,487 @@ d_{KY} = 2 + \\frac{\\lambda_1 + \\lambda_2}{|\\lambda_3|} = 2 + \\frac{0.906 + 
             content: `
 <h2>The Logistic Map</h2>
 
+<p>Chaos is not restricted to continuous flows in high dimensions. The <strong>logistic map</strong>, a one-dimensional discrete dynamical system, exhibits the full range of chaotic behavior:</p>
+
+\\[x_{n+1} = r \\, x_n (1 - x_n), \\qquad x_n \\in [0, 1], \\quad r \\in [0, 4].\\]
+
+<p>Despite its simplicity, this single equation contains an entire universe of dynamics. It was studied by Robert May (1976) as a model for population growth with density-dependent limitation, and became a cornerstone of chaos theory.</p>
+
 <div class="env-block intuition">
-    <div class="env-title">Simplest Route to Chaos</div>
+    <div class="env-title">Population Dynamics Interpretation</div>
     <div class="env-body">
-        <p>Continuous-time chaos requires at least three dimensions. But discrete maps can be chaotic in just one dimension. The logistic map</p>
-        \\[x_{n+1} = rx_n(1 - x_n)\\]
-        <p>was proposed by biologist Robert May in 1976 as a model of population dynamics: \\(x_n \\in [0,1]\\) is population (relative to carrying capacity), and \\(r\\) is the growth rate. May's 1976 paper "Simple mathematical models with very complicated dynamics" (Nature) introduced chaos to the biological sciences.</p>
+        <p>Let \\(x_n\\) be the population at generation \\(n\\) (as a fraction of the carrying capacity). The term \\(rx_n\\) represents growth; the term \\((1 - x_n)\\) represents the limiting effect of competition. When \\(r\\) is small, the population settles to a steady state. As \\(r\\) increases, the population oscillates between 2, then 4, then 8, ... values before becoming chaotic: the population fluctuates erratically despite being governed by a perfectly deterministic rule.</p>
     </div>
 </div>
+
+<h3>Fixed Points and Stability</h3>
+
+<p>Let \\(f(x) = rx(1-x)\\). Fixed points satisfy \\(x^* = f(x^*)\\):</p>
+<ul>
+    <li>\\(x^* = 0\\) (always exists; stable for \\(r < 1\\)).</li>
+    <li>\\(x^* = 1 - 1/r\\) (exists for \\(r > 1\\); stable when \\(|f'(x^*)| < 1\\), i.e., for \\(1 < r < 3\\)).</li>
+</ul>
+
+<p>The derivative \\(f'(x) = r(1 - 2x)\\). At \\(x^* = 1 - 1/r\\): \\(f'(x^*) = 2 - r\\). So the fixed point is stable when \\(|2 - r| < 1\\), i.e., \\(1 < r < 3\\).</p>
+
+<h3>Period-Doubling Cascade</h3>
+
+<p>At \\(r = 3\\), the fixed point loses stability via a <strong>period-doubling bifurcation</strong>: a stable 2-cycle is born. As \\(r\\) increases further:</p>
+
+<ul>
+    <li>\\(r \\approx 3.449\\): the 2-cycle loses stability; a 4-cycle appears.</li>
+    <li>\\(r \\approx 3.544\\): 8-cycle.</li>
+    <li>\\(r \\approx 3.564\\): 16-cycle.</li>
+    <li>The period doublings accumulate at \\(r_\\infty \\approx 3.5699\\), beyond which chaos sets in.</li>
+</ul>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Logistic Map)</div>
+    <div class="env-title">Definition (Cobweb Diagram)</div>
     <div class="env-body">
-        <p>The <strong>logistic map</strong> is the discrete dynamical system</p>
-        \\[f_r(x) = rx(1-x), \\quad x \\in [0,1], \\quad r \\in [0,4].\\]
-        <p>For \\(r \\leq 4\\), \\(f_r\\) maps \\([0,1]\\) into itself. The long-term behavior of the orbit \\(x_0, x_1 = f_r(x_0), x_2 = f_r(x_1), \\ldots\\) depends sensitively on \\(r\\).</p>
-    </div>
-</div>
-
-<h3>Fixed Points and Period Doubling</h3>
-
-<p>A <em>fixed point</em> satisfies \\(f_r(x^*) = x^*\\). The logistic map has fixed points \\(x^* = 0\\) and \\(x^* = 1 - 1/r\\) (for \\(r > 1\\)). The non-trivial fixed point is stable when \\(|f_r'(x^*)| < 1\\), i.e., \\(|r(1-2x^*)| = |2-r| < 1\\), giving \\(1 < r < 3\\).</p>
-
-<p>At \\(r = 3\\), the fixed point loses stability through a period-doubling bifurcation: the orbit of period 1 becomes an orbit of period 2. As \\(r\\) increases further, the period-2 orbit itself undergoes a period-doubling, and the sequence continues:</p>
-
-<table style="border-collapse:collapse;margin:1em 0;font-size:0.85em;">
-    <tr style="border-bottom:1px solid #30363d;">
-        <th style="padding:6px 16px;text-align:left;color:#8b949e;">Bifurcation</th>
-        <th style="padding:6px 16px;text-align:left;color:#8b949e;">Period becomes</th>
-        <th style="padding:6px 16px;text-align:left;color:#8b949e;">r value</th>
-    </tr>
-    <tr><td style="padding:4px 16px;">1st</td><td style="padding:4px 16px;">2</td><td style="padding:4px 16px;">3.000</td></tr>
-    <tr><td style="padding:4px 16px;">2nd</td><td style="padding:4px 16px;">4</td><td style="padding:4px 16px;">3.449</td></tr>
-    <tr><td style="padding:4px 16px;">3rd</td><td style="padding:4px 16px;">8</td><td style="padding:4px 16px;">3.544</td></tr>
-    <tr><td style="padding:4px 16px;">4th</td><td style="padding:4px 16px;">16</td><td style="padding:4px 16px;">3.5644</td></tr>
-    <tr><td style="padding:4px 16px;">\\(\\infty\\)</td><td style="padding:4px 16px;">\\(\\infty\\) (onset of chaos)</td><td style="padding:4px 16px;">3.5699...</td></tr>
-</table>
-
-<p>Beyond \\(r_\\infty \\approx 3.5699\\), the behavior is chaotic for most values of \\(r\\), interspersed with windows of periodic behavior (most notably a period-3 window near \\(r = 3.83\\)).</p>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem (Li-Yorke, 1975): Period Three Implies Chaos</div>
-    <div class="env-body">
-        <p>If a continuous map \\(f: \\mathbb{R} \\to \\mathbb{R}\\) has a period-3 orbit, then it has periodic orbits of every period, and there exists an uncountable set \\(S\\) (a "scrambled set") such that for all \\(x, y \\in S\\) with \\(x \\neq y\\):</p>
-        \\[
-        \\limsup_{n\\to\\infty} |f^n(x) - f^n(y)| > 0 \\quad \\text{and} \\quad \\liminf_{n\\to\\infty} |f^n(x) - f^n(y)| = 0.
-        \\]
-        <p>This is one definition of chaos for one-dimensional maps.</p>
+        <p>A <strong>cobweb diagram</strong> graphically iterates a map \\(x_{n+1} = f(x_n)\\) by alternately drawing vertical lines (from \\((x_n, x_n)\\) to \\((x_n, f(x_n))\\)) and horizontal lines (from \\((x_n, f(x_n))\\) to \\((f(x_n), f(x_n))\\)). Fixed points are where the graph of \\(f\\) crosses the diagonal \\(y = x\\).</p>
     </div>
 </div>
 
 <div class="viz-placeholder" data-viz="viz-logistic-map"></div>
-<div class="viz-placeholder" data-viz="viz-period-doubling"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-logistic-map',
                     title: 'Logistic Map: Cobweb Diagram',
-                    description: 'The cobweb diagram traces orbits of \\(x_{n+1} = rx_n(1-x_n)\\). Start from \\(x_0\\), draw vertically to the parabola, then horizontally to the diagonal \\(y = x\\) to read off \\(x_1\\), and repeat. Watch the orbit converge, cycle, or go chaotic as you change \\(r\\).',
+                    description: 'The cobweb diagram for the logistic map \\(x_{n+1} = rx_n(1-x_n)\\). Adjust \\(r\\) to see the transition from a stable fixed point (\\(r < 3\\)) to period-2 oscillation (\\(r \\approx 3.2\\)) to chaos (\\(r > 3.57\\)). Drag the initial point \\(x_0\\) along the x-axis.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 500, originX: 50, originY: 480, scale: 420 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 500,
+                            originX: 60, originY: 440, scale: 440
+                        });
 
-                        var rVal = 3.2;
-                        var x0 = 0.3;
-                        var nSteps = 40;
-                        var animating = true;
-                        var frame = 0;
+                        var rVal = 2.8;
+                        var x0 = 0.2;
+                        var nIter = 80;
+                        var animStep = 0;
+                        var animSpeed = 2;
+                        var animating = false;
 
-                        VizEngine.createSlider(controls, 'r', 0.5, 4.0, rVal, 0.01, function(v) { rVal = v; frame = 0; });
-                        VizEngine.createSlider(controls, 'x\u2080', 0.01, 0.99, x0, 0.01, function(v) { x0 = v; frame = 0; });
-                        VizEngine.createSlider(controls, 'steps', 5, 80, nSteps, 1, function(v) { nSteps = Math.round(v); frame = 0; });
+                        VizEngine.createSlider(controls, 'r', 0.5, 4.0, rVal, 0.01, function(v) { rVal = v; animStep = 0; draw(); });
+                        VizEngine.createSlider(controls, 'x\u2080', 0.01, 0.99, x0, 0.01, function(v) { x0 = v; animStep = 0; draw(); });
+                        var animBtn = VizEngine.createButton(controls, 'Animate', function() {
+                            animating = !animating;
+                            animBtn.textContent = animating ? 'Stop' : 'Animate';
+                            if (animating) { animStep = 0; animLoop(); }
+                        });
+                        VizEngine.createButton(controls, 'Reset', function() { animStep = 0; animating = false; animBtn.textContent = 'Animate'; draw(); });
+
+                        function f(x) { return rVal * x * (1 - x); }
 
                         function draw() {
                             viz.clear();
-
-                            // Parabola
-                            viz.drawFunction(function(x) { return rVal * x * (1 - x); }, 0, 1, viz.colors.teal, 2.5);
-
-                            // Diagonal
-                            viz.drawSegment(0, 0, 1, 1, viz.colors.axis, 1.5);
-
-                            // Axes
-                            viz.drawSegment(0, 0, 1, 0, viz.colors.axis, 1.5);
-                            viz.drawSegment(0, 0, 0, 1, viz.colors.axis, 1.5);
-
-                            // Axis ticks
                             var ctx = viz.ctx;
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                            [0, 0.25, 0.5, 0.75, 1].forEach(function(v) {
-                                var sc = viz.toScreen(v, 0);
-                                ctx.fillText(v.toFixed(2), sc[0], sc[1] + 4);
-                            });
-                            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-                            [0.25, 0.5, 0.75, 1].forEach(function(v) {
-                                var sc = viz.toScreen(0, v);
-                                ctx.fillText(v.toFixed(2), sc[0] - 6, sc[1]);
-                            });
+                            var ox = 60, oy = 440, sc = 440;
 
-                            // Cobweb
-                            var steps = Math.min(nSteps, Math.floor(frame / 2) + 1);
-                            var x = x0;
-                            var cobX = [x], cobY = [0];
-                            for (var i = 0; i < steps; i++) {
-                                var y = rVal * x * (1 - x);
-                                cobX.push(x); cobY.push(y);
-                                cobX.push(y); cobY.push(y);
-                                x = y;
+                            function toS(x, y) { return [ox + x * sc, oy - y * sc]; }
+
+                            // Grid
+                            ctx.strokeStyle = viz.colors.grid;
+                            ctx.lineWidth = 0.5;
+                            for (var g = 0; g <= 1; g += 0.25) {
+                                var p1 = toS(g, 0), p2 = toS(g, 1);
+                                ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+                                var p3 = toS(0, g), p4 = toS(1, g);
+                                ctx.beginPath(); ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]); ctx.stroke();
                             }
 
-                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 1.8;
+                            // Axis labels
+                            ctx.fillStyle = viz.colors.text;
+                            ctx.font = '10px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            for (var g = 0; g <= 1; g += 0.25) {
+                                var p = toS(g, 0);
+                                ctx.fillText(g.toFixed(2), p[0], p[1] + 4);
+                            }
+                            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                            for (var g = 0; g <= 1; g += 0.25) {
+                                var p = toS(0, g);
+                                ctx.fillText(g.toFixed(2), p[0] - 4, p[1]);
+                            }
+
+                            // Diagonal y=x
+                            ctx.strokeStyle = viz.colors.text + '66';
+                            ctx.lineWidth = 1;
+                            var d0 = toS(0, 0), d1 = toS(1, 1);
+                            ctx.beginPath(); ctx.moveTo(d0[0], d0[1]); ctx.lineTo(d1[0], d1[1]); ctx.stroke();
+
+                            // Parabola f(x) = rx(1-x)
+                            ctx.strokeStyle = viz.colors.blue;
+                            ctx.lineWidth = 2;
                             ctx.beginPath();
-                            for (var i = 0; i < cobX.length; i++) {
-                                var sc = viz.toScreen(cobX[i], cobY[i]);
-                                i === 0 ? ctx.moveTo(sc[0], sc[1]) : ctx.lineTo(sc[0], sc[1]);
+                            for (var i = 0; i <= 200; i++) {
+                                var xx = i / 200;
+                                var yy = f(xx);
+                                var p = toS(xx, Math.min(Math.max(yy, 0), 1.1));
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
                             }
                             ctx.stroke();
 
+                            // Cobweb
+                            var maxShow = animating ? animStep : nIter;
+                            var x = x0;
+                            ctx.strokeStyle = viz.colors.orange;
+                            ctx.lineWidth = 1;
+                            ctx.globalAlpha = 0.8;
+                            for (var i = 0; i < maxShow && i < nIter; i++) {
+                                var y = f(x);
+                                if (!isFinite(y) || y < -2 || y > 2) break;
+                                // Vertical line from (x, x) to (x, f(x))
+                                var p1 = toS(x, x);
+                                var p2 = toS(x, y);
+                                ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+                                // Horizontal line from (x, f(x)) to (f(x), f(x))
+                                var p3 = toS(y, y);
+                                ctx.beginPath(); ctx.moveTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.stroke();
+                                x = y;
+                            }
+                            ctx.globalAlpha = 1;
+
                             // Current point
-                            if (cobX.length > 0) {
-                                var last = viz.toScreen(x, 0);
+                            if (isFinite(x) && x >= 0 && x <= 1) {
+                                var pc = toS(x, x);
                                 ctx.fillStyle = viz.colors.red;
-                                ctx.beginPath(); ctx.arc(last[0], last[1], 4, 0, Math.PI*2); ctx.fill();
+                                ctx.beginPath(); ctx.arc(pc[0], pc[1], 4, 0, Math.PI * 2); ctx.fill();
+                            }
+
+                            // Title
+                            viz.screenText('Cobweb: x\u2099\u208A\u2081 = ' + rVal.toFixed(2) + ' x\u2099(1\u2212x\u2099)', viz.width / 2, 15, viz.colors.white, 13);
+                            viz.screenText('x\u2080 = ' + x0.toFixed(3), viz.width / 2, 32, viz.colors.text, 11);
+                        }
+
+                        function animLoop() {
+                            if (!animating) return;
+                            animStep += animSpeed;
+                            if (animStep > nIter) animStep = nIter;
+                            draw();
+                            if (animStep < nIter) requestAnimationFrame(animLoop);
+                        }
+
+                        draw();
+                        return viz;
+                    }
+                }
+            ],
+            exercises: [
+                {
+                    question: 'For the logistic map \\(f(x) = rx(1-x)\\), find the non-trivial fixed point and determine the values of \\(r\\) for which it is stable.',
+                    hint: 'Set \\(x = rx(1-x)\\) and discard \\(x=0\\). Then check \\(|f\'(x^*)| < 1\\).',
+                    solution: 'Setting \\(x = rx(1-x)\\) gives \\(1 = r(1-x)\\), so \\(x^* = 1 - 1/r\\) (exists for \\(r > 1\\)). The derivative \\(f\'(x) = r(1-2x)\\), so \\(f\'(x^*) = r(1 - 2(1-1/r)) = r(2/r - 1) = 2 - r\\). For stability we need \\(|2 - r| < 1\\), giving \\(1 < r < 3\\). At \\(r = 3\\), the first period-doubling bifurcation occurs.'
+                }
+            ]
+        },
+
+        // ================================================================
+        // SECTION 6: The Feigenbaum Constants and Universality
+        // ================================================================
+        {
+            id: 'sec-feigenbaum',
+            title: 'Feigenbaum & Universality',
+            content: `
+<h2>The Feigenbaum Constants & Universality</h2>
+
+<p>One of the most remarkable discoveries in chaos theory is that the period-doubling route to chaos is <strong>universal</strong>: the quantitative details are the same for a vast class of one-dimensional maps, regardless of their specific form.</p>
+
+<h3>The Bifurcation Diagram</h3>
+
+<p>Plot the long-term behavior of \\(x_n\\) as a function of \\(r\\): for each value of \\(r\\), iterate the logistic map many times, discard the transient, and plot the remaining values. The result is one of the most iconic images in mathematics.</p>
+
+<h3>Period-Doubling Ratios</h3>
+
+<p>Let \\(r_k\\) be the value of \\(r\\) at which the period-\\(2^k\\) cycle is born. Mitchell Feigenbaum (1975-1978) discovered that the ratios</p>
+
+\\[\\delta_k = \\frac{r_k - r_{k-1}}{r_{k+1} - r_k}\\]
+
+<p>converge to a universal constant:</p>
+
+\\[\\delta = \\lim_{k \\to \\infty} \\delta_k = 4.669201609\\ldots\\]
+
+<p>This is the <strong>first Feigenbaum constant</strong>. There is also a <strong>second Feigenbaum constant</strong> \\(\\alpha = 2.502907875\\ldots\\) governing the scaling of the attractor widths.</p>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 19.3 (Feigenbaum Universality)</div>
+    <div class="env-body">
+        <p>Let \\(f_r: [0,1] \\to [0,1]\\) be a one-parameter family of maps with a single quadratic maximum (i.e., \\(f''(x_{\\max}) \\neq 0\\) at the critical point). Then the period-doubling cascade exhibits:</p>
+        <ol>
+            <li>\\(\\delta = 4.669\\ldots\\) (ratio of successive bifurcation intervals).</li>
+            <li>\\(\\alpha = 2.503\\ldots\\) (scaling of attractor widths).</li>
+        </ol>
+        <p>These constants are the same for the logistic map, \\(\\sin(\\pi x)\\), \\(x^2 + c\\), or any smooth unimodal map. This universality is analogous to critical exponents in statistical mechanics.</p>
+    </div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">Self-Similarity in the Bifurcation Diagram</div>
+    <div class="env-body">
+        <p>Zoom into the bifurcation diagram and you find smaller copies of the whole diagram nested within. The period-3 window near \\(r \\approx 3.83\\) contains its own period-doubling cascade, which in turn contains smaller copies, ad infinitum. This self-similar structure is related to the Mandelbrot set for complex quadratic maps.</p>
+    </div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">The Period-3 Theorem</div>
+    <div class="env-body">
+        <p>Li and Yorke (1975) proved: if a continuous map of an interval has a period-3 orbit, then it has periodic orbits of <em>every</em> period. Their paper was titled "Period Three Implies Chaos" and introduced the word "chaos" into the mathematical vocabulary. Sharkovskii's theorem (1964, known earlier in the Soviet literature) gives a complete ordering of which periods imply which others.</p>
+    </div>
+</div>
+
+<div class="viz-placeholder" data-viz="viz-bifurcation-logistic"></div>
+
+<div class="viz-placeholder" data-viz="viz-period-doubling"></div>
+`,
+            visualizations: [
+                {
+                    id: 'viz-bifurcation-logistic',
+                    title: 'The Bifurcation Diagram',
+                    description: 'The classic bifurcation diagram of the logistic map. Each vertical slice shows the long-term iterates at that value of \\(r\\). Click and drag to zoom into any region; double-click to reset. Notice the period-doubling cascade, the onset of chaos, and the periodic windows within the chaotic regime.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 700, height: 450,
+                            originX: 0, originY: 0, scale: 1
+                        });
+
+                        var rMinDefault = 2.5, rMaxDefault = 4.0;
+                        var xMinDefault = 0, xMaxDefault = 1;
+                        var rMin = rMinDefault, rMax = rMaxDefault;
+                        var xMin = xMinDefault, xMax = xMaxDefault;
+                        var plotX = 60, plotY = 30, plotW = 620, plotH = 380;
+                        var dragStart = null;
+                        var dragRect = null;
+
+                        VizEngine.createButton(controls, 'Reset Zoom', function() {
+                            rMin = rMinDefault; rMax = rMaxDefault;
+                            xMin = xMinDefault; xMax = xMaxDefault;
+                            draw();
+                        });
+
+                        // Mouse zoom
+                        viz.canvas.addEventListener('mousedown', function(e) {
+                            var rect = viz.canvas.getBoundingClientRect();
+                            dragStart = { px: e.clientX - rect.left, py: e.clientY - rect.top };
+                        });
+                        viz.canvas.addEventListener('mousemove', function(e) {
+                            if (!dragStart) return;
+                            var rect = viz.canvas.getBoundingClientRect();
+                            dragRect = { px: e.clientX - rect.left, py: e.clientY - rect.top };
+                            draw();
+                            // Draw selection rectangle
+                            var ctx = viz.ctx;
+                            ctx.strokeStyle = viz.colors.white;
+                            ctx.lineWidth = 1;
+                            ctx.setLineDash([4, 4]);
+                            ctx.strokeRect(
+                                Math.min(dragStart.px, dragRect.px),
+                                Math.min(dragStart.py, dragRect.py),
+                                Math.abs(dragRect.px - dragStart.px),
+                                Math.abs(dragRect.py - dragStart.py)
+                            );
+                            ctx.setLineDash([]);
+                        });
+                        viz.canvas.addEventListener('mouseup', function(e) {
+                            if (!dragStart || !dragRect) { dragStart = null; dragRect = null; return; }
+                            var x1 = Math.min(dragStart.px, dragRect.px);
+                            var x2 = Math.max(dragStart.px, dragRect.px);
+                            var y1 = Math.min(dragStart.py, dragRect.py);
+                            var y2 = Math.max(dragStart.py, dragRect.py);
+                            if (x2 - x1 < 5 || y2 - y1 < 5) { dragStart = null; dragRect = null; return; }
+                            // Convert to data coordinates
+                            var newRMin = rMin + (x1 - plotX) / plotW * (rMax - rMin);
+                            var newRMax = rMin + (x2 - plotX) / plotW * (rMax - rMin);
+                            var newXMax = xMin + (plotY + plotH - y1) / plotH * (xMax - xMin);
+                            var newXMin = xMin + (plotY + plotH - y2) / plotH * (xMax - xMin);
+                            rMin = Math.max(0, newRMin); rMax = Math.min(4, newRMax);
+                            xMin = Math.max(0, newXMin); xMax = Math.min(1.5, newXMax);
+                            dragStart = null; dragRect = null;
+                            draw();
+                        });
+                        viz.canvas.addEventListener('dblclick', function() {
+                            rMin = rMinDefault; rMax = rMaxDefault;
+                            xMin = xMinDefault; xMax = xMaxDefault;
+                            draw();
+                        });
+
+                        function draw() {
+                            viz.clear();
+                            var ctx = viz.ctx;
+                            var nR = Math.min(800, plotW * 1.5);
+                            var transient = 300;
+                            var nPlot = 200;
+
+                            // Background
+                            ctx.fillStyle = '#0a0a18';
+                            ctx.fillRect(plotX, plotY, plotW, plotH);
+
+                            // Compute and plot
+                            for (var i = 0; i < nR; i++) {
+                                var rr = rMin + (rMax - rMin) * i / nR;
+                                var x = 0.5;
+                                for (var j = 0; j < transient; j++) {
+                                    x = rr * x * (1 - x);
+                                }
+                                for (var j = 0; j < nPlot; j++) {
+                                    x = rr * x * (1 - x);
+                                    if (!isFinite(x)) break;
+                                    var sx = plotX + (i / nR) * plotW;
+                                    var sy = plotY + plotH - ((x - xMin) / (xMax - xMin)) * plotH;
+                                    if (sy >= plotY && sy <= plotY + plotH) {
+                                        ctx.fillStyle = 'rgba(88,166,255,0.15)';
+                                        ctx.fillRect(sx, sy, 1.2, 1.2);
+                                    }
+                                }
+                            }
+
+                            // Axes
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(plotX, plotY, plotW, plotH);
+
+                            // Tick labels
+                            ctx.fillStyle = viz.colors.text;
+                            ctx.font = '10px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            var nTicks = 6;
+                            for (var t = 0; t <= nTicks; t++) {
+                                var rv = rMin + (rMax - rMin) * t / nTicks;
+                                var tx = plotX + (t / nTicks) * plotW;
+                                ctx.fillText(rv.toFixed(2), tx, plotY + plotH + 4);
+                            }
+                            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                            for (var t = 0; t <= 4; t++) {
+                                var xv = xMin + (xMax - xMin) * t / 4;
+                                var ty = plotY + plotH - (t / 4) * plotH;
+                                ctx.fillText(xv.toFixed(2), plotX - 4, ty);
                             }
 
                             // Labels
-                            viz.screenText('Cobweb: r = ' + rVal.toFixed(3) + '   x\u2080 = ' + x0.toFixed(3), viz.width/2, 12, viz.colors.white, 13);
-                            viz.screenText('x\u2099', viz.width - 30, viz.height - 40, viz.colors.text, 13);
-                            viz.screenText('x\u2099\u208a\u2081', 14, 30, viz.colors.text, 13);
-
-                            frame++;
+                            viz.screenText('r', plotX + plotW / 2, plotY + plotH + 22, viz.colors.white, 12);
+                            viz.screenText('x', plotX - 30, plotY + plotH / 2, viz.colors.white, 12);
+                            viz.screenText('Bifurcation Diagram of the Logistic Map', viz.width / 2, 14, viz.colors.white, 14);
+                            viz.screenText('Drag to zoom, double-click to reset', viz.width / 2, plotY + plotH + 38, viz.colors.text, 10);
                         }
 
-                        viz.animate(draw);
+                        draw();
                         return viz;
                     }
                 },
                 {
                     id: 'viz-period-doubling',
-                    title: 'Period Doubling Route to Chaos',
-                    description: 'Animated orbits showing period 1 \\(\\to\\) 2 \\(\\to\\) 4 \\(\\to\\) 8 \\(\\to\\) chaos as \\(r\\) increases. The color of each point shows its period. Press Play/Pause to animate \\(r\\) sweeping from 2.8 to 4.0.',
+                    title: 'Period-Doubling Animation',
+                    description: 'Watch orbits change as \\(r\\) increases. The time series of \\(x_n\\) (left) and the orbit on the parabola (right) show the transition from fixed point to 2-cycle to 4-cycle to chaos.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 380, originX: 60, originY: 320, scale: 1 });
-
-                        var rVal = 2.9;
-                        var playing = true;
-                        var direction = 1;
-
-                        var rSlider = VizEngine.createSlider(controls, 'r', 2.5, 4.0, rVal, 0.001, function(v) { rVal = v; });
-                        var playBtn = VizEngine.createButton(controls, 'Pause', function() {
-                            playing = !playing;
-                            playBtn.textContent = playing ? 'Pause' : 'Play';
+                        var viz = new VizEngine(body, {
+                            width: 700, height: 380,
+                            originX: 0, originY: 0, scale: 1
                         });
 
-                        var W = viz.width - 80, H = 280;
-                        var x0 = 60, y0 = 20;
+                        var rVal = 2.8;
+                        var running = false;
 
-                        function detectPeriod(rv) {
-                            var x = 0.5;
-                            for (var i = 0; i < 2000; i++) x = rv * x * (1 - x);
-                            var orbit = [];
-                            for (var i = 0; i < 32; i++) { x = rv*x*(1-x); orbit.push(x); }
-                            for (var p = 1; p <= 16; p++) {
-                                var ok = true;
-                                for (var i = 0; i < 8; i++) if (Math.abs(orbit[i] - orbit[i+p]) > 1e-6) { ok = false; break; }
-                                if (ok) return p;
-                            }
-                            return 0; // chaotic
+                        VizEngine.createSlider(controls, 'r', 1.0, 4.0, rVal, 0.005, function(v) { rVal = v; draw(); });
+                        var sweepBtn = VizEngine.createButton(controls, 'Sweep r', function() {
+                            running = !running;
+                            sweepBtn.textContent = running ? 'Stop' : 'Sweep r';
+                            if (running) { rVal = 1.0; sweep(); }
+                        });
+
+                        function sweep() {
+                            if (!running) return;
+                            rVal += 0.003;
+                            if (rVal > 4.0) { rVal = 4.0; running = false; sweepBtn.textContent = 'Sweep r'; return; }
+                            draw();
+                            requestAnimationFrame(sweep);
                         }
-
-                        var periodColors = {0: '#f85149', 1: '#3fb9a0', 2: '#58a6ff', 4: '#d29922', 8: '#bc8cff', 16: '#f778ba'};
 
                         function draw() {
                             viz.clear();
                             var ctx = viz.ctx;
 
-                            if (playing) {
-                                rVal += direction * 0.0015;
-                                if (rVal >= 4.0) { rVal = 4.0; direction = -1; }
-                                if (rVal <= 2.5) { rVal = 2.5; direction = 1; }
-                                rSlider.value = rVal;
-                                rSlider.nextElementSibling && (rSlider.nextElementSibling.textContent = rVal.toFixed(3));
-                            }
-
                             // Compute orbit
                             var x = 0.5;
-                            for (var i = 0; i < 500; i++) x = rVal*x*(1-x);
-                            var points = [];
-                            for (var i = 0; i < 200; i++) { x = rVal*x*(1-x); points.push(x); }
-
-                            var period = detectPeriod(rVal);
-                            var col = periodColors[period] || '#f85149';
-
-                            // Draw orbit points
-                            var barW = W / 200;
-                            for (var i = 0; i < points.length; i++) {
-                                var xp = x0 + (i / 200) * W;
-                                var yp = y0 + (1 - points[i]) * H;
-                                ctx.fillStyle = col;
-                                ctx.beginPath(); ctx.arc(xp, yp, 2.5, 0, Math.PI*2); ctx.fill();
+                            var transient = 500;
+                            var orbit = [];
+                            for (var i = 0; i < transient; i++) x = rVal * x * (1 - x);
+                            for (var i = 0; i < 100; i++) {
+                                x = rVal * x * (1 - x);
+                                orbit.push(x);
                             }
 
-                            // Axes
-                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
-                            ctx.beginPath(); ctx.moveTo(x0, y0+H); ctx.lineTo(x0+W, y0+H); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0+H); ctx.stroke();
+                            // Left panel: time series
+                            var lpX = 30, lpY = 40, lpW = 310, lpH = 300;
+                            ctx.strokeStyle = viz.colors.grid;
+                            ctx.lineWidth = 0.5;
+                            ctx.strokeRect(lpX, lpY, lpW, lpH);
 
-                            // Y ticks
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            [0, 0.25, 0.5, 0.75, 1].forEach(function(v) {
-                                var yp = y0 + (1 - v) * H;
-                                ctx.fillText(v.toFixed(2), x0 - 6, yp + 3);
-                                ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.4;
-                                ctx.beginPath(); ctx.moveTo(x0, yp); ctx.lineTo(x0+W, yp); ctx.stroke();
-                            });
+                            ctx.strokeStyle = viz.colors.teal;
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            for (var i = 0; i < orbit.length; i++) {
+                                var sx = lpX + (i / orbit.length) * lpW;
+                                var sy = lpY + lpH - orbit[i] * lpH;
+                                if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                            }
+                            ctx.stroke();
 
-                            // X label
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('Iteration n (after transient)', x0 + W/2, y0 + H + 22);
-                            ctx.textAlign = 'right';
-                            ctx.fillText('x\u2099', x0 - 12, y0 + H/2);
+                            // Dots for distinct values
+                            var distinct = [];
+                            for (var i = orbit.length - 50; i < orbit.length; i++) {
+                                var found = false;
+                                for (var j = 0; j < distinct.length; j++) {
+                                    if (Math.abs(orbit[i] - distinct[j]) < 0.005) { found = true; break; }
+                                }
+                                if (!found) distinct.push(orbit[i]);
+                            }
+
+                            viz.screenText('Time Series (n vs x\u2099)', lpX + lpW / 2, lpY - 12, viz.colors.white, 12);
+
+                            // Right panel: final values as bars
+                            var rpX = 380, rpY = 40, rpW = 280, rpH = 300;
+                            ctx.strokeStyle = viz.colors.grid;
+                            ctx.lineWidth = 0.5;
+                            ctx.strokeRect(rpX, rpY, rpW, rpH);
+
+                            // Show last N iterates as points
+                            var lastN = 50;
+                            var startIdx = Math.max(0, orbit.length - lastN);
+                            for (var i = startIdx; i < orbit.length; i++) {
+                                var sx = rpX + rpW / 2;
+                                var sy = rpY + rpH - orbit[i] * rpH;
+                                ctx.fillStyle = viz.colors.orange;
+                                ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
+                            }
+
+                            viz.screenText('Attractor', rpX + rpW / 2, rpY - 12, viz.colors.white, 12);
 
                             // Period label
-                            var label = period === 0 ? 'Chaotic' : 'Period ' + period;
-                            viz.screenText('r = ' + rVal.toFixed(4) + '   \u2192   ' + label, viz.width/2, 12, col, 14);
-
-                            // Period color legend
-                            var legItems = [[1,'teal','Period 1'],[2,'blue','Period 2'],[4,'yellow','Period 4'],[8,'purple','Period 8'],[0,'red','Chaos']];
-                            var legX = x0, legY = y0 + H + 38;
-                            legItems.forEach(function(item, idx) {
-                                var lx = legX + idx * 120;
-                                ctx.fillStyle = periodColors[item[0]];
-                                ctx.beginPath(); ctx.arc(lx + 6, legY + 5, 4, 0, Math.PI*2); ctx.fill();
-                                ctx.fillText(item[2], lx + 14, legY + 8);
-                                ctx.textAlign = 'left';
-                                ctx.fillStyle = viz.colors.text;
-                            });
+                            var period = distinct.length;
+                            var periodLabel = period > 16 ? 'Chaos' : 'Period ' + period;
+                            viz.screenText('r = ' + rVal.toFixed(3) + '   ' + periodLabel, viz.width / 2, viz.height - 15, viz.colors.white, 13);
                         }
 
-                        viz.animate(draw);
+                        draw();
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'Find all fixed points of \\(f_r(x) = rx(1-x)\\) and determine for which values of \\(r\\) the non-trivial fixed point \\(x^* = 1 - 1/r\\) is stable.',
-                    hint: 'A fixed point is stable if \\(|f_r\'(x^*)| < 1\\). Compute the derivative.',
-                    solution: 'Fixed points satisfy \\(rx(1-x) = x\\), giving \\(x = 0\\) and \\(x(r(1-x)-1) = 0\\), so \\(x^* = 1 - 1/r\\) (for \\(r \\neq 0\\)). The derivative is \\(f_r\'(x) = r(1-2x)\\). At \\(x^* = 1-1/r\\): \\(f_r\'(x^*) = r(1-2(1-1/r)) = r(2/r-1) = 2-r\\). Stability requires \\(|2-r| < 1\\), i.e., \\(1 < r < 3\\). At \\(r = 3\\), the fixed point becomes unstable and a period-2 cycle bifurcates.'
+                    question: 'Verify that the first Feigenbaum ratio \\(\\delta_k = (r_k - r_{k-1})/(r_{k+1} - r_k)\\) approaches \\(4.669\\ldots\\) using the bifurcation values \\(r_1 = 3, r_2 \\approx 3.449, r_3 \\approx 3.544, r_4 \\approx 3.564\\).',
+                    hint: 'Compute \\(\\delta_2 = (r_2 - r_1)/(r_3 - r_2)\\) and \\(\\delta_3 = (r_3 - r_2)/(r_4 - r_3)\\).',
+                    solution: '\\(\\delta_2 = (3.449 - 3)/(3.544 - 3.449) = 0.449/0.095 \\approx 4.73\\). \\(\\delta_3 = (3.544 - 3.449)/(3.564 - 3.544) = 0.095/0.020 \\approx 4.75\\). These are already close to the limiting value \\(\\delta = 4.669\\ldots\\); the convergence improves as \\(k \\to \\infty\\).'
                 },
                 {
-                    question: 'For the logistic map with \\(r = 4\\) (fully developed chaos), show that the map \\(f_4(x) = 4x(1-x)\\) is topologically conjugate to the tent map via the change of variables \\(x = \\sin^2(\\pi\\theta/2)\\), and describe what this implies for the dynamics.',
-                    hint: 'Substitute \\(x_n = \\sin^2(\\pi\\theta_n/2)\\) into \\(x_{n+1} = 4x_n(1-x_n)\\) and use the identity \\(\\sin^2(\\alpha)(1-\\sin^2(\\alpha)) = \\sin^2(\\alpha)\\cos^2(\\alpha) = \\frac{1}{4}\\sin^2(2\\alpha)\\).',
-                    solution: 'Setting \\(x_n = \\sin^2(\\pi\\theta_n/2)\\), we get \\(x_{n+1} = 4\\sin^2(\\pi\\theta_n/2)\\cos^2(\\pi\\theta_n/2) = \\sin^2(\\pi\\theta_n)\\). So \\(\\sin^2(\\pi\\theta_{n+1}/2) = \\sin^2(\\pi\\theta_n)\\), giving \\(\\theta_{n+1} = 2\\theta_n \\pmod{2}\\) (the doubling map). The doubling map is chaotic: it shifts binary digits, so any rational initial condition gives an eventually periodic orbit, and any irrational initial condition gives a non-periodic orbit. This conjugacy proves that \\(f_4\\) is chaotic, with Lyapunov exponent \\(\\lambda = \\ln 2\\) (the Lyapunov exponent of the doubling map).'
+                    question: '(Li-Yorke) The logistic map at \\(r = 1 + 2\\sqrt{2} \\approx 3.828\\) has a period-3 cycle. What does this imply about the dynamics at this parameter value?',
+                    hint: 'Recall the Li-Yorke theorem: period 3 implies chaos. What specific consequences follow?',
+                    solution: 'By the Li-Yorke theorem, if a continuous map has a period-3 orbit, then it has orbits of every period \\(n \\geq 1\\), and there exist uncountably many initial conditions giving rise to aperiodic (chaotic) orbits. More precisely, by Sharkovskii\'s theorem (which the Li-Yorke result is a special case of), period 3 is the "strongest" period in Sharkovskii\'s ordering, implying existence of all other periods.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 6: Feigenbaum's Constants
-        // ================================================================
-        {
-            id: 'sec-feigenbaum',
-            title: "Feigenbaum's Constants",
-            content: `
-<h2>Feigenbaum's Constants</h2>
-
-<div class="env-block intuition">
-    <div class="env-title">Universality: The Same Number Everywhere</div>
-    <div class="env-body">
-        <p>In 1975, Mitchell Feigenbaum was computing the period-doubling bifurcations of the logistic map on a pocket calculator. He noticed that the successive bifurcation values converged geometrically, with the same ratio each time: about 4.669. He then tried the map \\(r\\sin(\\pi x)\\) and found the same ratio. He tried dozens of other maps — all gave 4.669. He had discovered a universal constant of chaos.</p>
-    </div>
-</div>
-
-<p>Let \\(r_n\\) denote the parameter value at the \\(n\\)-th period-doubling bifurcation. The sequence satisfies</p>
-\\[
-\\lim_{n \\to \\infty} \\frac{r_n - r_{n-1}}{r_{n+1} - r_n} = \\delta \\approx 4.66920160910299\\ldots
-\\]
-
-<p>This is the <strong>Feigenbaum delta constant</strong>. It is universal: any one-parameter family of maps \\(f_r\\) with a single quadratic maximum undergoes period-doubling with the same asymptotic ratio \\(\\delta\\).</p>
-
-<h3>The Second Feigenbaum Constant</h3>
-
-<p>There is a second constant \\(\\alpha \\approx 2.5029\\ldots\\) that measures the ratio of successive orbit widths at bifurcation points:</p>
-\\[
-\\lim_{n \\to \\infty} \\frac{d_n}{d_{n+1}} = \\alpha,
-\\]
-<p>where \\(d_n\\) is the width of the period-\\(2^n\\) orbit at the \\(n\\)-th bifurcation.</p>
-
-<h3>Renormalization Group Theory</h3>
-
-<p>Feigenbaum's discovery was explained by renormalization group theory (Feigenbaum 1978, Coullet-Tresser 1978). The key idea: define an operator \\(\\mathcal{T}\\) that doubles the period of a map. Feigenbaum's constants are the eigenvalues of the linearization of \\(\\mathcal{T}\\) at its fixed point \\(g^*\\), the universal function satisfying</p>
-\\[
-g^*(x) = -\\frac{1}{\\alpha} g^*(g^*(-\\alpha x)).
-\\]
-<p>The relevant unstable eigenvalue is \\(\\delta\\) and the stable eigenvalue is \\(1/\\alpha\\). This places period-doubling universality in the same mathematical framework as the renormalization group in statistical mechanics (critical phenomena, universality classes).</p>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem (Feigenbaum, 1978; Lanford, 1982)</div>
-    <div class="env-body">
-        <p>For any one-parameter family \\(f_r\\) of unimodal maps (one hump, quadratic maximum), the period-doubling bifurcation cascade converges geometrically with ratio \\(\\delta = 4.6692\\ldots\\) and the orbit rescaling ratio is \\(\\alpha = 2.5029\\ldots\\). These constants are universal — independent of the specific family.</p>
-        <p>The proof (Lanford, computer-assisted) established the existence and hyperbolicity of the fixed point \\(g^*\\) of the renormalization operator.</p>
-    </div>
-</div>
-
-<div class="env-block remark">
-    <div class="env-title">Experimental Confirmation</div>
-    <div class="env-body">
-        <p>Feigenbaum's constants have been measured in physical experiments: electronic circuits (Linsay, 1981), dripping faucets, convection in fluid layers, and heart rhythm models all show the universal ratio \\(\\delta \\approx 4.67\\). This is one of the most remarkable cases of a mathematical constant appearing in physical reality across wildly different systems.</p>
-    </div>
-</div>
-
-<div class="viz-placeholder" data-viz="viz-bifurcation-logistic"></div>
-`,
-            visualizations: [
-                {
-                    id: 'viz-bifurcation-logistic',
-                    title: 'Bifurcation Diagram of the Logistic Map',
-                    description: 'The canonical diagram of chaos. For each \\(r\\), plot the long-run values of \\(x\\). Drag the zoom selector to explore finer structure. The self-similarity at each scale reveals the fractal geometry of the period-doubling cascade.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 460, originX: 0, originY: 0, scale: 1 });
-
-                        var rMin = 2.5, rMax = 4.0;
-                        var xMin = 0.0, xMax = 1.0;
-                        var dirty = true;
-                        var bitmap = null;
-
-                        function computeBitmap(w, h) {
-                            var data = new Uint8ClampedArray(w * h * 4);
-                            var nR = w;
-                            var warmup = 400, nPlot = 400;
-
-                            for (var i = 0; i < nR; i++) {
-                                var rv = rMin + (rMax - rMin) * i / nR;
-                                var x = 0.5;
-                                for (var j = 0; j < warmup; j++) x = rv*x*(1-x);
-                                for (var j = 0; j < nPlot; j++) {
-                                    x = rv*x*(1-x);
-                                    if (x < xMin || x > xMax) continue;
-                                    var py = Math.floor((1 - (x - xMin) / (xMax - xMin)) * (h - 1));
-                                    if (py < 0 || py >= h) continue;
-                                    var idx = (py * w + i) * 4;
-                                    // color by density
-                                    data[idx]   = Math.min(255, data[idx] + 80);
-                                    data[idx+1] = Math.min(255, data[idx+1] + 120);
-                                    data[idx+2] = Math.min(255, data[idx+2] + 180);
-                                    data[idx+3] = 255;
-                                }
-                            }
-                            // Fill remaining alpha
-                            for (var k = 0; k < w*h; k++) {
-                                if (data[k*4+3] === 0) {
-                                    data[k*4] = 12; data[k*4+1] = 12; data[k*4+2] = 32; data[k*4+3] = 255;
-                                }
-                            }
-                            return data;
-                        }
-
-                        var margin = {l:60, r:20, t:30, b:50};
-                        var W = viz.width - margin.l - margin.r;
-                        var H = viz.height - margin.t - margin.b;
-
-                        // Zoom state
-                        var zooming = false, zx0 = null, zy0 = null, zx1 = null, zy1 = null;
-                        var history = [];
-
-                        function screenToData(sx, sy) {
-                            var dr = rMin + (sx - margin.l) / W * (rMax - rMin);
-                            var dx = xMax - (sy - margin.t) / H * (xMax - xMin);
-                            return [dr, dx];
-                        }
-
-                        viz.canvas.addEventListener('mousedown', function(e) {
-                            var rect = viz.canvas.getBoundingClientRect();
-                            var sx = e.clientX - rect.left, sy = e.clientY - rect.top;
-                            if (sx < margin.l || sx > margin.l+W || sy < margin.t || sy > margin.t+H) return;
-                            zooming = true; zx0 = sx; zy0 = sy; zx1 = sx; zy1 = sy;
-                        });
-                        viz.canvas.addEventListener('mousemove', function(e) {
-                            if (!zooming) return;
-                            var rect = viz.canvas.getBoundingClientRect();
-                            zx1 = e.clientX - rect.left; zy1 = e.clientY - rect.top;
-                        });
-                        viz.canvas.addEventListener('mouseup', function(e) {
-                            if (!zooming) return;
-                            zooming = false;
-                            var rect = viz.canvas.getBoundingClientRect();
-                            zx1 = e.clientX - rect.left; zy1 = e.clientY - rect.top;
-                            if (Math.abs(zx1-zx0) < 5 || Math.abs(zy1-zy0) < 5) return;
-                            var d0 = screenToData(Math.min(zx0,zx1), Math.min(zy0,zy1));
-                            var d1 = screenToData(Math.max(zx0,zx1), Math.max(zy0,zy1));
-                            history.push({rMin:rMin,rMax:rMax,xMin:xMin,xMax:xMax});
-                            rMin = Math.max(0, d0[0]); rMax = Math.min(4, d1[0]);
-                            xMin = Math.max(0, d0[1]); xMax = Math.min(1, d1[1]);
-                            dirty = true;
-                        });
-
-                        VizEngine.createButton(controls, 'Zoom Out', function() {
-                            if (history.length > 0) {
-                                var prev = history.pop();
-                                rMin=prev.rMin; rMax=prev.rMax; xMin=prev.xMin; xMax=prev.xMax;
-                                dirty = true;
-                            } else {
-                                rMin=2.5;rMax=4.0;xMin=0;xMax=1;dirty=true;
-                            }
-                        });
-                        VizEngine.createButton(controls, 'Reset', function() {
-                            rMin=2.5;rMax=4.0;xMin=0;xMax=1;history=[];dirty=true;
-                        });
-
-                        var cachedData = null, cachedKey = '';
-
-                        viz.animate(function() {
-                            var key = rMin.toFixed(6)+'_'+rMax.toFixed(6)+'_'+xMin.toFixed(6)+'_'+xMax.toFixed(6);
-                            if (dirty || cachedKey !== key) {
-                                cachedData = computeBitmap(W, H);
-                                cachedKey = key; dirty = false;
-                            }
-
-                            viz.clear();
-                            var ctx = viz.ctx;
-
-                            // Draw bitmap
-                            var imgData = ctx.createImageData(W, H);
-                            imgData.data.set(cachedData);
-                            ctx.putImageData(imgData, margin.l, margin.t);
-
-                            // Axes
-                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
-                            ctx.strokeRect(margin.l, margin.t, W, H);
-
-                            // X axis ticks
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                            var nr = 6;
-                            for (var i = 0; i <= nr; i++) {
-                                var rv = rMin + (rMax-rMin)*i/nr;
-                                var xp = margin.l + (i/nr)*W;
-                                ctx.fillText(rv.toFixed(3), xp, margin.t+H+5);
-                            }
-                            ctx.fillText('r', margin.l+W/2, margin.t+H+22);
-
-                            // Y axis ticks
-                            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-                            var nx = 5;
-                            for (var i = 0; i <= nx; i++) {
-                                var xv = xMin + (xMax-xMin)*i/nx;
-                                var yp = margin.t + H - (i/nx)*H;
-                                ctx.fillText(xv.toFixed(3), margin.l-5, yp);
-                            }
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.save(); ctx.translate(14, margin.t+H/2); ctx.rotate(-Math.PI/2);
-                            ctx.fillText('x (long-run)', 0, 0); ctx.restore();
-
-                            // Title
-                            viz.screenText('Bifurcation Diagram   r \u2208 [' + rMin.toFixed(3) + ', ' + rMax.toFixed(3) + ']', viz.width/2, 14, viz.colors.white, 13);
-
-                            // Zoom rectangle
-                            if (zooming && zx0 !== null) {
-                                ctx.strokeStyle = 'rgba(255,255,100,0.8)'; ctx.lineWidth = 1.5;
-                                ctx.setLineDash([4,3]);
-                                ctx.strokeRect(Math.min(zx0,zx1), Math.min(zy0,zy1),
-                                    Math.abs(zx1-zx0), Math.abs(zy1-zy0));
-                                ctx.setLineDash([]);
-                            }
-
-                            viz.screenText('Drag to zoom in \u2022 Zoom Out to go back', viz.width/2, viz.height-8, viz.colors.text, 10);
-                        });
-                        return viz;
-                    }
-                }
-            ],
-            exercises: [
-                {
-                    question: 'The first four period-doubling bifurcation values for the logistic map are approximately \\(r_1 = 3.000\\), \\(r_2 = 3.449\\), \\(r_3 = 3.544\\), \\(r_4 = 3.5644\\). Estimate the Feigenbaum constant \\(\\delta\\) from these values.',
-                    hint: 'Compute the ratio \\((r_2-r_1)/(r_3-r_2)\\) and \\((r_3-r_2)/(r_4-r_3)\\).',
-                    solution: '\\(\\delta_1 = (r_2-r_1)/(r_3-r_2) = 0.449/0.095 \\approx 4.73\\). \\(\\delta_2 = (r_3-r_2)/(r_4-r_3) = 0.095/0.0204 \\approx 4.66\\). The ratio is converging to \\(\\delta = 4.6692\\ldots\\). The estimate from just four bifurcations is already within 1% of the true value.'
-                },
-                {
-                    question: 'Why is Feigenbaum\'s discovery surprising from the perspective of classical analysis? What does universality mean here, and what does it imply for the study of chaos?',
-                    hint: 'Consider that the logistic map \\(rx(1-x)\\) and the sine map \\(r\\sin(\\pi x)\\) are algebraically completely different functions.',
-                    solution: 'Classical analysis focuses on properties specific to a given function. Feigenbaum found that the ratio of bifurcation intervals is the same (to arbitrary precision) for any smooth map with a single quadratic maximum, regardless of all other details. This universality means that many different physical systems (circuits, fluids, lasers) must undergo their period-doubling cascades with the same scaling, allowing experimental verification from disparate systems. It also means that detailed knowledge of the exact equations is unnecessary for predicting the route to chaos — only the topology (unimodal with quadratic peak) matters. This places chaos theory in the tradition of universality classes in statistical mechanics, where critical exponents depend only on symmetry and dimension, not on microscopic details.'
-                }
-            ]
-        },
-
-        // ================================================================
-        // SECTION 7: The Edge of Knowledge (Coda)
+        // SECTION 7: Coda - The Edge of Knowledge
         // ================================================================
         {
             id: 'sec-coda',
@@ -1281,91 +1287,68 @@ g^*(x) = -\\frac{1}{\\alpha} g^*(g^*(-\\alpha x)).
             content: `
 <h2>The Edge of Knowledge</h2>
 
-<div class="env-block intuition">
-    <div class="env-title">What the Course Has Covered</div>
+<p>You have now traveled from the simplest differential equations to the frontier of mathematical understanding. Let us reflect on the journey and look ahead.</p>
+
+<h3>What We Have Learned</h3>
+
+<p>This course began with the question: given \\(\\dot{x} = f(x)\\), what happens? We developed a toolkit of increasing sophistication:</p>
+
+<ol>
+    <li><strong>Exact solutions</strong> (Chapters 1-7): When the equation is linear or has special structure, we can write down explicit formulas.</li>
+    <li><strong>Series and transforms</strong> (Chapters 8-11): When explicit formulas fail, power series and Laplace transforms provide systematic approximation and computation methods.</li>
+    <li><strong>Qualitative theory</strong> (Chapters 12-17): Phase portraits, stability analysis, and topological arguments tell us <em>what kind</em> of behavior to expect without solving the equation.</li>
+    <li><strong>Bifurcations and chaos</strong> (Chapters 18-19): As parameters change, the qualitative behavior itself changes. In the end, deterministic systems can produce behavior that is, for all practical purposes, random.</li>
+</ol>
+
+<h3>Open Problems</h3>
+
+<div class="env-block remark">
+    <div class="env-title">The Lorenz Attractor: Proved at Last</div>
     <div class="env-body">
-        <p>You began with a single question: given a rule for how things change, can we find the state at any future time? Through twenty chapters, you have developed an answer of astonishing richness. Simple equations can do anything: converge, oscillate, explode, orbit on tori, or trace fractal sets through phase space. The structure of this answer is the subject of dynamical systems theory.</p>
+        <p>For decades, the existence of the Lorenz attractor was only established numerically. In 2002, Warwick Tucker provided a rigorous computer-assisted proof that the Lorenz system at its classical parameters does indeed have a strange attractor with a positive Lyapunov exponent. This required interval arithmetic and careful error bounds, as the attractor itself does not have a simple analytic description.</p>
     </div>
 </div>
 
-<h3>The Arc of the Course</h3>
-
-<p><strong>Part A (Chapters 0--3)</strong> established the foundations: what differential equations are, how first-order linear equations can be solved exactly, and why solutions exist and are unique. These are the axioms of the subject.</p>
-
-<p><strong>Part B (Chapters 4--7)</strong> solved second-order linear equations in detail, including the undamped and damped harmonic oscillator, forced oscillations and resonance, and the general variation-of-parameters formula. The superposition principle made everything tractable.</p>
-
-<p><strong>Part C (Chapters 8--11)</strong> extended the toolbox to series solutions near singular points (Frobenius method), and to the Laplace transform, which converts ODEs into algebraic equations and handles initial-value problems with discontinuous forcing.</p>
-
-<p><strong>Part D (Chapters 12--14)</strong> moved to systems: matrix ODEs, eigenvalue methods, phase portraits for linear systems (nodes, spirals, saddles, centers), and the matrix exponential \\(e^{At}\\) as the fundamental solution operator.</p>
-
-<p><strong>Part E (Chapters 15--17)</strong> entered the nonlinear world: linearization near equilibria (Hartman-Grobman), Lyapunov stability, limit cycles, and the Poincaré-Bendixson theorem which limits the long-term behavior of planar systems.</p>
-
-<p><strong>Part F (Chapters 18--19)</strong> pushed beyond regularity: bifurcation theory (how qualitative behavior changes with parameters) and chaos (how deterministic equations can produce unpredictable trajectories on fractal attractors).</p>
-
-<h3>What Remains Unknown</h3>
-
-<p>Many fundamental questions in dynamical systems remain open:</p>
-
+<p>Many fundamental questions remain open:</p>
 <ul>
-    <li><strong>Lorenz conjecture</strong>: The existence and properties of the "geometric Lorenz attractor" were only rigorously proved by Tucker (2002), using interval arithmetic on a computer. Many natural questions about the original Lorenz system remain difficult.</li>
-    <li><strong>Hilbert's 16th problem (part 2)</strong>: What is the maximum number of limit cycles of a planar polynomial ODE of degree \\(n\\)? Unsolved for \\(n \\geq 2\\).</li>
-    <li><strong>Navier-Stokes</strong>: Do smooth solutions to the 3D Navier-Stokes equations (which govern turbulent fluid flow) exist for all time? This is one of the seven Millennium Prize Problems.</li>
-    <li><strong>KAM theory</strong>: The Kolmogorov-Arnold-Moser theorem tells us which quasi-periodic orbits in nearly integrable Hamiltonian systems survive perturbation, but the boundary between order and chaos in Hamiltonian systems is subtle and not fully understood.</li>
+    <li><strong>Hilbert's 16th problem</strong> (second part): What is the maximum number of limit cycles for a polynomial planar system of degree \\(n\\)? Unknown even for \\(n = 2\\).</li>
+    <li><strong>Navier-Stokes existence and smoothness</strong>: The equations governing fluid flow are a system of PDEs. Whether solutions remain smooth for all time in 3D is a Millennium Prize Problem worth \\$1,000,000.</li>
+    <li><strong>Universality beyond period-doubling</strong>: Feigenbaum universality applies to unimodal maps. What about higher-dimensional systems? Universality in the transition to turbulence is partially understood but far from complete.</li>
+    <li><strong>Quantum chaos</strong>: How does classical chaos manifest in quantum mechanics, where the Schr&ouml;dinger equation is linear? The field of quantum chaos studies spectral statistics, scarring, and semiclassical limits.</li>
 </ul>
 
-<h3>Directions for Further Study</h3>
+<h3>The Philosophical Message</h3>
 
-<p>If chaos has captured your interest, the natural next steps are:</p>
+<p>Chaos theory overturned the Laplacian dream of perfect predictability. Even in a universe governed by deterministic laws, <em>prediction</em> requires infinite precision of measurement, which is physically impossible. The distinction between determinism and predictability is not philosophical hair-splitting; it is a mathematical theorem with quantitative consequences (the predictability horizon).</p>
 
-<ul>
-    <li><strong>Strogatz, "Nonlinear Dynamics and Chaos"</strong>: The most accessible and beautiful introduction, starting from first principles.</li>
-    <li><strong>Guckenheimer and Holmes, "Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields"</strong>: The rigorous treatment, including horseshoes, symbolic dynamics, and bifurcation theory.</li>
-    <li><strong>Ott, "Chaos in Dynamical Systems"</strong>: A physicist's treatment with emphasis on fractals, Lyapunov exponents, and applications.</li>
-    <li><strong>Katok and Hasselblatt, "Introduction to the Modern Theory of Dynamical Systems"</strong>: The graduate-level text, covering ergodic theory, hyperbolic systems, and smooth dynamics.</li>
-    <li><strong>Arnold, "Mathematical Methods of Classical Mechanics"</strong>: Chaos in the Hamiltonian setting, symplectic geometry, KAM theory.</li>
-</ul>
+<p>Yet chaos is not merely the absence of order. Strange attractors have exquisite geometric structure. Feigenbaum universality reveals deep, unexpected connections between seemingly unrelated systems. The mathematics of chaos is simultaneously the mathematics of hidden order.</p>
 
-<h3>The Deeper Lesson</h3>
-
-<p>Chaos teaches something profound about the relationship between mathematics and the world. Laplace's demon was wrong: even perfect knowledge of the equations of motion does not give perfect knowledge of the future, because infinitely precise measurement is impossible, and arbitrarily small errors amplify exponentially. But determinism is not destroyed — it is merely made inaccessible.</p>
-
-<p>What chaos gives us instead is a different kind of knowledge: the geometry of the attractor, the spectrum of Lyapunov exponents, the statistics of the invariant measure. These are the things that can be predicted even when individual trajectories cannot. The logistic map at \\(r = 4\\) is perfectly chaotic and perfectly understood — simultaneously.</p>
-
-<p>This tension — between what equations determine and what we can know — is one of the deepest lessons mathematics has to offer about the limits and the power of human understanding.</p>
+<div class="env-block intuition">
+    <div class="env-title">The Course in One Sentence</div>
+    <div class="env-body">
+        <p>Differential equations are the language in which nature expresses its laws; their solutions are the stories nature tells; and the qualitative theory of ODEs, from fixed points to chaos, is our attempt to understand the <em>grammar</em> of those stories.</p>
+    </div>
+</div>
 
 <div class="env-block remark">
-    <div class="env-title">A Final Remark</div>
+    <div class="env-title">Further Reading</div>
     <div class="env-body">
-        <p>The study of differential equations is, in the end, the study of change: how things evolve, what they converge to, what they cannot escape, and what they can never settle into. From \\(\\dot{x} = x\\) to the Lorenz attractor, from exact solutions to fractal geometry, the field has grown from the calculus of Newton and Leibniz into one of the richest branches of mathematics. You are at the beginning of a very long road — and that is where all the best journeys start.</p>
+        <ul>
+            <li><strong>Strogatz, Nonlinear Dynamics and Chaos</strong>: The best introductory textbook, with wonderful examples and exercises.</li>
+            <li><strong>Perko, Differential Equations and Dynamical Systems</strong>: Rigorous graduate text covering the theory behind Chapters 12-19.</li>
+            <li><strong>Gleick, Chaos: Making a New Science</strong>: Popular account of the history and ideas of chaos theory.</li>
+            <li><strong>Lorenz, The Essence of Chaos</strong>: By the master himself, beautifully written.</li>
+            <li><strong>Devaney, An Introduction to Chaotic Dynamical Systems</strong>: Rigorous treatment of discrete maps and the mathematical foundations of chaos.</li>
+        </ul>
     </div>
 </div>
 `,
             visualizations: [],
             exercises: [
                 {
-                    question: 'Describe, in a paragraph, the "route to chaos" via period doubling. What sequence of behaviors does a system exhibit as a parameter increases past the onset of chaos?',
-                    hint: 'Trace the sequence: fixed point, period-2, period-4, ..., accumulation point, chaos, with windows.',
-                    solution: 'As the parameter \\(r\\) increases from 1 to 4 in the logistic map: (1) For \\(1 < r < 3\\), all orbits converge to the stable fixed point \\(x^* = 1-1/r\\). (2) At \\(r=3\\), the fixed point loses stability and a stable period-2 cycle is born (first period-doubling bifurcation). (3) The period-2 cycle undergoes a further period-doubling at \\(r \\approx 3.449\\), giving period 4. (4) This cascade continues, with each period-\\(2^n\\) orbit becoming unstable and giving birth to a period-\\(2^{n+1}\\) orbit. The bifurcation values accumulate at \\(r_\\infty \\approx 3.5699\\) (the onset of chaos). (5) Beyond \\(r_\\infty\\), the behavior is chaotic for most values of \\(r\\), but interspersed with windows of periodic behavior (period-3 near \\(r \\approx 3.83\\), period-5, etc.). (6) Inside each window, the same period-doubling cascade repeats at smaller scale — the bifurcation diagram is self-similar.'
-                },
-                {
-                    question: 'The Lorenz system is a system of ODEs in \\(\\mathbb{R}^3\\). Why can a continuous-time system in \\(\\mathbb{R}^2\\) (a planar system) not be chaotic, while a system in \\(\\mathbb{R}^3\\) can be?',
-                    hint: 'Invoke the Poincaré-Bendixson theorem from Chapter 17.',
-                    solution: 'The Poincaré-Bendixson theorem states that in \\(\\mathbb{R}^2\\), any bounded orbit of a continuous flow must converge to either a fixed point, a limit cycle, or a homoclinic/heteroclinic orbit. None of these permit sensitive dependence on initial conditions, so chaos is impossible. In \\(\\mathbb{R}^3\\), trajectories have an extra dimension in which to "fold" past each other without crossing (since continuous flows preserve non-crossing). This folding is the geometric mechanism of the Lorenz attractor and strange attractors in general. A Poincaré section of a 3D flow is 2D, and a 2D area-contracting map can be chaotic (as the Hénon map demonstrates), so the cross-sectional dynamics are rich enough to sustain chaos.'
-                },
-                {
-                    question: 'Explain why the Feigenbaum constant \\(\\delta \\approx 4.669\\) can be measured in a physical experiment on an electronic circuit, even though it was derived from a purely mathematical analysis of the logistic map.',
-                    hint: 'Think about what "universality" means in the context of renormalization group theory.',
-                    solution: 'Universality means that \\(\\delta\\) depends only on the local structure of the map near its quadratic maximum — not on the global form of the map or the physical system generating it. Any physical system that can be modeled (at least locally) by a one-parameter family of maps with a smooth quadratic peak must exhibit the same period-doubling cascade with the same asymptotic ratio \\(\\delta\\). An electronic circuit with a nonlinear element can create such a map as part of its return map, and as one varies the circuit parameter (say, a resistor value), the circuit undergoes period-doubling bifurcations in a cascade with ratio \\(\\delta\\). This is the same universality that explains why critical exponents in statistical mechanics (the Ising model, liquid-gas transition) are universal across wildly different physical systems: only the symmetry class and dimension matter, not the microscopic details.'
-                },
-                {
-                    question: 'Compare the Lorenz attractor and the bifurcation diagram of the logistic map as objects of mathematical study. What do they have in common geometrically?',
-                    hint: 'Think about self-similarity, fractal dimension, and the "stretch and fold" mechanism.',
-                    solution: 'Both are fractals: the Lorenz attractor has Hausdorff dimension \\(\\approx 2.06\\), and the logistic bifurcation diagram is a fractal subset of the parameter-phase space rectangle. Both exhibit self-similarity: zooming into any portion of the bifurcation diagram reveals smaller copies of the whole pattern, with period-doubling cascades at every scale; zooming into the transverse cross-section of the Lorenz attractor reveals a Cantor-like structure. Both arise from the "stretch and fold" mechanism: the logistic map stretches the interval and folds it back on itself with each iteration; the Lorenz flow stretches volumes in the unstable direction and folds them back via the two-lobe topology. Both have zero Lebesgue measure (zero length on the x-axis for the chaotic set, zero volume for the attractor) but are uncountably large. Both carry natural invariant measures that describe the statistical distribution of long-run orbits, even though individual orbits are unpredictable.',
-                },
-                {
-                    question: '(Essay) Argue for or against the claim: "Chaos does not refute determinism; it refutes Laplace\'s demon." Discuss what determinism means, what Laplace\'s demon requires, and what chaos contributes to this philosophical question. Write approximately 300 words.',
-                    hint: 'Distinguish between determinism (equations have unique solutions) and predictability (solutions can be computed from imprecise initial data).',
-                    solution: 'A strong answer should: (1) Define determinism as the existence and uniqueness of solutions to ODEs given initial conditions, noting this is a mathematical theorem (Picard-Lindelöf) not a metaphysical claim. (2) Describe Laplace\'s demon as requiring both determinism and perfect computability from finite-precision initial data. (3) Explain that chaos — positive Lyapunov exponents — means that even an infinitesimally small error in initial conditions grows exponentially, making long-term prediction impossible with any finite-precision measurement, since the predictability horizon scales only logarithmically with precision. (4) Conclude that chaos does not undermine determinism: the equations still have unique solutions, and the future is still "determined" in the mathematical sense. What chaos refutes is the Laplacean vision that determinism implies practical predictability. The demon would need infinite precision — true real-valued initial data, not floating-point approximations — which is physically impossible. (5) A sophisticated answer may note that quantum mechanics introduces genuine indeterminism at the microscopic level, but classical chaos is distinct: it is a deterministic theory whose practical predictions are bounded. The two effects (quantum uncertainty and classical chaos) interact in the study of quantum chaos, an active research area.'
+                    question: '(Essay) Explain in your own words why sensitive dependence on initial conditions makes long-term weather prediction fundamentally limited, even with perfect models and arbitrarily powerful computers. What is the role of measurement precision?',
+                    hint: 'Think about the predictability horizon formula \\(T_{\\text{predict}} \\approx \\frac{1}{\\lambda_{\\max}} \\ln(\\Delta/\\delta_0)\\) and the fact that measurement precision is always finite.',
+                    solution: 'Even with a perfect model (no model error), measurement of the initial state has finite precision \\(\\delta_0 > 0\\). If the maximal Lyapunov exponent \\(\\lambda_{\\max} > 0\\), the error grows as \\(e^{\\lambda_{\\max} t}\\). The prediction becomes useless when the error reaches the scale \\(\\Delta\\) of the attractor, at time \\(T \\approx \\frac{1}{\\lambda_{\\max}} \\ln(\\Delta/\\delta_0)\\). Improving precision by a factor of 10 buys only \\(\\ln 10 / \\lambda_{\\max}\\) additional time units. For weather (\\(\\lambda_{\\max} \\sim 1/\\text{day}\\)), this means improving measurement by a million-fold extends forecasts by only about 14 days. No computer can overcome this; the limitation is in the physics, not the computation.'
                 }
             ]
         }
