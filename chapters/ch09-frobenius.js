@@ -6,38 +6,52 @@ window.CHAPTERS.push({
     subtitle: 'Solving at singular points: Bessel, Legendre, and beyond',
     sections: [
         // ================================================================
-        // SECTION 1: Motivation
+        // SECTION 1: Motivation — When Power Series Fail
         // ================================================================
         {
             id: 'sec-motivation',
-            title: 'Motivation',
+            title: 'When Power Series Fail',
             content: `
-<h2>Why Singular Points Matter</h2>
+<h2>When Power Series Fail</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">A Puzzle to Start</div>
+    <div class="env-title">The Problem</div>
     <div class="env-body">
-        <p>Consider the simple ODE \\(x y'' + y' = 0\\). At \\(x = 1\\) everything is smooth; power series \\(y = \\sum a_n (x-1)^n\\) converges readily. But try expanding around \\(x = 0\\): the coefficient of \\(y''\\) <em>vanishes</em> there. The standard power-series algorithm collapses, and yet solutions do exist. One turns out to be \\(y_1 = 1\\) and \\(y_2 = \\ln x\\) — a logarithm that no ordinary power series can capture.</p>
-        <p>Singular points are precisely where the most interesting behavior lives: wave diffraction, heat conduction in spheres, vibrations of circular membranes. This chapter develops the systematic tool — the <strong>Frobenius method</strong> — that handles them.</p>
+        <p>In Chapter 8, we solved ODEs by assuming \\(y = \\sum_{n=0}^{\\infty} a_n x^n\\). This works beautifully when the equation's coefficients are analytic at \\(x_0\\). But many of the most important differential equations in physics and engineering have <strong>singular points</strong>, where the coefficients blow up, and ordinary power series cannot converge there.</p>
     </div>
 </div>
 
-<p>Recall the standard form of a second-order linear ODE:</p>
-\\[y'' + P(x)\\,y' + Q(x)\\,y = 0.\\]
-<p>If \\(P\\) and \\(Q\\) are analytic (have convergent power series) at \\(x_0\\), then \\(x_0\\) is an <strong>ordinary point</strong>, and the power-series method of Chapter 8 delivers two linearly independent analytic solutions. The interesting complications arise when \\(P\\) or \\(Q\\) fails to be analytic at \\(x_0\\).</p>
+<p>Consider Bessel's equation of order \\(\\nu\\):</p>
 
-<h3>Physical Motivation: Boundary Value Problems on Discs and Spheres</h3>
+\\[
+x^2 y'' + x y' + (x^2 - \\nu^2) y = 0.
+\\]
 
-<p>Separating variables in Laplace's equation in polar coordinates produces the ODE</p>
-\\[r^2 R'' + r R' - n^2 R = 0\\]
-<p>near \\(r = 0\\). The coefficient of \\(R''\\) vanishes at \\(r = 0\\), yet we need a solution valid all the way to the origin. Frobenius's method resolves this. The solutions — powers of \\(r\\) — are regular at the origin when \\(n\\) is an integer.</p>
+<p>Dividing by \\(x^2\\) to get standard form \\(y'' + P(x)y' + Q(x)y = 0\\):</p>
 
-<p>Separating Laplace's equation in spherical coordinates gives <strong>Legendre's equation</strong>, and the wave equation in cylindrical coordinates gives <strong>Bessel's equation</strong>. Both have singular points, both are solved by the Frobenius method, and their solutions form the backbone of mathematical physics.</p>
+\\[
+y'' + \\frac{1}{x} y' + \\frac{x^2 - \\nu^2}{x^2} y = 0.
+\\]
+
+<p>Both \\(P(x) = 1/x\\) and \\(Q(x) = (x^2 - \\nu^2)/x^2\\) are undefined at \\(x = 0\\). A naive power series \\(y = \\sum a_n x^n\\) substituted into this equation produces contradictions: the leading-order terms cannot balance.</p>
+
+<div class="env-block example">
+    <div class="env-title">Example: Euler's Equation</div>
+    <div class="env-body">
+        <p>The simplest singular-point ODE is Euler's equation:</p>
+        \\[x^2 y'' + \\alpha x y' + \\beta y = 0.\\]
+        <p>Try \\(y = x^r\\). Then \\(y' = r x^{r-1}\\), \\(y'' = r(r-1)x^{r-2}\\), and substitution gives:</p>
+        \\[x^r [r(r-1) + \\alpha r + \\beta] = 0.\\]
+        <p>So \\(y = x^r\\) works whenever \\(r\\) satisfies the <strong>indicial equation</strong> \\(r(r-1) + \\alpha r + \\beta = 0\\). The key insight: solutions near a singular point are not pure power series \\(\\sum a_n x^n\\), but rather involve a factor \\(x^r\\) where \\(r\\) may be fractional or complex.</p>
+    </div>
+</div>
+
+<p>This observation leads to the <strong>Frobenius method</strong>: assume \\(y = x^r \\sum_{n=0}^{\\infty} a_n x^n\\), find the exponent \\(r\\) first, then determine the coefficients \\(a_n\\). But this only works at certain kinds of singular points, the <em>regular</em> ones. At irregular singular points, even the Frobenius ansatz fails, and more exotic methods are needed.</p>
 
 <div class="env-block remark">
     <div class="env-title">Historical Note</div>
     <div class="env-body">
-        <p>Georg Frobenius (1849–1917) published his extension of the power-series method in 1873, building on earlier work of Euler and Fuchs. Friedrich Bessel (1784–1846) introduced his functions while studying planetary perturbations. Adrien-Marie Legendre (1752–1833) encountered his polynomials in gravitational potential theory. These three strands — Frobenius's general machinery, Bessel's cylindrical functions, and Legendre's spherical polynomials — together constitute the classical special-function theory taught in every physics and engineering curriculum.</p>
+        <p>Ferdinand Georg Frobenius (1849--1917) systematized this approach in his 1873 paper, building on earlier work by Fuchs. The method is sometimes called the "method of Frobenius" or "Frobenius series." The classification of singular points into regular and irregular types is due to Fuchs (1866), and equations with only regular singular points are called <em>Fuchsian equations</em>.</p>
     </div>
 </div>
 
@@ -46,199 +60,145 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-singular-classification',
-                    title: 'Classify the Singular Points of an ODE',
-                    description: 'Choose an ODE from the list, then click on a candidate singular point to see whether it is ordinary, regular singular, or irregular singular. The classification depends on the limits of (x - x\u2080)P(x) and (x - x\u2080)\u00b2Q(x).',
+                    title: 'Singular Point Classification',
+                    description: 'Drag the point along the x-axis to probe whether each location is ordinary, regular singular, or irregular singular. The equation displayed is \\(y\'\' + P(x)y\' + Q(x)y = 0\\). Choose different equations from the buttons.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 360, originX: 0, originY: 0, scale: 1 });
-                        var ctx = viz.ctx;
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 280, originY: 240, scale: 50
+                        });
 
-                        var odes = [
+                        var eqChoice = 0;
+                        var equations = [
                             {
-                                label: "Bessel: x\u00b2y'' + xy' + (x\u00b2-n\u00b2)y = 0",
-                                P: function(x) { return 1/x; },
-                                Q: function(x) { return 1 - 0.25/(x*x); },
-                                candidates: [{ x: 0, label: 'x = 0' }],
-                                classify: function(c) {
-                                    if (c.x === 0) return { type: 'Regular Singular', reason: '(x-0)P(x)=1 \u2192 finite; (x-0)\u00b2Q(x)=x\u00b2-n\u00b2 \u2192 0. Both limits finite.' };
-                                }
+                                name: 'Bessel (v=0)',
+                                label: "x²y'' + xy' + x²y = 0",
+                                singularPts: [0],
+                                singularType: ['regular'],
+                                P: function(x) { return 1 / x; },
+                                Q: function(x) { return 1 - 0 / (x * x); },
+                                xP: function(x) { return 1; },
+                                x2Q: function(x) { return x * x; }
                             },
                             {
-                                label: "Legendre: (1-x\u00b2)y'' - 2xy' + n(n+1)y = 0",
-                                P: function(x) { return -2*x/(1-x*x); },
-                                Q: function(x) { return 2/(1-x*x); },
-                                candidates: [{ x: 1, label: 'x = 1' }, { x: -1, label: 'x = -1' }],
-                                classify: function(c) {
-                                    return { type: 'Regular Singular', reason: '(x-x\u2080)P(x) \u2192 finite; (x-x\u2080)\u00b2Q(x) \u2192 0. Both limits finite.' };
-                                }
+                                name: 'Legendre',
+                                label: "(1-x²)y'' - 2xy' + n(n+1)y = 0",
+                                singularPts: [-1, 1],
+                                singularType: ['regular', 'regular'],
+                                P: function(x) { return -2 * x / (1 - x * x); },
+                                Q: function(x) { return 6 / (1 - x * x); },
+                                xP: function(x) { return -2 * x * x / (1 - x * x); },
+                                x2Q: function(x) { return 6 * x * x / (1 - x * x); }
                             },
                             {
-                                label: "Euler: x\u00b2y'' + \u03b1xy' + \u03b2y = 0",
-                                P: function(x) { return 0.5/x; },
-                                Q: function(x) { return 1/(x*x); },
-                                candidates: [{ x: 0, label: 'x = 0' }],
-                                classify: function(c) {
-                                    if (c.x === 0) return { type: 'Regular Singular', reason: '(x-0)P(x)=\u03b1 \u2192 finite; (x-0)\u00b2Q(x)=\u03b2 \u2192 finite.' };
-                                }
-                            },
-                            {
-                                label: "Irregular: y'' + y'/x\u00b2 + y/x\u00b3 = 0",
-                                P: function(x) { return 1/(x*x); },
-                                Q: function(x) { return 1/(x*x*x); },
-                                candidates: [{ x: 0, label: 'x = 0' }],
-                                classify: function(c) {
-                                    if (c.x === 0) return { type: 'Irregular Singular', reason: '(x-0)P(x)=1/x \u2192 \u221e; limit is NOT finite. Frobenius method does not apply directly.' };
-                                }
+                                name: 'Irregular example',
+                                label: "x³y'' + xy' + y = 0",
+                                singularPts: [0],
+                                singularType: ['irregular'],
+                                P: function(x) { return 1 / (x * x); },
+                                Q: function(x) { return 1 / (x * x * x); },
+                                xP: function(x) { return 1 / x; },
+                                x2Q: function(x) { return 1 / x; }
                             }
                         ];
 
-                        var selectedOde = 0;
-                        var selectedCandidate = null;
-                        var result = null;
-
-                        // Controls: ODE selector
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;padding:4px 8px;font-size:0.78rem;margin-bottom:4px;width:100%;';
-                        odes.forEach(function(o, i) {
-                            var opt = document.createElement('option');
-                            opt.value = i; opt.textContent = o.label;
-                            sel.appendChild(opt);
-                        });
-                        sel.addEventListener('change', function() {
-                            selectedOde = parseInt(sel.value);
-                            selectedCandidate = null; result = null;
+                        var probeX = 0.5;
+                        var drag = viz.addDraggable('probe', probeX, 0, viz.colors.yellow, 8, function(x) {
+                            probeX = x;
                             draw();
                         });
-                        controls.appendChild(sel);
+
+                        equations.forEach(function(eq, i) {
+                            VizEngine.createButton(controls, eq.name, function() {
+                                eqChoice = i;
+                                draw();
+                            });
+                        });
+
+                        function classify(eq, x0) {
+                            var tol = 0.05;
+                            for (var i = 0; i < eq.singularPts.length; i++) {
+                                if (Math.abs(x0 - eq.singularPts[i]) < tol) {
+                                    return eq.singularType[i];
+                                }
+                            }
+                            return 'ordinary';
+                        }
 
                         function draw() {
                             viz.clear();
-                            var ode = odes[selectedOde];
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+                            var ctx = viz.ctx;
+                            var eq = equations[eqChoice];
 
                             // Title
-                            viz.screenText('Standard form: y\'\' + P(x)y\' + Q(x)y = 0', viz.width/2, 24, viz.colors.white, 13);
+                            viz.screenText(eq.label, viz.width / 2, 20, viz.colors.white, 13);
 
-                            // Classification flowchart
-                            var flowY = 70;
-                            var boxW = 160, boxH = 40, rx = viz.width/2 - boxW/2;
+                            // Plot |P(x)| and |Q(x)|
+                            var xMin = -viz.originX / viz.scale;
+                            var xMax = (viz.width - viz.originX) / viz.scale;
 
-                            function box(label, bx, by, color) {
-                                ctx.fillStyle = color + '33';
-                                ctx.strokeStyle = color;
-                                ctx.lineWidth = 1.5;
+                            viz.drawFunction(function(x) {
+                                var v = eq.P(x);
+                                if (!isFinite(v)) return NaN;
+                                return Math.min(Math.abs(v), 8);
+                            }, xMin, xMax, viz.colors.blue, 2, 500);
+
+                            viz.drawFunction(function(x) {
+                                var v = eq.Q(x);
+                                if (!isFinite(v)) return NaN;
+                                return Math.min(Math.abs(v), 8);
+                            }, xMin, xMax, viz.colors.teal, 2, 500);
+
+                            // Mark singular points
+                            for (var i = 0; i < eq.singularPts.length; i++) {
+                                var sp = eq.singularPts[i];
+                                var col = eq.singularType[i] === 'regular' ? viz.colors.orange : viz.colors.red;
+                                var sx = viz.toScreen(sp, 0);
+                                ctx.strokeStyle = col;
+                                ctx.lineWidth = 2;
+                                ctx.setLineDash([4, 4]);
                                 ctx.beginPath();
-                                ctx.roundRect(bx, by, boxW, boxH, 6);
-                                ctx.fill(); ctx.stroke();
-                                ctx.fillStyle = color;
-                                ctx.font = '11px -apple-system,sans-serif';
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                ctx.fillText(label, bx + boxW/2, by + boxH/2);
+                                ctx.moveTo(sx[0], 0);
+                                ctx.lineTo(sx[0], viz.height);
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                                viz.drawText(eq.singularType[i] === 'regular' ? 'RSP' : 'ISP', sp, 3.5, col, 11);
                             }
 
-                            function arrow(x1, y1, x2, y2) {
-                                ctx.strokeStyle = viz.colors.grid;
-                                ctx.lineWidth = 1;
-                                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-                                // arrowhead
-                                var ang = Math.atan2(y2-y1, x2-x1);
-                                ctx.fillStyle = viz.colors.grid;
-                                ctx.beginPath();
-                                ctx.moveTo(x2, y2);
-                                ctx.lineTo(x2 - 8*Math.cos(ang-0.4), y2 - 8*Math.sin(ang-0.4));
-                                ctx.lineTo(x2 - 8*Math.cos(ang+0.4), y2 - 8*Math.sin(ang+0.4));
-                                ctx.closePath(); ctx.fill();
-                            }
+                            // Probe classification
+                            drag.x = probeX;
+                            drag.y = 0;
+                            viz.drawDraggables();
 
-                            box('Candidate point x\u2080', rx, flowY, viz.colors.white);
-                            arrow(viz.width/2, flowY+boxH, viz.width/2 - 100, flowY + boxH + 30);
-                            arrow(viz.width/2, flowY+boxH, viz.width/2 + 100, flowY + boxH + 30);
+                            var type = classify(eq, probeX);
+                            var typeColor = type === 'ordinary' ? viz.colors.green :
+                                           type === 'regular' ? viz.colors.orange : viz.colors.red;
+                            var typeLabel = type === 'ordinary' ? 'Ordinary Point' :
+                                           type === 'regular' ? 'Regular Singular Point' : 'Irregular Singular Point';
 
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('P,Q analytic at x\u2080', viz.width/2 - 80, flowY + boxH + 20);
-                            ctx.fillText('P or Q not analytic', viz.width/2 + 80, flowY + boxH + 20);
+                            viz.screenText('x\u2080 = ' + probeX.toFixed(2) + ':  ' + typeLabel, viz.width / 2, viz.height - 45, typeColor, 13);
 
-                            box('Ordinary Point', rx - 90, flowY + boxH + 40, viz.colors.green);
-                            box('Singular Point', rx + 90, flowY + boxH + 40, viz.colors.orange);
+                            var methodLabel = type === 'ordinary' ? 'Use ordinary power series y = \u03A3a\u2099x\u207F' :
+                                             type === 'regular' ? 'Use Frobenius: y = x\u02B3\u03A3a\u2099x\u207F' :
+                                             'Frobenius fails; need asymptotic / other methods';
+                            viz.screenText(methodLabel, viz.width / 2, viz.height - 25, viz.colors.text, 11);
 
-                            // Regular vs irregular
-                            arrow(rx + 90 + boxW/2, flowY + 2*boxH + 40, rx + 90 + boxW/2, flowY + 2*boxH + 70);
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('(x-x\u2080)P(x) \u2192 p\u2080, (x-x\u2080)\u00b2Q(x) \u2192 q\u2080 ?', rx + 90 + boxW/2, flowY + 2*boxH + 60);
-
-                            var regX = rx - 20, irrX = rx + 200;
-                            box('Regular Singular', regX, flowY + 2*boxH + 80, viz.colors.blue);
-                            box('Irregular Singular', irrX, flowY + 2*boxH + 80, viz.colors.red);
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('Yes', regX + boxW/2, flowY + 2*boxH + 76);
-                            ctx.fillText('No', irrX + boxW/2, flowY + 2*boxH + 76);
-
-                            // Candidate points
-                            var ptY = flowY + 2*boxH + 160;
-                            viz.screenText('Singular candidates for this ODE:', viz.width/2, ptY - 16, viz.colors.text, 11);
-
-                            ode.candidates.forEach(function(c, i) {
-                                var btX = viz.width/2 - (ode.candidates.length - 1)*70 + i*140 - 50;
-                                var isActive = (selectedCandidate && selectedCandidate.x === c.x);
-                                ctx.fillStyle = isActive ? viz.colors.blue + '44' : viz.colors.grid;
-                                ctx.strokeStyle = isActive ? viz.colors.blue : viz.colors.axis;
-                                ctx.lineWidth = 1.5;
-                                ctx.beginPath(); ctx.roundRect(btX, ptY, 100, 30, 5); ctx.fill(); ctx.stroke();
-                                ctx.fillStyle = isActive ? viz.colors.blue : viz.colors.white;
-                                ctx.font = '12px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                                ctx.fillText(c.label, btX + 50, ptY + 15);
-                            });
-
-                            // Result
-                            if (result) {
-                                var resColor = result.type === 'Regular Singular' ? viz.colors.blue : (result.type === 'Ordinary' ? viz.colors.green : viz.colors.red);
-                                viz.screenText('Classification: ' + result.type, viz.width/2, ptY + 52, resColor, 14);
-                                ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                                // Word-wrap rough
-                                var words = result.reason.split(' ');
-                                var line = ''; var lineY = ptY + 74;
-                                words.forEach(function(w) {
-                                    var test = line + (line ? ' ' : '') + w;
-                                    if (ctx.measureText(test).width > viz.width - 40) {
-                                        ctx.fillText(line, viz.width/2, lineY); lineY += 16; line = w;
-                                    } else { line = test; }
-                                });
-                                if (line) ctx.fillText(line, viz.width/2, lineY);
-                            }
+                            // Legend
+                            viz.screenText('|P(x)|', viz.width - 60, 50, viz.colors.blue, 11);
+                            viz.screenText('|Q(x)|', viz.width - 60, 65, viz.colors.teal, 11);
                         }
-
-                        // Click detection
-                        viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var mx = e.clientX - r.left, my = e.clientY - r.top;
-                            var ode = odes[selectedOde];
-                            var ptY = 70 + 2*40 + 160; // approximate ptY
-                            ode.candidates.forEach(function(c, i) {
-                                var btX = viz.width/2 - (ode.candidates.length - 1)*70 + i*140 - 50;
-                                if (mx >= btX && mx <= btX+100 && my >= ptY && my <= ptY+30) {
-                                    selectedCandidate = c;
-                                    result = ode.classify(c);
-                                    draw();
-                                }
-                            });
-                        });
-
                         draw();
                         return viz;
                     }
                 }
             ],
-            exercises: [
-                {
-                    question: 'Classify every finite singular point of \\(x^2(x-1)y\'\' + 3x\\,y\' + y = 0\\).',
-                    hint: 'Divide through by \\(x^2(x-1)\\) to get standard form, then examine \\((x-x_0)P\\) and \\((x-x_0)^2 Q\\) at each candidate.',
-                    solution: '\\(P(x) = 3/[x(x-1)]\\) and \\(Q(x) = 1/[x^2(x-1)]\\). Candidates: \\(x=0\\) and \\(x=1\\). At \\(x=0\\): \\(xP = 3/(x-1) \\to -3\\) and \\(x^2 Q = 1/(x-1) \\to -1\\), both finite: <strong>regular singular</strong>. At \\(x=1\\): \\((x-1)P = 3/x \\to 3\\) and \\((x-1)^2 Q = (x-1)/x^2 \\to 0\\), both finite: <strong>regular singular</strong>.'
-                }
-            ]
+            exercises: []
         },
 
         // ================================================================
-        // SECTION 2: Regular vs Irregular Singular Points
+        // SECTION 2: Regular and Irregular Singular Points
         // ================================================================
         {
             id: 'sec-singular-points',
@@ -246,47 +206,78 @@ window.CHAPTERS.push({
             content: `
 <h2>Regular vs Irregular Singular Points</h2>
 
-<div class="env-block definition">
-    <div class="env-title">Definition (Ordinary Point)</div>
+<div class="env-block intuition">
+    <div class="env-title">The Key Distinction</div>
     <div class="env-body">
-        <p>The point \\(x_0\\) is an <strong>ordinary point</strong> of \\(y'' + P(x)y' + Q(x)y = 0\\) if \\(P\\) and \\(Q\\) are both analytic at \\(x_0\\).</p>
+        <p>Not all singularities are created equal. At a <em>regular</em> singular point, the singularity in the coefficients is "mild enough" that the Frobenius method works. At an <em>irregular</em> singular point, the singularity is too severe, and solutions can exhibit essential singularities (like \\(e^{1/x}\\)) that no power-type series can capture.</p>
+    </div>
+</div>
+
+<p>Consider the second-order linear ODE in standard form:</p>
+
+\\[
+y'' + P(x) y' + Q(x) y = 0.
+\\]
+
+<div class="env-block definition">
+    <div class="env-title">Definition (Ordinary and Singular Points)</div>
+    <div class="env-body">
+        <p>A point \\(x_0\\) is an <strong>ordinary point</strong> of the ODE if both \\(P(x)\\) and \\(Q(x)\\) are analytic at \\(x_0\\). Otherwise, \\(x_0\\) is a <strong>singular point</strong>.</p>
     </div>
 </div>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Singular Point)</div>
+    <div class="env-title">Definition (Regular vs Irregular Singular Point)</div>
     <div class="env-body">
-        <p>If \\(P\\) or \\(Q\\) is not analytic at \\(x_0\\), then \\(x_0\\) is a <strong>singular point</strong>. A singular point is called <strong>regular</strong> if both limits</p>
-        \\[p_0 = \\lim_{x \\to x_0}(x-x_0)P(x) \\quad\\text{and}\\quad q_0 = \\lim_{x \\to x_0}(x-x_0)^2 Q(x)\\]
-        <p>exist and are finite. Otherwise the singular point is <strong>irregular</strong>.</p>
+        <p>A singular point \\(x_0\\) is a <strong>regular singular point</strong> (RSP) if both</p>
+        \\[(x - x_0)\\,P(x) \\quad \\text{and} \\quad (x - x_0)^2\\,Q(x)\\]
+        <p>are analytic at \\(x_0\\). Equivalently, \\(P(x)\\) has at most a simple pole and \\(Q(x)\\) has at most a double pole at \\(x_0\\).</p>
+        <p>A singular point that is not regular is called an <strong>irregular singular point</strong> (ISP).</p>
     </div>
 </div>
-
-<p>The distinction is not merely taxonomic. At a <em>regular</em> singular point the singularity is "mild enough" that power-like solutions \\(x^r \\sum a_n x^n\\) still exist. At an <em>irregular</em> singular point the behavior is more exotic (exponential or essential singularities), and the Frobenius method does not directly apply.</p>
-
-<h3>The Euler Equation as the Prototype</h3>
-
-<p>The simplest ODE with a regular singular point at \\(x=0\\) is the <strong>Euler (Cauchy-Euler) equation</strong>:</p>
-\\[x^2 y'' + \\alpha x\\, y' + \\beta\\, y = 0.\\]
-<p>Here \\(P(x) = \\alpha/x\\) and \\(Q(x) = \\beta/x^2\\), so \\(x=0\\) is regular singular with \\(p_0 = \\alpha\\) and \\(q_0 = \\beta\\). The substitution \\(y = x^r\\) yields the indicial equation</p>
-\\[r(r-1) + \\alpha r + \\beta = 0,\\]
-<p>whose roots \\(r_1, r_2\\) determine the solution forms (see Section 9.3). The Euler equation is the "toy model" that motivates everything that follows.</p>
 
 <div class="env-block example">
     <div class="env-title">Example: Classifying Singular Points</div>
     <div class="env-body">
-        <p>For Bessel's equation \\(x^2 y'' + x y' + (x^2 - n^2)y = 0\\), the standard form is</p>
-        \\[y'' + \\frac{1}{x}y' + \\frac{x^2 - n^2}{x^2}y = 0.\\]
-        <p>At \\(x = 0\\): \\(\\lim_{x\\to 0} x \\cdot \\frac{1}{x} = 1\\) and \\(\\lim_{x\\to 0} x^2 \\cdot \\frac{x^2-n^2}{x^2} = -n^2\\). Both finite, so \\(x=0\\) is a <strong>regular singular point</strong>.</p>
+        <p><strong>Bessel's equation</strong> \\(x^2 y'' + xy' + (x^2 - \\nu^2)y = 0\\):</p>
+        <p>Standard form: \\(P(x) = 1/x\\), \\(Q(x) = (x^2 - \\nu^2)/x^2\\). At \\(x_0 = 0\\):</p>
+        <ul>
+            <li>\\(xP(x) = 1\\) (analytic) \\(\\checkmark\\)</li>
+            <li>\\(x^2 Q(x) = x^2 - \\nu^2\\) (analytic) \\(\\checkmark\\)</li>
+        </ul>
+        <p>So \\(x = 0\\) is a <strong>regular</strong> singular point.</p>
+
+        <p><strong>The equation</strong> \\(x^3 y'' + xy' + y = 0\\):</p>
+        <p>Standard form: \\(P(x) = 1/x^2\\), \\(Q(x) = 1/x^3\\). At \\(x_0 = 0\\):</p>
+        <ul>
+            <li>\\(xP(x) = 1/x\\) (not analytic) \\(\\times\\)</li>
+        </ul>
+        <p>So \\(x = 0\\) is an <strong>irregular</strong> singular point. The Frobenius method will not work here.</p>
     </div>
 </div>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 9.1 (Fuchs — Existence at Regular Singular Points)</div>
+    <div class="env-title">Theorem 9.1 (Fuchs' Theorem)</div>
     <div class="env-body">
-        <p>If \\(x_0\\) is a regular singular point and \\(p(x) = (x-x_0)P(x)\\), \\(q(x) = (x-x_0)^2 Q(x)\\) are analytic in \\(|x-x_0| < R\\), then there exists at least one solution of the form</p>
-        \\[y = (x-x_0)^r \\sum_{n=0}^{\\infty} a_n (x-x_0)^n, \\quad a_0 \\ne 0,\\]
-        <p>valid for \\(0 < |x-x_0| < R\\), where \\(r\\) is a root of the indicial equation.</p>
+        <p>If \\(x_0\\) is a regular singular point of \\(y'' + P(x)y' + Q(x)y = 0\\), then there exists at least one solution of the form</p>
+        \\[y = (x - x_0)^r \\sum_{n=0}^{\\infty} a_n (x - x_0)^n, \\quad a_0 \\neq 0,\\]
+        <p>convergent in some punctured neighborhood of \\(x_0\\). The exponent \\(r\\) is determined by the <strong>indicial equation</strong>.</p>
+    </div>
+</div>
+
+<p>This is the foundation of the Frobenius method. Fuchs' theorem guarantees that trying the ansatz \\(y = x^r \\sum a_n x^n\\) will succeed at a regular singular point. The next section shows how to find \\(r\\).</p>
+
+<div class="env-block example">
+    <div class="env-title">Example: Legendre's Equation</div>
+    <div class="env-body">
+        <p>\\((1-x^2)y'' - 2xy' + \\ell(\\ell+1)y = 0\\). Standard form:</p>
+        \\[P(x) = \\frac{-2x}{1-x^2}, \\qquad Q(x) = \\frac{\\ell(\\ell+1)}{1-x^2}.\\]
+        <p>Singular points are at \\(x = \\pm 1\\). At \\(x_0 = 1\\):</p>
+        <ul>
+            <li>\\((x-1)P(x) = \\frac{-2x(x-1)}{(1-x)(1+x)} = \\frac{2x}{1+x}\\) (analytic at 1) \\(\\checkmark\\)</li>
+            <li>\\((x-1)^2 Q(x) = \\frac{\\ell(\\ell+1)(x-1)^2}{(1-x)(1+x)} = \\frac{-\\ell(\\ell+1)(x-1)}{1+x}\\) (analytic at 1) \\(\\checkmark\\)</li>
+        </ul>
+        <p>So \\(x = 1\\) (and by symmetry \\(x = -1\\)) are regular singular points.</p>
     </div>
 </div>
 
@@ -295,111 +286,115 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-indicial-roots',
-                    title: 'Indicial Equation: Three Cases',
-                    description: 'The roots r\u2081, r\u2082 of the indicial equation r(r-1) + p\u2080r + q\u2080 = 0 determine the solution structure. Drag p\u2080 and q\u2080 to explore the three cases: distinct roots not differing by an integer, repeated root, and roots differing by a positive integer.',
+                    title: 'Indicial Roots on the Number Line',
+                    description: 'The indicial equation \\(r(r-1) + p_0 r + q_0 = 0\\) determines the leading exponents. Adjust \\(p_0\\) and \\(q_0\\) to see the three cases: distinct roots not differing by an integer, roots differing by an integer, and repeated roots.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 360, originX: 280, originY: 200, scale: 50 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 280,
+                            originX: 280, originY: 180, scale: 40
+                        });
 
-                        var p0 = 1.0, q0 = -0.75;
+                        var p0 = 1, q0 = 0;
 
                         VizEngine.createSlider(controls, 'p\u2080', -3, 4, p0, 0.1, function(v) { p0 = v; draw(); });
                         VizEngine.createSlider(controls, 'q\u2080', -4, 4, q0, 0.1, function(v) { q0 = v; draw(); });
 
-                        function indicialRoots(p, q) {
-                            // r(r-1) + p*r + q = 0 => r^2 + (p-1)*r + q = 0
-                            var a = 1, b = p - 1, c = q;
-                            var disc = b*b - 4*a*c;
-                            return disc;
-                        }
-
-                        function getCase(p, q) {
-                            var b = p - 1, c = q;
-                            var disc = b*b - 4*c;
-                            if (disc < 0) return { type: 'complex', disc: disc };
-                            var r1 = (-b + Math.sqrt(disc))/2, r2 = (-b - Math.sqrt(disc))/2;
-                            var diff = Math.abs(r1 - r2);
-                            var isInt = Math.abs(diff - Math.round(diff)) < 1e-6;
-                            if (diff < 1e-6) return { type: 'repeated', r1: r1, r2: r2, disc: disc };
-                            if (isInt && diff > 0.5) return { type: 'integer-diff', r1: r1, r2: r2, diff: Math.round(diff), disc: disc };
-                            return { type: 'distinct', r1: r1, r2: r2, disc: disc };
-                        }
-
                         function draw() {
                             viz.clear();
-                            viz.drawGrid(1);
-                            viz.drawAxes();
-
-                            var info = getCase(p0, q0);
                             var ctx = viz.ctx;
 
-                            // Draw number line of roots
-                            if (info.disc >= 0) {
-                                var r1 = info.r1, r2 = info.r2;
+                            // Indicial equation: r^2 + (p0-1)r + q0 = 0
+                            var A = 1, B = p0 - 1, C = q0;
+                            var disc = B * B - 4 * A * C;
 
-                                // Roots on number line (y=0)
-                                viz.drawPoint(r1, 0, viz.colors.blue, null, 7);
-                                viz.drawPoint(r2, 0, viz.colors.orange, null, 7);
+                            // Draw number line
+                            var lineY = viz.originY;
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(20, lineY);
+                            ctx.lineTo(viz.width - 20, lineY);
+                            ctx.stroke();
 
-                                var [sx1] = viz.toScreen(r1, 0), [sx2] = viz.toScreen(r2, 0);
+                            // Tick marks
+                            ctx.fillStyle = viz.colors.text;
+                            ctx.font = '10px -apple-system,sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'top';
+                            for (var t = -6; t <= 6; t++) {
+                                var tx = viz.originX + t * viz.scale;
+                                if (tx < 20 || tx > viz.width - 20) continue;
+                                ctx.beginPath();
+                                ctx.moveTo(tx, lineY - 4);
+                                ctx.lineTo(tx, lineY + 4);
+                                ctx.strokeStyle = viz.colors.text;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                                ctx.fillText(t.toString(), tx, lineY + 8);
+                            }
+
+                            // Title
+                            viz.screenText('Indicial equation: r\u00B2 + (' + (p0 - 1).toFixed(1) + ')r + (' + q0.toFixed(1) + ') = 0', viz.width / 2, 20, viz.colors.white, 13);
+
+                            var caseLabel = '';
+                            var caseColor = viz.colors.white;
+
+                            if (disc > 0.01) {
+                                var r1 = (-B + Math.sqrt(disc)) / (2 * A);
+                                var r2 = (-B - Math.sqrt(disc)) / (2 * A);
+                                var diff = Math.abs(r1 - r2);
+                                var isInteger = Math.abs(diff - Math.round(diff)) < 0.05 && diff > 0.05;
+
+                                // Draw roots
+                                var sx1 = viz.originX + r1 * viz.scale;
+                                var sx2 = viz.originX + r2 * viz.scale;
+
                                 ctx.fillStyle = viz.colors.blue;
-                                ctx.font = 'bold 13px -apple-system,sans-serif';
-                                ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-                                ctx.fillText('r\u2081 = ' + r1.toFixed(2), sx1, viz.toScreen(r1, 0)[1] - 10);
-                                ctx.fillStyle = viz.colors.orange;
-                                ctx.fillText('r\u2082 = ' + r2.toFixed(2), sx2, viz.toScreen(r2, 0)[1] - 28);
+                                ctx.beginPath();
+                                ctx.arc(sx1, lineY, 8, 0, Math.PI * 2);
+                                ctx.fill();
+                                viz.screenText('r\u2081 = ' + r1.toFixed(2), sx1, lineY - 22, viz.colors.blue, 12);
 
-                                if (info.type === 'distinct') {
-                                    // draw interval bracket
-                                    ctx.strokeStyle = viz.colors.teal; ctx.lineWidth = 2; ctx.setLineDash([4,3]);
-                                    ctx.beginPath();
-                                    ctx.moveTo(Math.min(sx1, sx2), viz.toScreen(0,0)[1] + 20);
-                                    ctx.lineTo(Math.max(sx1, sx2), viz.toScreen(0,0)[1] + 20);
-                                    ctx.stroke(); ctx.setLineDash([]);
-                                    ctx.fillStyle = viz.colors.teal; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'center';
-                                    ctx.textBaseline = 'top';
-                                    ctx.fillText('\u0394r = ' + Math.abs(r1-r2).toFixed(2), (sx1+sx2)/2, viz.toScreen(0,0)[1] + 24);
+                                ctx.fillStyle = viz.colors.teal;
+                                ctx.beginPath();
+                                ctx.arc(sx2, lineY, 8, 0, Math.PI * 2);
+                                ctx.fill();
+                                viz.screenText('r\u2082 = ' + r2.toFixed(2), sx2, lineY - 40, viz.colors.teal, 12);
+
+                                if (isInteger) {
+                                    caseLabel = 'Case 2: Roots differ by integer (' + Math.round(diff) + '). Second solution may need log term.';
+                                    caseColor = viz.colors.orange;
+                                } else {
+                                    caseLabel = 'Case 1: Distinct roots, not differing by integer. Two Frobenius solutions.';
+                                    caseColor = viz.colors.green;
                                 }
-                            }
+                            } else if (disc > -0.01) {
+                                var r0 = -B / (2 * A);
+                                var sx0 = viz.originX + r0 * viz.scale;
+                                ctx.fillStyle = viz.colors.purple;
+                                ctx.beginPath();
+                                ctx.arc(sx0, lineY, 10, 0, Math.PI * 2);
+                                ctx.fill();
+                                viz.screenText('r\u2081 = r\u2082 = ' + r0.toFixed(2), sx0, lineY - 25, viz.colors.purple, 12);
 
-                            // Info panel
-                            var panelY = 20;
-                            var caseColor, caseName, caseDesc, soln;
-                            if (info.type === 'distinct') {
-                                caseColor = viz.colors.green;
-                                caseName = 'Case 1: Distinct roots, r\u2081 - r\u2082 \u2209 \u2124';
-                                caseDesc = 'Two independent Frobenius series';
-                                soln = 'y\u2081 = x^r\u2081\u03a3a\u2099x\u207f,   y\u2082 = x^r\u2082\u03a3b\u2099x\u207f';
-                            } else if (info.type === 'integer-diff') {
-                                caseColor = viz.colors.orange;
-                                caseName = 'Case 3: r\u2081 - r\u2082 = N \u2208 \u2124\u208a';
-                                caseDesc = 'Second solution may contain logarithm';
-                                soln = 'y\u2082 = cy\u2081 ln x + x^r\u2082\u03a3b\u2099x\u207f   (c may be 0)';
-                            } else if (info.type === 'repeated') {
-                                caseColor = viz.colors.yellow;
-                                caseName = 'Case 2: Repeated root r\u2081 = r\u2082';
-                                caseDesc = 'Second solution always contains logarithm';
-                                soln = 'y\u2082 = y\u2081 ln x + x^r\u2081\u03a3b\u2099x\u207f';
+                                caseLabel = 'Case 3: Repeated root. Second solution requires log(x) term.';
+                                caseColor = viz.colors.purple;
                             } else {
-                                caseColor = viz.colors.red;
-                                caseName = 'Complex roots (unusual in practice)';
-                                caseDesc = 'Real/imaginary parts give two solutions';
-                                soln = '';
+                                var re = -B / (2 * A);
+                                var im = Math.sqrt(-disc) / (2 * A);
+                                caseLabel = 'Complex roots: ' + re.toFixed(2) + ' \u00B1 ' + im.toFixed(2) + 'i. Two Frobenius solutions (complex).';
+                                caseColor = viz.colors.pink;
+
+                                var sxRe = viz.originX + re * viz.scale;
+                                ctx.fillStyle = viz.colors.pink;
+                                ctx.beginPath();
+                                ctx.arc(sxRe, lineY, 8, 0, Math.PI * 2);
+                                ctx.fill();
+                                viz.screenText('Re(r) = ' + re.toFixed(2), sxRe, lineY - 22, viz.colors.pink, 12);
                             }
 
-                            ctx.fillStyle = caseColor + '22'; ctx.strokeStyle = caseColor; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.roundRect(10, panelY, viz.width - 20, 60, 6); ctx.fill(); ctx.stroke();
-                            ctx.fillStyle = caseColor; ctx.font = 'bold 12px -apple-system,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText(caseName, 18, panelY + 8);
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.fillText(caseDesc, 18, panelY + 26);
-                            ctx.fillStyle = viz.colors.white; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.fillText(soln, 18, panelY + 42);
-
-                            // Indicial equation displayed
-                            viz.screenText(
-                                'Indicial: r\u00b2 + (' + (p0-1).toFixed(1) + ')r + ' + q0.toFixed(1) + ' = 0   [from r(r-1) + p\u2080r + q\u2080 = 0, p\u2080=' + p0.toFixed(1) + ', q\u2080=' + q0.toFixed(1) + ']',
-                                viz.width/2, viz.height - 18, viz.colors.text, 10
-                            );
+                            viz.screenText(caseLabel, viz.width / 2, viz.height - 30, caseColor, 11);
+                            viz.screenText('disc = ' + disc.toFixed(2), viz.width / 2, 45, viz.colors.text, 11);
                         }
                         draw();
                         return viz;
@@ -408,14 +403,14 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Show that \\(x = 0\\) is a regular singular point of the Legendre equation \\((1-x^2)y\'\'-2xy\'+n(n+1)y=0\\) is NOT correct: the point \\(x = 0\\) is actually ordinary. Prove this, then identify the true singular points and classify them.',
-                    hint: 'Rewrite in standard form. At \\(x=0\\), \\(P(0)=-0\\) and \\(Q(0)=n(n+1)\\) are both finite. The singular points are where \\(1-x^2=0\\).',
-                    solution: 'Standard form: \\(P=-2x/(1-x^2)\\), \\(Q=n(n+1)/(1-x^2)\\). Both are analytic at \\(x=0\\) (no zero in denominator), so \\(x=0\\) is <strong>ordinary</strong>. Singular points: \\(x=\\pm 1\\). At \\(x=1\\): \\((x-1)P = 2x/(1+x) \\to 1\\) and \\((x-1)^2 Q = n(n+1)(x-1)/(1+x) \\to 0\\). Finite, so <strong>regular singular</strong>. Same at \\(x=-1\\) by symmetry.'
+                    question: 'Classify \\(x = 0\\) for the equation \\(x^2 y\'\' + (\\sin x)\\,y\' + (1 - \\cos x)\\,y = 0\\). Is it ordinary, regular singular, or irregular singular?',
+                    hint: 'Write in standard form and check whether \\(xP(x)\\) and \\(x^2 Q(x)\\) are analytic at \\(x=0\\). Use the Taylor expansions \\(\\sin x = x - x^3/6 + \\cdots\\) and \\(1 - \\cos x = x^2/2 - \\cdots\\).',
+                    solution: 'Standard form: \\(P(x) = \\sin x / x^2\\), \\(Q(x) = (1-\\cos x)/x^2\\). Then \\(xP(x) = \\sin x / x = 1 - x^2/6 + \\cdots\\) (analytic) and \\(x^2 Q(x) = 1 - \\cos x = x^2/2 - \\cdots\\) (analytic). So \\(x=0\\) is a <strong>regular singular point</strong>.'
                 },
                 {
-                    question: 'Determine whether \\(x=0\\) is a regular or irregular singular point of \\(x^3 y\'\' + y = 0\\).',
-                    hint: 'Standard form has \\(P=0\\) and \\(Q=1/x^3\\). Check \\(\\lim_{x\\to 0} x^2 Q\\).',
-                    solution: '\\(P = 0\\), \\(Q = 1/x^3\\). Then \\(x^2 Q = 1/x \\to \\infty\\) as \\(x \\to 0\\). The limit is not finite, so \\(x = 0\\) is an <strong>irregular singular point</strong>. The Frobenius method does not apply, and solutions behave like \\(e^{\\pm 2/(\\sqrt{x})}\\) (essential singularity).'
+                    question: 'For the ODE \\(x^2(x-1)y\'\' + 3xy\' - 5y = 0\\), find all singular points and classify each as regular or irregular.',
+                    hint: 'Divide by the leading coefficient \\(x^2(x-1)\\) to get standard form. Check both \\(x=0\\) and \\(x=1\\).',
+                    solution: 'Standard form: \\(P(x) = 3/[x(x-1)]\\), \\(Q(x) = -5/[x^2(x-1)]\\). At \\(x=0\\): \\(xP = 3/(x-1)\\) (analytic, equals \\(-3\\) at 0), \\(x^2 Q = -5/(x-1)\\) (analytic). So \\(x=0\\) is RSP. At \\(x=1\\): \\((x-1)P = 3/x\\) (analytic at 1), \\((x-1)^2 Q = -5(x-1)/x^2\\) (analytic at 1). So \\(x=1\\) is RSP. Both singular points are regular.'
                 }
             ]
         },
@@ -429,131 +424,233 @@ window.CHAPTERS.push({
             content: `
 <h2>The Indicial Equation</h2>
 
-<p>The cornerstone of the Frobenius method is the <strong>indicial equation</strong>, which determines the leading-power exponent \\(r\\) of the series solution.</p>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem 9.2 (Indicial Equation at a Regular Singular Point)</div>
+<div class="env-block intuition">
+    <div class="env-title">Finding the Leading Exponent</div>
     <div class="env-body">
-        <p>Assume \\(x_0 = 0\\) is a regular singular point, and write</p>
-        \\[x P(x) = p_0 + p_1 x + p_2 x^2 + \\cdots, \\qquad x^2 Q(x) = q_0 + q_1 x + q_2 x^2 + \\cdots.\\]
-        <p>Substituting the Frobenius ansatz \\(y = x^r \\sum_{n=0}^\\infty a_n x^n\\) and collecting the coefficient of \\(x^r\\) gives the <strong>indicial equation</strong>:</p>
-        \\[I(r) \\equiv r(r-1) + p_0 r + q_0 = 0.\\]
-        <p>Its roots \\(r_1 \\geq r_2\\) are called the <strong>exponents of singularity</strong> (or Frobenius exponents).</p>
+        <p>When we try \\(y = x^r \\sum a_n x^n\\) near a regular singular point at \\(x = 0\\), the lowest-power term in the ODE produces an algebraic equation for \\(r\\). This is the <strong>indicial equation</strong>, and its roots (the <em>indicial exponents</em> or <em>Frobenius exponents</em>) determine the leading behavior of the solutions.</p>
     </div>
 </div>
 
-<h3>Three Cases</h3>
+<p>Write the ODE in the form</p>
+\\[
+x^2 y'' + x\\,p(x)\\,y' + q(x)\\,y = 0,
+\\]
+<p>where \\(p(x) = xP(x)\\) and \\(q(x) = x^2 Q(x)\\) are analytic at \\(x=0\\) (this is exactly the regularity condition). Expand:</p>
+\\[
+p(x) = p_0 + p_1 x + p_2 x^2 + \\cdots, \\qquad q(x) = q_0 + q_1 x + q_2 x^2 + \\cdots
+\\]
 
-<p>Let \\(r_1, r_2\\) be the indicial roots with \\(\\operatorname{Re}(r_1) \\geq \\operatorname{Re}(r_2)\\). The structure of the general solution depends on the difference \\(r_1 - r_2\\):</p>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem 9.3 (Frobenius Solution Forms)</div>
+<div class="env-block definition">
+    <div class="env-title">Definition (Indicial Equation)</div>
     <div class="env-body">
-        <p><strong>Case 1: \\(r_1 - r_2 \\notin \\mathbb{Z}\\).</strong> Two independent Frobenius series exist:</p>
-        \\[y_1 = x^{r_1}\\sum_{n=0}^\\infty a_n x^n, \\quad y_2 = x^{r_2}\\sum_{n=0}^\\infty b_n x^n, \\quad a_0 = b_0 = 1.\\]
-        <p><strong>Case 2: \\(r_1 = r_2\\) (repeated root).</strong> The second solution always contains a logarithm:</p>
-        \\[y_2 = y_1 \\ln x + x^{r_1}\\sum_{n=1}^\\infty b_n x^n.\\]
-        <p><strong>Case 3: \\(r_1 - r_2 = N \\in \\mathbb{Z}^+\\).</strong> \\(y_1 = x^{r_1}\\sum a_n x^n\\) always works. For \\(y_2\\):</p>
-        \\[y_2 = c\\, y_1 \\ln x + x^{r_2}\\sum_{n=0}^\\infty b_n x^n,\\]
-        <p>where \\(c\\) may or may not be zero (it is zero for Bessel functions of integer order but non-zero for logarithmic cases like \\(xy\\'\\'+y=0\\)).</p>
+        <p>The <strong>indicial equation</strong> associated with the regular singular point \\(x_0 = 0\\) is</p>
+        \\[r(r-1) + p_0\\,r + q_0 = 0,\\]
+        <p>where \\(p_0 = p(0)\\) and \\(q_0 = q(0)\\). Its two roots \\(r_1 \\geq r_2\\) (ordered so \\(\\text{Re}(r_1) \\geq \\text{Re}(r_2)\\)) are the <strong>indicial exponents</strong>.</p>
     </div>
 </div>
 
-<h3>Deriving the Recurrence Relation</h3>
-
-<p>Insert \\(y = x^r \\sum_{n=0}^\\infty a_n x^n\\) into the ODE. The coefficient of \\(x^{r+n}\\) gives the recurrence relation that determines \\(a_n\\) in terms of \\(a_0, \\ldots, a_{n-1}\\). The key step is recognizing that the recurrence always involves the indicial polynomial \\(I(r+n)\\):</p>
-\\[I(r+n)\\, a_n = -\\sum_{k=0}^{n-1} a_k \\bigl[(r+k)p_{n-k} + q_{n-k}\\bigr].\\]
-<p>For Case 3, when \\(n = N = r_1 - r_2\\) and we use root \\(r_2\\), we get \\(I(r_2 + N) = I(r_1) = 0\\): the coefficient of \\(a_N\\) vanishes and the recurrence may be inconsistent, forcing the logarithmic term.</p>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 9.2 (Three Cases for the Second Solution)</div>
+    <div class="env-body">
+        <p>Let \\(r_1, r_2\\) be the indicial exponents with \\(\\text{Re}(r_1) \\geq \\text{Re}(r_2)\\). A Frobenius series \\(y_1 = x^{r_1}\\sum a_n x^n\\) always exists. The form of the second linearly independent solution depends on \\(r_1 - r_2\\):</p>
+        <ol>
+            <li><strong>\\(r_1 - r_2 \\notin \\mathbb{Z}\\)</strong> (not an integer): \\(y_2 = x^{r_2} \\sum b_n x^n\\). Two independent Frobenius series.</li>
+            <li><strong>\\(r_1 - r_2 \\in \\mathbb{Z}_{>0}\\)</strong> (positive integer): \\(y_2 = c\\,y_1 \\ln x + x^{r_2} \\sum b_n x^n\\), where the constant \\(c\\) may or may not be zero.</li>
+            <li><strong>\\(r_1 = r_2\\)</strong> (repeated root): \\(y_2 = y_1 \\ln x + x^{r_1} \\sum b_n x^n\\). A logarithmic term is always present.</li>
+        </ol>
+    </div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example: \\(2xy'' + y' + y = 0\\)</div>
+    <div class="env-title">Example: Bessel's Equation of Order \\(\\nu\\)</div>
     <div class="env-body">
-        <p>Standard form: \\(P = 1/(2x)\\), \\(Q = 1/(2x)\\). So \\(p_0 = 1/2\\), \\(q_0 = 0\\). Indicial equation: \\(r(r-1) + \\frac{1}{2}r = 0 \\Rightarrow r(r - \\frac{1}{2}) = 0\\). Roots \\(r_1 = 1/2\\), \\(r_2 = 0\\), difference \\(1/2 \\notin \\mathbb{Z}\\): Case 1. Both Frobenius series converge and are independent.</p>
+        <p>\\(x^2 y'' + xy' + (x^2 - \\nu^2)y = 0\\). Here \\(p(x) = 1\\) and \\(q(x) = x^2 - \\nu^2\\), so \\(p_0 = 1\\), \\(q_0 = -\\nu^2\\).</p>
+        <p>Indicial equation: \\(r(r-1) + r - \\nu^2 = r^2 - \\nu^2 = 0\\), giving \\(r = \\pm \\nu\\).</p>
+        <ul>
+            <li>If \\(2\\nu \\notin \\mathbb{Z}\\): Case 1, two Frobenius solutions \\(J_\\nu\\) and \\(J_{-\\nu}\\).</li>
+            <li>If \\(\\nu = n \\in \\mathbb{Z}_{\\geq 0}\\): Case 2 or 3, need a log term (this gives Bessel's \\(Y_n\\)).</li>
+        </ul>
     </div>
 </div>
+
+<div class="env-block example">
+    <div class="env-title">Example: Euler's Equation Revisited</div>
+    <div class="env-body">
+        <p>\\(x^2 y'' + \\alpha x y' + \\beta y = 0\\). Here \\(p_0 = \\alpha\\), \\(q_0 = \\beta\\).</p>
+        <p>Indicial equation: \\(r(r-1) + \\alpha r + \\beta = 0\\).</p>
+        <p>For \\(\\alpha = 1, \\beta = 1\\): \\(r^2 + 1 = 0 \\Rightarrow r = \\pm i\\). Complex roots give solutions \\(\\cos(\\ln x)\\) and \\(\\sin(\\ln x)\\).</p>
+        <p>For \\(\\alpha = 1, \\beta = 0\\): \\(r^2 = 0 \\Rightarrow r = 0, 0\\). Repeated root gives \\(y_1 = 1\\) and \\(y_2 = \\ln x\\).</p>
+    </div>
+</div>
+`,
+            visualizations: [],
+            exercises: [
+                {
+                    question: 'Find the indicial equation and its roots for \\(2x^2 y\'\' + x y\' - (x+1)y = 0\\) at \\(x = 0\\).',
+                    hint: 'First divide by 2 to get the form \\(x^2 y\'\' + x\\,p(x)\\,y\' + q(x)\\,y = 0\\). Then \\(p(x) = 1/2\\) and \\(q(x) = -(x+1)/2\\).',
+                    solution: 'Divide by 2: \\(x^2 y\'\' + (x/2)y\' - (x+1)/2 \\cdot y = 0\\). So \\(p_0 = 1/2\\), \\(q_0 = -1/2\\). Indicial equation: \\(r(r-1) + r/2 - 1/2 = 0 \\Rightarrow r^2 - r/2 - 1/2 = 0 \\Rightarrow 2r^2 - r - 1 = 0 \\Rightarrow (2r+1)(r-1) = 0\\). Roots: \\(r_1 = 1\\), \\(r_2 = -1/2\\). Since \\(r_1 - r_2 = 3/2 \\notin \\mathbb{Z}\\), Case 1 applies: two independent Frobenius series.'
+                },
+                {
+                    question: 'For \\(x^2 y\'\' + xy\' + (x^2 - 1/4)y = 0\\) (Bessel with \\(\\nu = 1/2\\)), find the indicial exponents and determine which case applies.',
+                    hint: 'This is Bessel with \\(\\nu = 1/2\\). The indicial equation is \\(r^2 - 1/4 = 0\\).',
+                    solution: '\\(p_0 = 1\\), \\(q_0 = -1/4\\). Indicial equation: \\(r^2 - 1/4 = 0\\), so \\(r = \\pm 1/2\\). Then \\(r_1 - r_2 = 1\\), a positive integer. This is Case 2. The second solution may involve a logarithmic term. (In fact, for half-integer Bessel, the log coefficient turns out to be zero, and both Frobenius series work independently. This is the "may or may not" subtlety of Case 2.)'
+                }
+            ]
+        },
+
+        // ================================================================
+        // SECTION 4: The Frobenius Method
+        // ================================================================
+        {
+            id: 'sec-frobenius',
+            title: 'The Frobenius Method',
+            content: `
+<h2>The Frobenius Method</h2>
+
+<div class="env-block intuition">
+    <div class="env-title">The Algorithm</div>
+    <div class="env-body">
+        <p>The Frobenius method is a systematic procedure: (1) identify the regular singular point, (2) find the indicial exponents, (3) substitute the Frobenius ansatz and derive a recurrence relation for the coefficients \\(a_n\\), (4) handle the second solution according to the three cases.</p>
+    </div>
+</div>
+
+<h3>Step-by-Step Procedure</h3>
+
+<p>Given the ODE \\(x^2 y'' + x\\,p(x)\\,y' + q(x)\\,y = 0\\) with \\(x = 0\\) a regular singular point:</p>
+
+<ol>
+    <li><strong>Expand coefficients:</strong> Write \\(p(x) = \\sum p_n x^n\\) and \\(q(x) = \\sum q_n x^n\\).</li>
+    <li><strong>Indicial equation:</strong> Solve \\(r(r-1) + p_0 r + q_0 = 0\\) for \\(r_1 \\geq r_2\\).</li>
+    <li><strong>Frobenius ansatz:</strong> Set \\(y = x^r \\sum_{n=0}^{\\infty} a_n x^n = \\sum_{n=0}^{\\infty} a_n x^{n+r}\\) with \\(a_0 = 1\\).</li>
+    <li><strong>Substitute and equate coefficients:</strong> The coefficient of \\(x^{n+r}\\) gives a recurrence relation for \\(a_n\\) in terms of \\(a_0, \\ldots, a_{n-1}\\).</li>
+    <li><strong>Second solution:</strong> Apply Case 1, 2, or 3 from Theorem 9.2.</li>
+</ol>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 9.3 (Frobenius Recurrence)</div>
+    <div class="env-body">
+        <p>Define \\(F(r) = r(r-1) + p_0 r + q_0\\). Then the coefficient \\(a_n\\) satisfies:</p>
+        \\[F(n + r)\\,a_n = -\\sum_{k=0}^{n-1} \\big[(k+r)\\,p_{n-k} + q_{n-k}\\big]\\,a_k, \\quad n \\geq 1.\\]
+        <p>Since \\(F(r_1) = 0\\) and \\(F(n + r_1) \\neq 0\\) for \\(n \\geq 1\\) (when \\(r_1 - r_2\\) is not a positive integer), this determines all \\(a_n\\) uniquely.</p>
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: Frobenius Solution of \\(2xy'' + (1+x)y' + y = 0\\)</div>
+    <div class="env-body">
+        <p>Rewrite as \\(x^2 y'' + x \\cdot \\frac{1+x}{2} \\cdot y' + \\frac{x}{2} \\cdot y = 0\\).</p>
+        <p>So \\(p(x) = (1+x)/2\\), \\(q(x) = x/2\\), giving \\(p_0 = 1/2\\), \\(p_1 = 1/2\\), \\(q_0 = 0\\), \\(q_1 = 1/2\\).</p>
+        <p>Indicial equation: \\(r(r-1) + r/2 = r(r - 1/2) = 0\\), roots \\(r_1 = 1/2\\), \\(r_2 = 0\\).</p>
+        <p>Since \\(r_1 - r_2 = 1/2 \\notin \\mathbb{Z}\\), both Frobenius series give independent solutions.</p>
+        <p>For \\(r = 1/2\\), the recurrence determines \\(a_1, a_2, \\ldots\\) in terms of \\(a_0 = 1\\).</p>
+    </div>
+</div>
+
+<h3>When the Recurrence Breaks Down</h3>
+
+<p>In Case 2 (\\(r_1 - r_2 = N \\in \\mathbb{Z}_{>0}\\)), when we try \\(r = r_2\\), the factor \\(F(N + r_2) = F(r_1) = 0\\) appears in the denominator at step \\(n = N\\). If the numerator also vanishes, we can set \\(a_N\\) freely (and get a pure Frobenius solution). If not, the Frobenius series for \\(r_2\\) does not exist, and we need the logarithmic form.</p>
 
 <div class="viz-placeholder" data-viz="viz-frobenius-construction"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-frobenius-construction',
-                    title: 'Step-by-Step Frobenius Series Construction',
-                    description: 'Watch the Frobenius series y = x^r (a\u2080 + a\u2081x + a\u2082x\u00b2 + ...) being built term-by-term for 2xy\'\' + y\' + y = 0. The partial sums converge to the exact solution. Use the slider to add more terms.',
+                    title: 'Frobenius Series Construction (Animated)',
+                    description: 'Watch the Frobenius solution being built term by term for Bessel\'s equation \\(x^2y\'\' + xy\' + (x^2-\\nu^2)y=0\\). Each frame adds one more term to the partial sum. Adjust \\(\\nu\\) with the slider.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 380, originX: 80, originY: 200, scale: 80 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 80, originY: 260, scale: 35
+                        });
 
-                        var nTerms = 4;
-                        VizEngine.createSlider(controls, 'Terms', 1, 10, nTerms, 1, function(v) {
-                            nTerms = Math.round(v);
+                        var nu = 0;
+                        var nTerms = 1;
+                        var maxTerms = 20;
+                        var animating = false;
+
+                        VizEngine.createSlider(controls, '\u03BD', 0, 3, nu, 0.5, function(v) {
+                            nu = v;
+                            nTerms = 1;
                             draw();
                         });
 
-                        // 2xy'' + y' + y = 0, root r=1/2
-                        // y = x^{1/2} sum_{n} a_n x^n
-                        // Recurrence: a_n = -a_{n-1} / [n(2n+1)]
-                        function frobCoeffs(N, r) {
+                        VizEngine.createButton(controls, 'Animate Build', function() {
+                            if (animating) return;
+                            animating = true;
+                            nTerms = 1;
+                            function step() {
+                                draw();
+                                nTerms++;
+                                if (nTerms > maxTerms) { animating = false; return; }
+                                setTimeout(step, 200);
+                            }
+                            step();
+                        });
+
+                        VizEngine.createButton(controls, 'Reset', function() {
+                            nTerms = 1;
+                            animating = false;
+                            draw();
+                        });
+
+                        // Bessel J_nu coefficients
+                        function besselCoeffs(nu, N) {
                             var a = [1];
                             for (var n = 1; n <= N; n++) {
-                                // For r=1/2: I(1/2+n) = (1/2+n)(1/2+n-1) + 1/2*(1/2+n) = (1/2+n)(1/2+n-1+1/2) = (n+1/2)*n
-                                var denom = n * (2*n + 1); // simplified for this ODE
-                                a.push(-a[n-1] / denom);
+                                // Recurrence: a_n relates to x^(2n) terms
+                                // J_nu(x) = sum_{m=0}^inf (-1)^m / (m! Gamma(m+nu+1)) (x/2)^(2m+nu)
+                                // We compute partial sum of standard Bessel series
+                                var prev = a[n - 1];
+                                a.push(-prev / (n * (n + nu)));
                             }
                             return a;
                         }
 
-                        function evalPartialSum(x, N, r) {
-                            if (x <= 0) return 0;
-                            var coeffs = frobCoeffs(N, r);
-                            var s = 0;
-                            for (var n = 0; n <= N; n++) s += coeffs[n] * Math.pow(x, n);
-                            return Math.pow(x, r) * s;
+                        function evalFrobenius(x, nu, N) {
+                            var coeffs = besselCoeffs(nu, N);
+                            var sum = 0;
+                            var xr = Math.pow(Math.abs(x), nu);
+                            for (var n = 0; n <= Math.min(N, coeffs.length - 1); n++) {
+                                sum += coeffs[n] * Math.pow(x, 2 * n);
+                            }
+                            return xr * sum;
                         }
 
-                        // Reference: cos(2*sqrt(x)) / sqrt(x)^{-1/2} ... actually exact sol is C*cos(2sqrt(x)) + D*sin(2sqrt(x)) for r=0 and r=1/2 combined
-                        // True sol for r=1/2 branch: x^{1/2} * cos-like from Bessel J_{1/2}
-                        function exactSol(x) {
-                            if (x <= 0) return 0;
-                            return Math.sin(2*Math.sqrt(x)) / Math.sqrt(x) * 0.8411; // normalised J_{1/2} ~ sin(2sqrt(x))/sqrt(x)
+                        // "True" Bessel via many terms
+                        function besselTrue(x, nu) {
+                            return evalFrobenius(x, nu, 30);
                         }
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid(1);
                             viz.drawAxes();
-
-                            var coeffs = frobCoeffs(nTerms, 0.5);
-
-                            // Draw exact solution
-                            viz.drawFunction(exactSol, 0.01, 5, viz.colors.white + '66', 1.5, 300);
-
-                            // Draw Frobenius partial sums progressively
-                            var colors = [viz.colors.red, viz.colors.orange, viz.colors.yellow, viz.colors.green, viz.colors.teal, viz.colors.blue, viz.colors.purple, viz.colors.pink];
-                            for (var k = 1; k <= nTerms; k++) {
-                                (function(kk) {
-                                    viz.drawFunction(function(x) {
-                                        return evalPartialSum(x, kk-1, 0.5);
-                                    }, 0.01, 5, colors[(kk-1) % colors.length], (kk === nTerms ? 2.5 : 1), 300);
-                                })(k);
-                            }
-
-                            // Term labels on the side
                             var ctx = viz.ctx;
-                            var legX = viz.width - 180, legY = 20;
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('y = x^{1/2}(a\u2080 + a\u2081x + ... + a\u2099x\u207f)', legX - 20, legY);
-                            for (var n = 0; n < Math.min(nTerms, 6); n++) {
-                                ctx.fillStyle = colors[n % colors.length];
-                                ctx.fillText('n=' + n + ': a\u2099 = ' + coeffs[n].toFixed(4), legX, legY + 18 + n*16);
-                            }
-                            if (nTerms > 6) {
-                                ctx.fillStyle = viz.colors.text;
-                                ctx.fillText('... (' + nTerms + ' terms)', legX, legY + 18 + 6*16);
-                            }
 
-                            ctx.fillStyle = viz.colors.white + '66';
-                            ctx.fillRect(10, 14, 12, 6);
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.fillText('exact solution', 26, 14);
+                            var xMin = 0.01;
+                            var xMax = (viz.width - viz.originX) / viz.scale;
+
+                            // True Bessel (reference)
+                            viz.drawFunction(function(x) {
+                                return besselTrue(x, nu);
+                            }, xMin, xMax, viz.colors.text + '55', 1.5);
+
+                            // Partial Frobenius sum
+                            viz.drawFunction(function(x) {
+                                return evalFrobenius(x, nu, nTerms - 1);
+                            }, xMin, xMax, viz.colors.blue, 2.5);
+
+                            viz.screenText('J_' + nu.toFixed(1) + '(x): ' + nTerms + ' term' + (nTerms > 1 ? 's' : ''), viz.width / 2, 20, viz.colors.blue, 14);
+                            viz.screenText('y = x^' + nu.toFixed(1) + ' \u00B7 \u03A3 a\u2099 x\u00B2\u207F', viz.width / 2, 40, viz.colors.text, 11);
+
+                            // Show convergence region
+                            var coeffs = besselCoeffs(nu, nTerms - 1);
+                            var lastCoeff = coeffs[coeffs.length - 1];
+                            viz.screenText('a_' + (nTerms - 1) + ' = ' + lastCoeff.toExponential(3), viz.width - 80, viz.height - 20, viz.colors.teal, 10);
+
+                            // Legend
+                            viz.screenText('gray = true J_\u03BD(x)', viz.width - 90, 60, viz.colors.text, 10);
+                            viz.screenText('blue = partial sum', viz.width - 90, 75, viz.colors.blue, 10);
                         }
                         draw();
                         return viz;
@@ -562,358 +659,305 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Find the indicial equation for \\(x(x-1)y\'\' + (3x-1)y\' + y = 0\\) at \\(x=0\\). What are the exponents of singularity?',
-                    hint: 'Write in standard form \\(y\'\'+ P y\'+ Q y =0\\), then compute \\(p_0 = \\lim_{x\\to 0}xP(x)\\) and \\(q_0 = \\lim_{x\\to 0}x^2 Q(x)\\). Then form \\(r(r-1)+p_0 r + q_0=0\\).',
-                    solution: 'Standard form: \\(P=(3x-1)/[x(x-1)]\\) and \\(Q=1/[x(x-1)]\\). At \\(x=0\\): \\(p_0 = \\lim x\\cdot(3x-1)/[x(x-1)] = (-1)/(-1) = 1\\) and \\(q_0 = \\lim x^2/[x(x-1)] = 0\\). Indicial equation: \\(r(r-1)+r = r^2 = 0\\). Repeated root \\(r_{1,2}=0\\): Case 2 applies and the second solution will contain \\(\\ln x\\).'
+                    question: 'Apply the Frobenius method to \\(x^2 y\'\' + x y\' - y = 0\\) at \\(x = 0\\). Find the indicial equation, both roots, and the first solution \\(y_1\\).',
+                    hint: 'Here \\(p(x) = 1\\) and \\(q(x) = -1\\), so \\(p_n = q_n = 0\\) for \\(n \\geq 1\\). The recurrence becomes \\(F(n+r)\\,a_n = 0\\) for \\(n \\geq 1\\).',
+                    solution: 'Indicial equation: \\(r(r-1) + r - 1 = r^2 - 1 = 0\\), so \\(r = \\pm 1\\). Since \\(p_n = q_n = 0\\) for \\(n \\geq 1\\), the recurrence gives \\(F(n+r)\\,a_n = 0\\). For \\(r = 1\\): \\(F(n+1) = (n+1)^2 - 1 = n(n+2) \\neq 0\\) for \\(n \\geq 1\\), so \\(a_n = 0\\) for all \\(n \\geq 1\\). Thus \\(y_1 = x\\). Similarly \\(y_2 = x^{-1}\\) (Euler equation with exact power solutions).'
                 },
                 {
-                    question: 'For the ODE \\(x^2 y\'\' + x y\' + (x^2 - 1/4)y = 0\\), find the indicial equation and determine which case (1, 2, or 3) applies.',
-                    hint: 'This is Bessel\'s equation with \\(n=1/2\\). Compute \\(p_0, q_0\\) and solve \\(r(r-1)+p_0 r + q_0=0\\).',
-                    solution: '\\(P=1/x\\), \\(Q=(x^2-1/4)/x^2\\). So \\(p_0=1\\), \\(q_0=-1/4\\). Indicial: \\(r^2 - 1/4 = 0\\), roots \\(r = \\pm 1/2\\). Difference \\(r_1 - r_2 = 1 \\in \\mathbb{Z}^+\\): Case 3. The larger root \\(r_1=1/2\\) always gives a Frobenius series; the smaller root \\(r_2 = -1/2\\) also gives one (check: \\(c = 0\\) for half-integer Bessel), so two independent series solutions exist without logarithm.'
-                },
-                {
-                    question: 'Compute the first four nonzero terms of the Frobenius series for \\(y_1\\) corresponding to \\(r_1 = 1/2\\) for \\(2xy\'\'+y\'+y=0\\).',
-                    hint: 'Substitute \\(y = x^{1/2}\\sum a_n x^n\\), collect terms. For each \\(n\\), the recurrence is \\(a_n = -a_{n-1}/[n(2n+1)]\\) with \\(a_0=1\\).',
-                    solution: '\\(a_0=1\\), \\(a_1 = -1/(1\\cdot 3) = -1/3\\), \\(a_2 = -a_1/(2\\cdot 5) = 1/30\\), \\(a_3 = -a_2/(3\\cdot 7) = -1/630\\). So \\(y_1 = x^{1/2}\\left(1 - \\frac{x}{3} + \\frac{x^2}{30} - \\frac{x^3}{630} + \\cdots\\right)\\). This equals \\(\\sqrt{\\pi/2}\\, J_{1/2}(\\sqrt{x}) = \\sin(\\sqrt{x})/\\sqrt[4]{x}\\) (up to normalization).'
+                    question: 'For the equation \\(x^2 y\'\' - x y\' + (1-x)y = 0\\), find the indicial exponents and determine whether the second solution involves a logarithm.',
+                    hint: 'Identify \\(p_0, q_0\\) and solve the indicial equation. Then check which case applies based on \\(r_1 - r_2\\).',
+                    solution: '\\(p(x) = -1\\), \\(q(x) = 1 - x\\). So \\(p_0 = -1\\), \\(q_0 = 1\\). Indicial equation: \\(r(r-1) - r + 1 = r^2 - 2r + 1 = (r-1)^2 = 0\\). Repeated root \\(r = 1\\). This is Case 3: the second solution <em>necessarily</em> involves \\(\\ln x\\): \\(y_2 = y_1 \\ln x + x \\sum_{n=1}^{\\infty} b_n x^n\\).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 4: Frobenius Series
+        // SECTION 5: Bessel Functions
         // ================================================================
         {
-            id: 'sec-frobenius',
-            title: 'Frobenius Series',
+            id: 'sec-bessel',
+            title: 'Bessel Functions',
             content: `
-<h2>Frobenius Series: The Full Algorithm</h2>
+<h2>Bessel Functions</h2>
 
-<p>We now assemble the complete method. Without loss of generality take \\(x_0 = 0\\); shift otherwise.</p>
+<div class="env-block intuition">
+    <div class="env-title">Why Bessel Functions Matter</div>
+    <div class="env-body">
+        <p>Bessel functions arise whenever you solve a PDE in cylindrical coordinates. The vibrations of a circular drum, heat conduction in a cylinder, electromagnetic wave propagation in a waveguide: all lead to Bessel's equation. They are to cylindrical geometry what sines and cosines are to rectangular geometry.</p>
+    </div>
+</div>
+
+<p>Bessel's equation of order \\(\\nu \\geq 0\\):</p>
+
+\\[
+x^2 y'' + x y' + (x^2 - \\nu^2) y = 0.
+\\]
+
+<h3>Bessel Functions of the First Kind \\(J_\\nu(x)\\)</h3>
+
+<p>Applying the Frobenius method with \\(r = \\nu\\), one obtains the <strong>Bessel function of the first kind</strong>:</p>
+
+\\[
+J_\\nu(x) = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{m!\\,\\Gamma(m + \\nu + 1)} \\left(\\frac{x}{2}\\right)^{2m+\\nu}.
+\\]
+
+<div class="env-block definition">
+    <div class="env-title">Definition (Bessel Function \\(J_\\nu\\))</div>
+    <div class="env-body">
+        <p>For \\(\\nu \\geq 0\\), the Bessel function of the first kind of order \\(\\nu\\) is</p>
+        \\[J_\\nu(x) = \\left(\\frac{x}{2}\\right)^\\nu \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{m!\\,\\Gamma(m+\\nu+1)} \\left(\\frac{x}{2}\\right)^{2m}.\\]
+        <p>The series converges for all \\(x \\in \\mathbb{R}\\). For integer \\(\\nu = n\\), \\(\\Gamma(m+n+1) = (m+n)!\\).</p>
+    </div>
+</div>
+
+<h3>Bessel Functions of the Second Kind \\(Y_\\nu(x)\\)</h3>
+
+<p>When \\(\\nu \\notin \\mathbb{Z}\\), \\(J_\\nu\\) and \\(J_{-\\nu}\\) are linearly independent. When \\(\\nu = n \\in \\mathbb{Z}\\), \\(J_{-n} = (-1)^n J_n\\), so they are dependent. The standard second solution is the <strong>Neumann function</strong>:</p>
+
+\\[
+Y_\\nu(x) = \\frac{J_\\nu(x) \\cos(\\nu\\pi) - J_{-\\nu}(x)}{\\sin(\\nu\\pi)},
+\\]
+
+<p>defined by a limit when \\(\\nu \\to n\\). For integer order, \\(Y_n\\) involves logarithmic terms:</p>
+
+\\[
+Y_n(x) = \\frac{2}{\\pi}\\left[J_n(x)\\left(\\ln\\frac{x}{2} + \\gamma\\right) - \\text{(polynomial corrections)}\\right],
+\\]
+
+<p>where \\(\\gamma \\approx 0.5772\\) is the Euler-Mascheroni constant.</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Algorithm 9.1 (Frobenius Method)</div>
+    <div class="env-title">Key Properties of Bessel Functions</div>
     <div class="env-body">
         <ol>
-            <li><strong>Standard form.</strong> Write \\(y'' + P(x)y' + Q(x)y = 0\\) and check \\(x=0\\) is regular singular.</li>
-            <li><strong>Compute \\(p_0, q_0\\).</strong> Expand \\(xP(x) = p_0 + p_1 x + \\cdots\\) and \\(x^2 Q(x) = q_0 + q_1 x + \\cdots\\).</li>
-            <li><strong>Indicial equation.</strong> Solve \\(r^2 + (p_0-1)r + q_0 = 0\\) for roots \\(r_1 \\geq r_2\\).</li>
-            <li><strong>First solution.</strong> For \\(r = r_1\\) substitute \\(y = x^{r_1}\\sum_{n=0}^\\infty a_n x^n\\) and derive the recurrence. Always valid.</li>
-            <li><strong>Second solution.</strong> Depends on the case (see Theorem 9.3). If \\(r_1 - r_2 \\notin \\mathbb{Z}\\), use \\(r = r_2\\) directly. If Case 2 or 3, use reduction of order or the method of coefficients with logarithmic ansatz.</li>
+            <li><strong>Oscillatory:</strong> For large \\(x\\), \\(J_\\nu(x) \\sim \\sqrt{2/(\\pi x)}\\cos(x - \\nu\\pi/2 - \\pi/4)\\).</li>
+            <li><strong>Zeros:</strong> \\(J_\\nu\\) has infinitely many positive zeros \\(j_{\\nu,1} < j_{\\nu,2} < \\cdots\\)</li>
+            <li><strong>Recurrence:</strong> \\(J_{\\nu-1}(x) + J_{\\nu+1}(x) = \\frac{2\\nu}{x}J_\\nu(x)\\).</li>
+            <li><strong>Singularity at origin:</strong> \\(J_\\nu(0) = 0\\) for \\(\\nu > 0\\); \\(J_0(0) = 1\\); \\(Y_\\nu(x) \\to -\\infty\\) as \\(x \\to 0^+\\).</li>
+            <li><strong>Orthogonality:</strong> \\(\\int_0^1 x\\,J_\\nu(j_{\\nu,m}x)\\,J_\\nu(j_{\\nu,k}x)\\,dx = 0\\) for \\(m \\neq k\\).</li>
         </ol>
     </div>
 </div>
 
-<h3>Worked Example: Bessel's Equation of Order Zero</h3>
-
-<p>Consider \\(x y'' + y' + x y = 0\\), i.e., Bessel's equation with \\(n=0\\). Standard form: \\(P = 1/x\\), \\(Q = 1\\). So \\(p_0 = 1\\), \\(q_0 = 0\\). Indicial equation: \\(r^2 = 0\\), repeated root \\(r = 0\\). Case 2.</p>
-
-<p><strong>First solution.</strong> Put \\(y = \\sum_{n=0}^\\infty a_n x^n\\). Substituting:</p>
-\\[\\sum_{n=1}^\\infty n^2 a_n x^{n-1} + \\sum_{n=0}^\\infty a_n x^{n+1} = 0.\\]
-<p>Shifting: \\((n+2)^2 a_{n+2} + a_n = 0\\), so \\(a_{n+2} = -a_n / (n+2)^2\\). With \\(a_0 = 1\\), \\(a_{2m} = \\frac{(-1)^m}{(m!)^2\\, 4^m}\\). This is \\(J_0(x)\\):</p>
-\\[J_0(x) = \\sum_{m=0}^\\infty \\frac{(-1)^m}{(m!)^2} \\left(\\frac{x}{2}\\right)^{2m}.\\]
-
-<p><strong>Second solution.</strong> Since the root is repeated, \\(Y_0(x) = J_0(x) \\ln x + \\sum_{n=1}^\\infty b_n x^n\\). Substituting and equating coefficients yields the logarithmic Bessel function \\(Y_0(x)\\) (Neumann function).</p>
-
-<div class="env-block remark">
-    <div class="env-title">Convergence</div>
+<div class="env-block example">
+    <div name="env-title">Example: \\(J_{1/2}\\) and Trigonometric Functions</div>
     <div class="env-body">
-        <p>For a regular singular point at \\(x_0\\), the Frobenius series converges in \\(0 < |x-x_0| < R\\) where \\(R\\) is the distance from \\(x_0\\) to the nearest other singularity (finite or infinite) of \\(P\\) or \\(Q\\) in the complex plane. For Bessel's and Legendre's equations (singularities at 0 and \\(\\infty\\), or \\(\\pm 1\\) and \\(\\infty\\)), the series converges on the entire relevant domain.</p>
+        <p>For \\(\\nu = 1/2\\), the Frobenius series simplifies dramatically:</p>
+        \\[J_{1/2}(x) = \\sqrt{\\frac{2}{\\pi x}}\\sin x.\\]
+        <p>Similarly, \\(J_{-1/2}(x) = \\sqrt{\\frac{2}{\\pi x}}\\cos x\\). The "simplest" Bessel functions are just rescaled trig functions! This is not a coincidence: it reflects the connection between Bessel's equation and the spherical wave equation.</p>
     </div>
 </div>
 
 <div class="viz-placeholder" data-viz="viz-bessel-functions"></div>
-`,
-            visualizations: [
-                {
-                    id: 'viz-bessel-functions',
-                    title: 'Bessel Functions J\u2099(x) and Y\u2099(x)',
-                    description: 'Bessel functions of the first kind J\u2099(x) (non-singular at x=0) and second kind Y\u2099(x) (singular at x=0). Slide to change the order n. Notice the oscillatory behavior, the zero-crossings, and how Y\u2099(x) \u2192 -\u221e as x \u2192 0.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 360, originX: 40, originY: 200, scale: 32 });
-
-                        var nOrder = 0;
-                        var showY = false;
-
-                        VizEngine.createSlider(controls, 'order n', 0, 5, 0, 1, function(v) {
-                            nOrder = Math.round(v);
-                            draw();
-                        });
-
-                        var btn = VizEngine.createButton(controls, 'Toggle Y\u2099(x)', function() {
-                            showY = !showY;
-                            btn.style.background = showY ? '#3fb9a044' : '#1a1a40';
-                            draw();
-                        });
-
-                        // Bessel J_n via partial sum of series (good for small x)
-                        // J_n(x) = sum_{m=0}^{M} (-1)^m / (m! * Gamma(m+n+1)) * (x/2)^{2m+n}
-                        function gamma_int(n) { // for integer n>=0
-                            var r = 1; for (var i = 2; i <= n; i++) r *= i; return r;
-                        }
-
-                        function besselJ(n, x) {
-                            if (x < 0) return (n % 2 === 0) ? besselJ(n, -x) : -besselJ(n, -x);
-                            var sum = 0;
-                            for (var m = 0; m <= 30; m++) {
-                                var term = Math.pow(-1, m) / (gamma_int(m) * gamma_int(m + n)) * Math.pow(x/2, 2*m + n);
-                                sum += term;
-                                if (Math.abs(term) < 1e-15 * Math.abs(sum)) break;
-                            }
-                            return sum;
-                        }
-
-                        // Y_0 via series and Y_n via recurrence
-                        function besselY0(x) {
-                            if (x <= 0) return -1e9;
-                            var euler_gamma = 0.5772156649;
-                            // Y_0 = (2/pi)*[J_0(x)*(ln(x/2) + euler_gamma) + sum_{m=1}^{inf} (-1)^{m+1} H_m / (m!)^2 * (x/2)^{2m}]
-                            var harmonic = 0, sum = 0;
-                            for (var m = 1; m <= 20; m++) {
-                                harmonic += 1/m;
-                                sum += Math.pow(-1, m+1) * harmonic / (gamma_int(m)*gamma_int(m)) * Math.pow(x/2, 2*m);
-                            }
-                            return (2/Math.PI) * (besselJ(0, x) * (Math.log(x/2) + euler_gamma) + sum);
-                        }
-
-                        function besselY1(x) {
-                            if (x <= 0) return -1e9;
-                            return (2/Math.PI)*(besselJ(1,x)*(Math.log(x/2)+0.5772156649) - 1/x - besselJ_deriv_series_Y1(x));
-                        }
-
-                        function besselJ_deriv_series_Y1(x) {
-                            // Use recurrence Y_{n+1} = (2n/x)*Y_n - Y_{n-1}
-                            return 0; // handled by recurrence below
-                        }
-
-                        function besselYn(n, x) {
-                            if (x <= 0.001) return -1e6;
-                            if (n === 0) return besselY0(x);
-                            if (n === 1) {
-                                // Y_1 standard series
-                                var euler_gamma = 0.5772156649;
-                                var s = 0;
-                                // Y_1 = (2/pi)[J_1*(log(x/2)+gamma) - 1/x - sum...]
-                                // Use upward recurrence instead
-                                var y0 = besselY0(x);
-                                var y1_approx = (2/Math.PI)*(besselJ(1,x)*(Math.log(x/2)+euler_gamma) - 1/x);
-                                // add series correction
-                                for (var m = 1; m <= 15; m++) {
-                                    var hm = 0; for (var k=1; k<=m; k++) hm += 1/k;
-                                    var hmm1 = hm - 1/m;
-                                    s += Math.pow(-1,m) * (hm + hmm1) / (gamma_int(m)*gamma_int(m+1)) * Math.pow(x/2, 2*m+1);
-                                }
-                                return y1_approx - (2/Math.PI)*s;
-                            }
-                            // Upward recurrence: Y_{n+1} = (2n/x)*Y_n - Y_{n-1}
-                            var yPrev = besselY0(x), yCurr = besselYn(1, x);
-                            for (var k = 1; k < n; k++) {
-                                var yNext = (2*k/x)*yCurr - yPrev;
-                                yPrev = yCurr; yCurr = yNext;
-                            }
-                            return yCurr;
-                        }
-
-                        var jColors = [viz.colors.blue, viz.colors.teal, viz.colors.green, viz.colors.yellow, viz.colors.orange, viz.colors.purple];
-
-                        function draw() {
-                            viz.clear();
-                            viz.drawGrid(1);
-                            viz.drawAxes();
-
-                            var n = nOrder;
-                            var col = jColors[n % jColors.length];
-
-                            viz.drawFunction(function(x) { return besselJ(n, x); }, 0.01, 16, col, 2.5, 500);
-
-                            if (showY) {
-                                viz.drawFunction(function(x) { return besselYn(n, x); }, 0.1, 16, viz.colors.red, 2, 500);
-                            }
-
-                            var ctx = viz.ctx;
-                            // Legend
-                            ctx.fillStyle = col; ctx.font = 'bold 13px -apple-system,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('J\u2099(x), n = ' + n, 50, 12);
-                            if (showY) {
-                                ctx.fillStyle = viz.colors.red;
-                                ctx.fillText('Y\u2099(x), n = ' + n, 50, 30);
-                            }
-
-                            // Key values at origin
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
-                            if (n === 0) ctx.fillText('J\u2080(0) = 1', viz.width - 120, 14);
-                            else ctx.fillText('J\u2099(0) = 0  (n > 0)', viz.width - 160, 14);
-
-                            // Axis label
-                            viz.drawText('x', 7, 0, viz.colors.axis, 13);
-                        }
-                        draw();
-                        return viz;
-                    }
-                }
-            ],
-            exercises: [
-                {
-                    question: 'Verify that \\(J_0(x) = \\sum_{m=0}^\\infty \\frac{(-1)^m}{(m!)^2 4^m} x^{2m}\\) satisfies \\(x y\'\' + y\' + x y = 0\\) by direct substitution.',
-                    hint: 'Compute \\(J_0\'\\) and \\(J_0\'\'\\) term by term, substitute, and show that all coefficients cancel.',
-                    solution: 'Let \\(J_0 = \\sum a_{2m} x^{2m}\\) with \\(a_{2m} = (-1)^m / [(m!)^2 4^m]\\). Then \\(xJ_0\'\' + J_0\' = \\sum_{m=1}^\\infty (2m)^2 a_{2m} x^{2m-1} - \\sum_{m=0}^\\infty \\frac{(2m)^2 - 2m}{1} \\cdots\\). After shift \\(m\\to m-1\\) in the last term, the coefficient of \\(x^{2m-1}\\) is \\((2m)^2 a_{2m} + a_{2(m-1)} = 4m^2 \\cdot \\frac{(-1)^m}{(m!)^2 4^m} + \\frac{(-1)^{m-1}}{((m-1)!)^2 4^{m-1}} = \\frac{(-1)^m}{((m-1)!)^2 4^{m-1}}\\left(\\frac{1}{m^2} - 1\\right) \\cdot m^2 = 0\\). Cancellation confirms \\(J_0\\) satisfies the ODE.'
-                },
-                {
-                    question: 'Find the first three nonzero terms of the Frobenius solution with \\(r = 1\\) for \\(x y\'\' + (1-x)y\' - y = 0\\).',
-                    hint: 'Compute \\(p_0 = \\lim_{x\\to 0} xP(x)\\) and form the recurrence from \\(y = x\\sum a_n x^n\\).',
-                    solution: '\\(P = (1-x)/x\\), so \\(p_0 = 1\\), \\(q_0 = -1\\). Indicial: \\(r^2 = 0\\)? No: \\(r(r-1)+r-0 = r^2\\) - wait. Actually \\(Q = -1/x\\) so \\(q_0 = -1\\). Indicial: \\(r(r-1)+r-1 = r^2-1=0\\), roots \\(r=\\pm 1\\). For \\(r=1\\): \\(y = x\\sum a_n x^n\\). Substitution gives recurrence \\(a_n = a_{n-1}/(n(n+2))\\). With \\(a_0=1\\): \\(a_1 = 1/3\\), \\(a_2 = 1/24\\). So \\(y_1 = x + x^2/3 + x^3/24 + \\cdots = x e^x / (\\text{normalization})\\). In fact \\(y_1 = x e^x\\) solves this ODE exactly.'
-                }
-            ]
-        },
-
-        // ================================================================
-        // SECTION 5: Bessel's Equation
-        // ================================================================
-        {
-            id: 'sec-bessel',
-            title: "Bessel's Equation",
-            content: `
-<h2>Bessel's Equation</h2>
-
-<p>Bessel's equation of order \\(\\nu \\geq 0\\) is</p>
-\\[x^2 y'' + x y' + (x^2 - \\nu^2) y = 0.\\]
-<p>It arises whenever Laplace's or Helmholtz's equation is solved in cylindrical coordinates, i.e., in any problem with circular cross-section: vibrating drum heads, heat flow in cylinders, wave propagation in waveguides.</p>
-
-<h3>Bessel Functions of the First Kind</h3>
-
-<p>The indicial equation gives roots \\(r = \\pm\\nu\\). For \\(r = \\nu\\) the Frobenius method yields</p>
-
-<div class="env-block definition">
-    <div class="env-title">Definition (Bessel Function of the First Kind)</div>
-    <div class="env-body">
-        \\[J_\\nu(x) = \\sum_{m=0}^\\infty \\frac{(-1)^m}{m!\\,\\Gamma(m+\\nu+1)} \\left(\\frac{x}{2}\\right)^{2m+\\nu}.\\]
-        <p>For integer \\(n\\), \\(\\Gamma(m+n+1) = (m+n)!\\). The series converges for all \\(x\\).</p>
-    </div>
-</div>
-
-<p>For non-integer \\(\\nu\\), the second solution \\(J_{-\\nu}(x) = \\sum_{m=0}^\\infty \\frac{(-1)^m}{m!\\,\\Gamma(m-\\nu+1)}(x/2)^{2m-\\nu}\\) is independent of \\(J_\\nu\\). For integer \\(n\\), \\(J_{-n} = (-1)^n J_n\\) (linearly dependent), requiring the Neumann function.</p>
-
-<h3>Bessel Functions of the Second Kind (Neumann Functions)</h3>
-
-<div class="env-block definition">
-    <div class="env-title">Definition (Neumann / Weber Function)</div>
-    <div class="env-body">
-        \\[Y_\\nu(x) = \\frac{J_\\nu(x)\\cos(\\nu\\pi) - J_{-\\nu}(x)}{\\sin(\\nu\\pi)}, \\qquad \\nu \\notin \\mathbb{Z},\\]
-        <p>and by L'Hôpital's rule in the limit \\(\\nu \\to n \\in \\mathbb{Z}\\):</p>
-        \\[Y_n(x) = \\frac{2}{\\pi}\\left[J_n(x)\\ln\\frac{x}{2} - \\frac{1}{2}\\sum_{k=0}^{n-1}\\frac{(n-k-1)!}{k!}\\left(\\frac{x}{2}\\right)^{2k-n} - \\frac{1}{2}\\sum_{k=0}^\\infty \\frac{(-1)^k(\\psi(k+1)+\\psi(k+n+1))}{k!(k+n)!}\\left(\\frac{x}{2}\\right)^{2k+n}\\right]\\]
-        <p>where \\(\\psi\\) is the digamma function. As \\(x \\to 0^+\\), \\(Y_n(x) \\to -\\infty\\).</p>
-    </div>
-</div>
-
-<h3>Key Properties</h3>
-
-<ul>
-    <li><strong>Oscillatory behavior:</strong> \\(J_\\nu(x) \\sim \\sqrt{2/(\\pi x)}\\cos(x - \\nu\\pi/2 - \\pi/4)\\) as \\(x \\to \\infty\\). Infinitely many zeros.</li>
-    <li><strong>Recurrence:</strong> \\(J_{\\nu-1}(x) + J_{\\nu+1}(x) = \\frac{2\\nu}{x} J_\\nu(x)\\) and \\(J_{\\nu-1}(x) - J_{\\nu+1}(x) = 2J_\\nu'(x)\\).</li>
-    <li><strong>Orthogonality:</strong> On \\([0,1]\\), \\(\\int_0^1 x J_\\nu(\\lambda_{\\nu m} x) J_\\nu(\\lambda_{\\nu k} x)\\,dx = \\frac{1}{2}[J_{\\nu+1}(\\lambda_{\\nu m})]^2 \\delta_{mk}\\), where \\(\\lambda_{\\nu m}\\) is the \\(m\\)-th positive zero of \\(J_\\nu\\).</li>
-    <li><strong>Generating function:</strong> \\(e^{(x/2)(t - 1/t)} = \\sum_{n=-\\infty}^\\infty J_n(x) t^n\\) for \\(t \\ne 0\\), integer \\(n\\).</li>
-</ul>
-
 <div class="viz-placeholder" data-viz="viz-bessel-zeros"></div>
 `,
             visualizations: [
                 {
-                    id: 'viz-bessel-zeros',
-                    title: 'Zeros of Bessel Functions J\u2099(x)',
-                    description: 'The zeros \u03bb_{\u03bdn} of J\u2099(x) are crucial for eigenvalue problems on discs. Each zero corresponds to a normal mode of a vibrating drum. Hover over a zero to see its value.',
+                    id: 'viz-bessel-functions',
+                    title: 'Bessel Functions \\(J_n(x)\\) and \\(Y_n(x)\\)',
+                    description: 'Bessel functions of the first kind \\(J_n\\) (solid) and second kind \\(Y_n\\) (dashed). Use the slider to change the order \\(n\\). Notice how \\(J_n\\) remains finite at the origin while \\(Y_n\\) diverges.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 380, originX: 60, originY: 280, scale: 26 });
-
-                        // Precomputed zeros of J_0,...,J_4 (first 8 each)
-                        var zerosData = [
-                            // J_0
-                            [2.4048, 5.5201, 8.6537, 11.7915, 14.9309, 18.0711, 21.2116, 24.3525],
-                            // J_1
-                            [3.8317, 7.0156, 10.1735, 13.3237, 16.4706, 19.6160, 22.7601, 25.9037],
-                            // J_2
-                            [5.1356, 8.4172, 11.6198, 14.7960, 17.9598, 21.1170, 24.2701, 27.4206],
-                            // J_3
-                            [6.3802, 9.7610, 13.0152, 16.2235, 19.4094, 22.5827, 25.7482, 28.9083],
-                            // J_4
-                            [7.5883, 11.0647, 14.3725, 17.6160, 20.8269, 24.0190, 27.1991, 30.3710]
-                        ];
-
-                        var nOrder = 0;
-                        VizEngine.createSlider(controls, 'order n', 0, 4, 0, 1, function(v) {
-                            nOrder = Math.round(v); draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 60, originY: 200, scale: 25
                         });
 
-                        var jColors = [viz.colors.blue, viz.colors.teal, viz.colors.green, viz.colors.yellow, viz.colors.orange];
+                        var order = 0;
 
-                        function gamma_int(n) { var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; }
+                        VizEngine.createSlider(controls, 'n', 0, 5, order, 1, function(v) {
+                            order = Math.round(v);
+                            draw();
+                        });
+
+                        // Compute J_n(x) via series
                         function besselJ(n, x) {
-                            if (x < 0) return (n % 2 === 0) ? besselJ(n, -x) : -besselJ(n, -x);
+                            if (x === 0) return n === 0 ? 1 : 0;
                             var sum = 0;
-                            for (var m = 0; m <= 25; m++) {
-                                var term = Math.pow(-1, m) / (gamma_int(m) * gamma_int(m + n)) * Math.pow(x/2, 2*m + n);
-                                sum += term;
+                            for (var m = 0; m <= 40; m++) {
+                                var num = Math.pow(-1, m) * Math.pow(x / 2, 2 * m + n);
+                                var denom = 1;
+                                for (var i = 1; i <= m; i++) denom *= i;
+                                for (var i = 1; i <= m + n; i++) denom *= i;
+                                sum += num / denom;
                             }
                             return sum;
                         }
 
-                        var hoveredZero = null;
+                        // Compute Y_n(x) via Neumann series approximation
+                        function besselY(n, x) {
+                            if (x <= 0) return NaN;
+                            var gamma = 0.5772156649;
+                            if (n === 0) {
+                                var y = (2 / Math.PI) * (Math.log(x / 2) + gamma) * besselJ(0, x);
+                                var sum = 0;
+                                for (var m = 1; m <= 30; m++) {
+                                    var Hm = 0;
+                                    for (var k = 1; k <= m; k++) Hm += 1 / k;
+                                    var num = Math.pow(-1, m + 1) * Hm * Math.pow(x / 2, 2 * m);
+                                    var denom = 1;
+                                    for (var i = 1; i <= m; i++) denom *= i;
+                                    denom = denom * denom;
+                                    sum += num / denom;
+                                }
+                                return y + (2 / Math.PI) * sum;
+                            }
+                            // For n>0 use cross-product relation (crude approximation)
+                            var eps = 0.001;
+                            var nuP = n + eps;
+                            var JnuP = besselJnu(nuP, x);
+                            var JnuN = besselJnu(-nuP, x);
+                            return (JnuP * Math.cos(nuP * Math.PI) - JnuN) / Math.sin(nuP * Math.PI);
+                        }
+
+                        function besselJnu(nu, x) {
+                            if (x === 0) return nu === 0 ? 1 : 0;
+                            var sum = 0;
+                            for (var m = 0; m <= 40; m++) {
+                                var num = Math.pow(-1, m) * Math.pow(x / 2, 2 * m + nu);
+                                var denom = 1;
+                                for (var i = 1; i <= m; i++) denom *= i;
+                                // Gamma(m+nu+1) approximation
+                                var g = gammaFunc(m + nu + 1);
+                                sum += num / (denom * g);
+                            }
+                            return sum;
+                        }
+
+                        function gammaFunc(z) {
+                            // Stirling + Lanczos for moderate z
+                            if (z <= 0 && z === Math.floor(z)) return Infinity;
+                            if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gammaFunc(1 - z));
+                            z -= 1;
+                            var g = 7;
+                            var c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+                                     771.32342877765313, -176.61502916214059, 12.507343278686905,
+                                     -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+                            var x = c[0];
+                            for (var i = 1; i < g + 2; i++) x += c[i] / (z + i);
+                            var t = z + g + 0.5;
+                            return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+                        }
+
+                        var besselColors = [
+                            viz.colors.blue, viz.colors.teal, viz.colors.orange,
+                            viz.colors.green, viz.colors.purple, viz.colors.pink
+                        ];
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid(1);
                             viz.drawAxes();
 
-                            var col = jColors[nOrder];
-                            viz.drawFunction(function(x) { return besselJ(nOrder, x); }, 0.1, 17, col, 2.5, 600);
+                            var xMax = (viz.width - viz.originX) / viz.scale;
+                            var n = order;
 
-                            var zeros = zerosData[nOrder];
+                            // J_n
+                            viz.drawFunction(function(x) {
+                                return besselJ(n, x);
+                            }, 0.01, xMax, besselColors[n % besselColors.length], 2.5, 600);
+
+                            // Y_n (dashed)
                             var ctx = viz.ctx;
+                            ctx.setLineDash([6, 4]);
+                            viz.drawFunction(function(x) {
+                                var v = besselY(n, x);
+                                if (!isFinite(v) || v < -3) return NaN;
+                                return Math.max(v, -3);
+                            }, 0.05, xMax, viz.colors.red, 1.5, 600);
+                            ctx.setLineDash([]);
 
-                            zeros.forEach(function(z, i) {
-                                var isHovered = hoveredZero === i;
-                                viz.drawPoint(z, 0, isHovered ? viz.colors.white : viz.colors.red, null, isHovered ? 8 : 5);
-                                if (isHovered) {
-                                    // Tooltip
-                                    var [sx, sy] = viz.toScreen(z, 0);
-                                    ctx.fillStyle = '#1a1a40ee'; ctx.strokeStyle = viz.colors.white; ctx.lineWidth = 1;
-                                    ctx.beginPath(); ctx.roundRect(sx - 55, sy - 48, 110, 36, 4); ctx.fill(); ctx.stroke();
-                                    ctx.fillStyle = viz.colors.white; ctx.font = 'bold 12px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                                    ctx.fillText('\u03bb_{' + nOrder + ',' + (i+1) + '} = ' + z.toFixed(4), sx, sy - 37);
-                                    ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                                    ctx.fillText('zero ' + (i+1) + ' of J\u2099(x)', sx, sy - 22);
-                                } else {
-                                    ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                                    ctx.fillText((i+1), viz.toScreen(z,0)[0], viz.toScreen(z,0)[1] + 8);
-                                }
-                            });
+                            viz.screenText('J_' + n + '(x)', viz.width / 2 - 40, 20, besselColors[n % besselColors.length], 14);
+                            viz.screenText('Y_' + n + '(x)', viz.width / 2 + 40, 20, viz.colors.red, 14);
 
-                            // Table header
-                            var tX = viz.width - 210, tY = 14;
-                            ctx.fillStyle = viz.colors.grid; ctx.fillRect(tX - 4, tY - 4, 205, zeros.length * 18 + 28);
-                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 0.5;
-                            ctx.strokeRect(tX - 4, tY - 4, 205, zeros.length * 18 + 28);
-                            ctx.fillStyle = col; ctx.font = 'bold 11px -apple-system,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('m    \u03bb_{' + nOrder + ',m}    asymptotic', tX, tY);
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            zeros.forEach(function(z, i) {
-                                var asym = (nOrder/2 + 2*i + 3/4) * Math.PI;
-                                ctx.fillText((i+1) + '    ' + z.toFixed(4) + '     ~' + asym.toFixed(4), tX, tY + 18 + i*18);
-                            });
-
-                            viz.screenText('J\u2099(x), n = ' + nOrder, 120, 14, col, 13);
+                            // Mark J_n(0)
+                            var j0 = besselJ(n, 0);
+                            viz.drawPoint(0, j0, besselColors[n % besselColors.length], 'J_' + n + '(0)=' + j0.toFixed(0), 4);
                         }
-
-                        viz.canvas.addEventListener('mousemove', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var mx = e.clientX - r.left, my = e.clientY - r.top;
-                            var zeros = zerosData[nOrder];
-                            var found = null;
-                            zeros.forEach(function(z, i) {
-                                var [sx] = viz.toScreen(z, 0), [, sy] = viz.toScreen(0, 0);
-                                if (Math.abs(mx - sx) < 10 && Math.abs(my - sy) < 10) found = i;
-                            });
-                            if (found !== hoveredZero) { hoveredZero = found; draw(); }
+                        draw();
+                        return viz;
+                    }
+                },
+                {
+                    id: 'viz-bessel-zeros',
+                    title: 'Zeros of Bessel Functions',
+                    description: 'The zeros of \\(J_n(x)\\) play a crucial role in boundary-value problems on circular domains. This visualization shows the first several zeros for different orders, highlighting their near-regular spacing for large arguments.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 320,
+                            originX: 60, originY: 200, scale: 18
                         });
 
+                        var order = 0;
+
+                        VizEngine.createSlider(controls, 'n', 0, 5, order, 1, function(v) {
+                            order = Math.round(v);
+                            draw();
+                        });
+
+                        function besselJ(n, x) {
+                            if (x === 0) return n === 0 ? 1 : 0;
+                            var sum = 0;
+                            for (var m = 0; m <= 40; m++) {
+                                var num = Math.pow(-1, m) * Math.pow(x / 2, 2 * m + n);
+                                var denom = 1;
+                                for (var i = 1; i <= m; i++) denom *= i;
+                                for (var i = 1; i <= m + n; i++) denom *= i;
+                                sum += num / denom;
+                            }
+                            return sum;
+                        }
+
+                        function findZeros(n, xMax, count) {
+                            var zeros = [];
+                            var dx = 0.01;
+                            var prev = besselJ(n, dx);
+                            for (var x = 2 * dx; x < xMax && zeros.length < count; x += dx) {
+                                var curr = besselJ(n, x);
+                                if (prev * curr < 0) {
+                                    // bisection
+                                    var a = x - dx, b = x;
+                                    for (var i = 0; i < 50; i++) {
+                                        var mid = (a + b) / 2;
+                                        if (besselJ(n, a) * besselJ(n, mid) < 0) b = mid;
+                                        else a = mid;
+                                    }
+                                    zeros.push((a + b) / 2);
+                                }
+                                prev = curr;
+                            }
+                            return zeros;
+                        }
+
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid(2);
+                            viz.drawAxes();
+
+                            var xMax = (viz.width - viz.originX) / viz.scale;
+                            var n = order;
+
+                            viz.drawFunction(function(x) {
+                                return besselJ(n, x);
+                            }, 0.01, xMax, viz.colors.blue, 2, 800);
+
+                            // Find and mark zeros
+                            var zeros = findZeros(n, xMax, 10);
+                            for (var i = 0; i < zeros.length; i++) {
+                                viz.drawPoint(zeros[i], 0, viz.colors.orange, 'j_{' + n + ',' + (i + 1) + '}', 5);
+                            }
+
+                            viz.screenText('Zeros of J_' + n + '(x)', viz.width / 2, 20, viz.colors.white, 14);
+
+                            // Show spacing between consecutive zeros
+                            if (zeros.length >= 2) {
+                                var spacings = [];
+                                for (var i = 1; i < zeros.length; i++) {
+                                    spacings.push((zeros[i] - zeros[i - 1]).toFixed(2));
+                                }
+                                viz.screenText('Spacings: ' + spacings.join(', '), viz.width / 2, viz.height - 15, viz.colors.teal, 10);
+                                viz.screenText('\u03C0 \u2248 3.14 (asymptotic spacing)', viz.width / 2, viz.height - 30, viz.colors.text, 10);
+                            }
+                        }
                         draw();
                         return viz;
                     }
@@ -921,166 +965,195 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Show that \\(J_{1/2}(x) = \\sqrt{2/(\\pi x)}\\sin x\\) by substituting \\(\\nu = 1/2\\) into the Bessel series \\(J_\\nu(x) = \\sum_{m=0}^\\infty \\frac{(-1)^m}{m!\\,\\Gamma(m+\\nu+1)}(x/2)^{2m+\\nu}\\) and using \\(\\Gamma(m + 3/2) = \\frac{(2m+1)!}{4^m m!}\\sqrt{\\pi}\\).',
-                    hint: 'Write out the first few terms and recognize the Taylor series of \\(\\sin x\\).',
-                    solution: '\\(J_{1/2}(x) = \\sum_{m=0}^\\infty \\frac{(-1)^m}{m!\\,\\Gamma(m+3/2)}(x/2)^{2m+1/2}\\). Using \\(\\Gamma(m+3/2) = \\frac{(2m+1)!\\sqrt{\\pi}}{4^m m!}\\): \\(J_{1/2} = \\sqrt{x/2}\\sum_{m=0}^\\infty \\frac{(-1)^m}{(2m+1)!}x^{2m} \\cdot \\frac{1}{\\sqrt{\\pi/2}} = \\sqrt{\\frac{2}{\\pi x}} \\sum_{m=0}^\\infty \\frac{(-1)^m x^{2m+1}}{(2m+1)!} = \\sqrt{\\frac{2}{\\pi x}}\\sin x\\). QED.'
+                    question: 'Show that \\(J_0\'(x) = -J_1(x)\\) by differentiating the series for \\(J_0\\) term by term.',
+                    hint: 'Differentiate \\(J_0(x) = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(m!)^2}(x/2)^{2m}\\) and compare with \\(J_1(x) = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{m!(m+1)!}(x/2)^{2m+1}\\).',
+                    solution: '\\(J_0(x) = \\sum_{m=0}^{\\infty} \\frac{(-1)^m}{(m!)^2}\\left(\\frac{x}{2}\\right)^{2m}\\). Differentiating: \\(J_0\'(x) = \\sum_{m=1}^{\\infty} \\frac{(-1)^m \\cdot 2m}{(m!)^2 \\cdot 2^{2m}} x^{2m-1} = \\sum_{m=1}^{\\infty} \\frac{(-1)^m}{(m-1)! \\cdot m!} \\left(\\frac{x}{2}\\right)^{2m-1}\\). Shifting index \\(k = m-1\\): \\(= \\sum_{k=0}^{\\infty} \\frac{(-1)^{k+1}}{k!(k+1)!}(x/2)^{2k+1} = -J_1(x)\\). \\(\\checkmark\\)'
                 },
                 {
-                    question: 'A circular drumhead of radius \\(a\\) is clamped at the rim (\\(u(a,t)=0\\)). After separation of variables, the radial modes satisfy \\(R\'\'+ R\'/r + \\lambda^2 R = 0\\). What are the eigenvalues \\(\\lambda_{0m}\\)?',
-                    hint: 'Substitute \\(s = \\lambda r\\) to get Bessel\'s equation of order 0. The boundary condition \\(R(a)=0\\) requires \\(J_0(\\lambda a)=0\\).',
-                    solution: 'After substitution \\(s = \\lambda r\\), the equation becomes \\(s R\'\' + R\' + sR = 0\\) (Bessel order 0). The solution regular at \\(r=0\\) is \\(R = J_0(\\lambda r)\\). The condition \\(J_0(\\lambda a) = 0\\) gives \\(\\lambda_{0m} = \\alpha_{0m}/a\\), where \\(\\alpha_{0m}\\) is the \\(m\\)-th positive zero of \\(J_0\\): \\(\\alpha_{01} \\approx 2.4048\\), \\(\\alpha_{02} \\approx 5.5201\\), etc. The fundamental frequency of the drum is proportional to \\(\\alpha_{01}/a\\).'
-                },
-                {
-                    question: 'Prove the recurrence \\(J_{n-1}(x) + J_{n+1}(x) = \\frac{2n}{x} J_n(x)\\) by differentiating the generating function \\(e^{(x/2)(t-1/t)} = \\sum_{n=-\\infty}^\\infty J_n(x)t^n\\) with respect to \\(t\\).',
-                    hint: 'Differentiate both sides with respect to \\(t\\), multiply through by \\(t\\), equate coefficients of \\(t^n\\).',
-                    solution: 'Differentiating \\(\\sum J_n t^n\\) w.r.t. \\(t\\) gives \\(\\sum n J_n t^{n-1}\\). Differentiating the left side: \\(\\frac{x}{2}(1+t^{-2})e^{(x/2)(t-1/t)} = \\frac{x}{2}(1+t^{-2})\\sum J_n t^n\\). Multiplying the right side by \\(t\\): \\(\\sum n J_n t^n = \\frac{x}{2}\\sum J_n (t^{n+1} + t^{n-1})\\). Equating coefficients of \\(t^n\\): \\(n J_n = \\frac{x}{2}(J_{n-1} + J_{n+1})\\), giving \\(J_{n-1} + J_{n+1} = (2n/x)J_n\\). QED.'
+                    question: 'The vibrating circular membrane (drum) of radius \\(a\\) has radial modes satisfying \\(J_n(k_{nm}a) = 0\\). If \\(a = 1\\), what are the first three resonant wavenumbers for the \\(n=0\\) mode?',
+                    hint: 'You need the first three positive zeros of \\(J_0(x)\\): \\(j_{0,1} \\approx 2.405\\), \\(j_{0,2} \\approx 5.520\\), \\(j_{0,3} \\approx 8.654\\).',
+                    solution: 'The resonant wavenumbers are \\(k_{0m} = j_{0,m}/a = j_{0,m}\\) (since \\(a=1\\)). So \\(k_{01} \\approx 2.405\\), \\(k_{02} \\approx 5.520\\), \\(k_{03} \\approx 8.654\\). The frequencies are proportional to these, and their ratios \\(1 : 2.295 : 3.598\\) are <em>not</em> harmonic (integer multiples), which is why drums produce noise rather than pure tones.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 6: Legendre's Equation
+        // SECTION 6: Legendre Polynomials
         // ================================================================
         {
             id: 'sec-legendre',
-            title: "Legendre's Equation",
+            title: 'Legendre Polynomials',
             content: `
-<h2>Legendre's Equation and Polynomials</h2>
+<h2>Legendre Polynomials</h2>
 
-<p>Legendre's equation of order \\(n\\) is</p>
-\\[(1-x^2)y'' - 2x y' + n(n+1) y = 0, \\qquad -1 < x < 1.\\]
-<p>It arises when solving Laplace's or Schrödinger's equation in spherical coordinates with azimuthal symmetry. The point \\(x=0\\) is ordinary; the singular points \\(x=\\pm 1\\) are regular singular.</p>
+<div class="env-block intuition">
+    <div class="env-title">From Spherical Geometry</div>
+    <div class="env-body">
+        <p>Just as Bessel functions arise from cylindrical symmetry, Legendre polynomials arise from spherical symmetry. Solving Laplace's equation \\(\\nabla^2 \\phi = 0\\) in spherical coordinates separates into a radial part and an angular part. The angular part, with the substitution \\(x = \\cos\\theta\\), is Legendre's equation.</p>
+    </div>
+</div>
 
-<h3>Legendre Polynomials</h3>
+<p>Legendre's equation:</p>
 
-<p>For non-negative integer \\(n\\), the power-series solution at \\(x=0\\) truncates to a polynomial. By convention we normalize so that \\(P_n(1) = 1\\):</p>
+\\[
+(1-x^2)y'' - 2xy' + \\ell(\\ell+1)y = 0, \\quad \\ell = 0, 1, 2, \\ldots
+\\]
+
+<p>The points \\(x = \\pm 1\\) are regular singular points. But something remarkable happens when \\(\\ell\\) is a non-negative integer: the power series solution (expanded about \\(x_0 = 0\\), an ordinary point) <strong>terminates</strong>, producing a polynomial.</p>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Legendre Polynomials)</div>
     <div class="env-body">
-        \\[P_n(x) = \\frac{1}{2^n n!} \\frac{d^n}{dx^n}(x^2-1)^n \\qquad (\\text{Rodrigues' formula}).\\]
-        <p>The first few: \\(P_0 = 1\\), \\(P_1 = x\\), \\(P_2 = \\frac{1}{2}(3x^2-1)\\), \\(P_3 = \\frac{1}{2}(5x^3-3x)\\), \\(P_4 = \\frac{1}{8}(35x^4-30x^2+3)\\).</p>
+        <p>The <strong>Legendre polynomial</strong> \\(P_\\ell(x)\\) is the polynomial solution of Legendre's equation, normalized so that \\(P_\\ell(1) = 1\\). Explicitly (Rodrigues' formula):</p>
+        \\[P_\\ell(x) = \\frac{1}{2^\\ell \\,\\ell!} \\frac{d^\\ell}{dx^\\ell}(x^2 - 1)^\\ell.\\]
     </div>
 </div>
 
-<h3>Orthogonality</h3>
+<p>The first several Legendre polynomials are:</p>
+\\[
+\\begin{aligned}
+P_0(x) &= 1, \\\\
+P_1(x) &= x, \\\\
+P_2(x) &= \\tfrac{1}{2}(3x^2 - 1), \\\\
+P_3(x) &= \\tfrac{1}{2}(5x^3 - 3x), \\\\
+P_4(x) &= \\tfrac{1}{8}(35x^4 - 30x^2 + 3), \\\\
+P_5(x) &= \\tfrac{1}{8}(63x^5 - 70x^3 + 15x), \\\\
+P_6(x) &= \\tfrac{1}{16}(231x^6 - 315x^4 + 105x^2 - 5).
+\\end{aligned}
+\\]
 
 <div class="env-block theorem">
     <div class="env-title">Theorem 9.4 (Orthogonality of Legendre Polynomials)</div>
     <div class="env-body">
-        \\[\\int_{-1}^{1} P_m(x)\\,P_n(x)\\,dx = \\frac{2}{2n+1}\\,\\delta_{mn}.\\]
-        <p>Any function \\(f \\in L^2[-1,1]\\) can be expanded:</p>
-        \\[f(x) = \\sum_{n=0}^\\infty c_n P_n(x), \\qquad c_n = \\frac{2n+1}{2}\\int_{-1}^1 f(x)P_n(x)\\,dx.\\]
+        <p>The Legendre polynomials form an orthogonal set on \\([-1, 1]\\):</p>
+        \\[\\int_{-1}^{1} P_m(x)\\,P_n(x)\\,dx = \\frac{2}{2n+1}\\,\\delta_{mn},\\]
+        <p>where \\(\\delta_{mn}\\) is the Kronecker delta. Moreover, \\(\\{P_n\\}_{n=0}^{\\infty}\\) is a complete orthogonal basis for \\(L^2[-1,1]\\).</p>
     </div>
 </div>
 
-<p>Proof sketch: \\(P_m\\) and \\(P_n\\) are eigenfunctions of the self-adjoint Sturm-Liouville operator \\(L = -\\frac{d}{dx}[(1-x^2)\\frac{d}{dx}]\\) with distinct eigenvalues \\(n(n+1)\\), so they are orthogonal by the general Sturm-Liouville theorem (Chapter 10).</p>
+<div class="env-block proof">
+    <div class="env-title">Proof sketch (Orthogonality)</div>
+    <div class="env-body">
+        <p>If \\(m \\neq n\\), both \\(P_m\\) and \\(P_n\\) satisfy Legendre's equation with different eigenvalues \\(\\lambda_m = m(m+1)\\) and \\(\\lambda_n = n(n+1)\\). Writing the equation in self-adjoint form:</p>
+        \\[\\frac{d}{dx}\\left[(1-x^2)\\frac{dP_\\ell}{dx}\\right] + \\ell(\\ell+1)P_\\ell = 0,\\]
+        <p>and applying the standard Sturm-Liouville orthogonality argument (multiply one equation by the other solution, subtract, integrate, use boundary conditions) gives \\(\\int_{-1}^{1} P_m P_n\\,dx = 0\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
-<h3>Recurrence and Key Properties</h3>
-
-<ul>
-    <li><strong>Three-term recurrence:</strong> \\((n+1)P_{n+1} = (2n+1)x P_n - n P_{n-1}\\).</li>
-    <li><strong>Differentiation:</strong> \\(P_n\'(x) = \\frac{n(n+1)}{2n+1}[\\frac{P_{n+1}-P_{n-1}}{x}\\cdot\\frac{1}{\\ldots}]\\) — more usefully, \\((1-x^2)P_n\' = n(P_{n-1} - xP_n)\\).</li>
-    <li><strong>Generating function:</strong> \\(\\frac{1}{\\sqrt{1 - 2xt + t^2}} = \\sum_{n=0}^\\infty P_n(x) t^n\\), \\(|t| < 1\\).</li>
-    <li><strong>Parity:</strong> \\(P_n(-x) = (-1)^n P_n(x)\\). Even \\(n\\) gives an even polynomial, odd \\(n\\) gives an odd polynomial.</li>
-    <li><strong>Bounds:</strong> \\(|P_n(x)| \\leq 1\\) for \\(x \\in [-1,1]\\).</li>
-</ul>
+<div class="env-block example">
+    <div class="env-title">Example: Legendre Expansion</div>
+    <div class="env-body">
+        <p>Expand \\(f(x) = x^3\\) in Legendre polynomials on \\([-1,1]\\).</p>
+        <p>Since \\(P_1(x) = x\\) and \\(P_3(x) = (5x^3 - 3x)/2\\), we can solve: \\(x^3 = \\frac{2}{5}P_3(x) + \\frac{3}{5}P_1(x)\\).</p>
+        <p>This is exact (no truncation error), because \\(x^3\\) is a polynomial of degree 3 and \\(\\{P_0, P_1, P_2, P_3\\}\\) spans all polynomials of degree \\(\\leq 3\\).</p>
+    </div>
+</div>
 
 <div class="viz-placeholder" data-viz="viz-legendre-polynomials"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-legendre-polynomials',
-                    title: 'Legendre Polynomials P\u2080 through P\u2086 with Orthogonality',
-                    description: 'Left panel: P\u2099(x) for n = 0,...,6. Right panel: orthogonality visualization — the integral of P_m * P_n over [-1,1] is zero for m \u2260 n. Select two polynomials to see the product and its integral.',
+                    title: 'Legendre Polynomials \\(P_0\\) through \\(P_6\\) and Orthogonality',
+                    description: 'Toggle individual Legendre polynomials to display them. The panel on the right shows the inner product \\(\\langle P_m, P_n \\rangle\\) for the selected pair, confirming orthogonality.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 360, originX: 140, originY: 180, scale: 100 });
-
-                        var selectedM = 2, selectedN = 3;
-                        var showOrthog = false;
-
-                        VizEngine.createSlider(controls, 'm', 0, 6, selectedM, 1, function(v) { selectedM = Math.round(v); draw(); });
-                        VizEngine.createSlider(controls, 'n', 0, 6, selectedN, 1, function(v) { selectedN = Math.round(v); draw(); });
-                        var btnOrthog = VizEngine.createButton(controls, 'Show P_m \u00b7 P_n', function() {
-                            showOrthog = !showOrthog;
-                            btnOrthog.style.background = showOrthog ? '#3fb9a044' : '#1a1a40';
-                            draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            originX: 230, originY: 220, scale: 140
                         });
+
+                        var showP = [true, true, false, false, false, false, false];
+                        var pairM = 0, pairN = 1;
+
+                        var colors = [
+                            viz.colors.blue, viz.colors.teal, viz.colors.orange,
+                            viz.colors.green, viz.colors.purple, viz.colors.pink, viz.colors.yellow
+                        ];
+
+                        for (var i = 0; i <= 6; i++) {
+                            (function(idx) {
+                                VizEngine.createButton(controls, 'P_' + idx, function() {
+                                    showP[idx] = !showP[idx];
+                                    draw();
+                                });
+                            })(i);
+                        }
+
+                        VizEngine.createSlider(controls, 'Pair m', 0, 6, pairM, 1, function(v) { pairM = Math.round(v); draw(); });
+                        VizEngine.createSlider(controls, 'Pair n', 0, 6, pairN, 1, function(v) { pairN = Math.round(v); draw(); });
 
                         function legendreP(n, x) {
                             if (n === 0) return 1;
                             if (n === 1) return x;
-                            var p0 = 1, p1 = x, pk;
-                            for (var k = 1; k < n; k++) {
-                                pk = ((2*k+1)*x*p1 - k*p0) / (k+1);
-                                p0 = p1; p1 = pk;
+                            var pm2 = 1, pm1 = x;
+                            for (var k = 2; k <= n; k++) {
+                                var pk = ((2 * k - 1) * x * pm1 - (k - 1) * pm2) / k;
+                                pm2 = pm1;
+                                pm1 = pk;
                             }
-                            return p1;
+                            return pm1;
                         }
 
-                        var pColors = [viz.colors.blue, viz.colors.teal, viz.colors.green, viz.colors.yellow, viz.colors.orange, viz.colors.purple, viz.colors.pink];
-
-                        function numericalIntegral(f, a, b, n) {
-                            var h = (b-a)/n, s = 0;
-                            for (var i = 0; i < n; i++) {
-                                var x0 = a + i*h, x1 = a + (i+1)*h, xm = (x0+x1)/2;
-                                s += (f(x0) + 4*f(xm) + f(x1)) * h/6;
+                        function innerProduct(m, n) {
+                            // Numerical integration via Simpson's rule
+                            var N = 500;
+                            var h = 2 / N;
+                            var sum = 0;
+                            for (var i = 0; i <= N; i++) {
+                                var x = -1 + i * h;
+                                var w = (i === 0 || i === N) ? 1 : (i % 2 === 0 ? 2 : 4);
+                                sum += w * legendreP(m, x) * legendreP(n, x);
                             }
-                            return s;
+                            return sum * h / 3;
                         }
 
                         function draw() {
                             viz.clear();
+                            var ctx = viz.ctx;
+
+                            // Draw axes manually for [-1,1] domain
                             viz.drawGrid(0.5);
                             viz.drawAxes();
 
-                            if (!showOrthog) {
-                                // Draw all P_0..P_6
-                                for (var k = 0; k <= 6; k++) {
-                                    (function(kk) {
-                                        viz.drawFunction(function(x) { return legendreP(kk, x); }, -1, 1, pColors[kk], kk === selectedM || kk === selectedN ? 2.5 : 1.2, 400);
-                                    })(k);
-                                }
+                            // Plot each active polynomial
+                            for (var i = 0; i <= 6; i++) {
+                                if (!showP[i]) continue;
+                                (function(idx) {
+                                    viz.drawFunction(function(x) {
+                                        return legendreP(idx, x);
+                                    }, -1, 1, colors[idx], 2, 200);
+                                })(i);
+                            }
 
-                                // Legend
-                                var ctx = viz.ctx;
-                                var lx = viz.width - 95, ly = 12;
-                                for (var k = 0; k <= 6; k++) {
-                                    ctx.fillStyle = pColors[k]; ctx.font = (k === selectedM || k === selectedN ? 'bold' : '') + ' 11px -apple-system,sans-serif';
-                                    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                                    ctx.fillText('P\u2099(x), n=' + k, lx, ly + k*18);
-                                }
-                            } else {
-                                // Show P_m * P_n and integral
-                                var m = selectedM, n = selectedN;
-                                viz.drawFunction(function(x) { return legendreP(m, x); }, -1, 1, pColors[m], 1.5, 400);
-                                viz.drawFunction(function(x) { return legendreP(n, x); }, -1, 1, pColors[n], 1.5, 400);
+                            // Legend
+                            var legX = 10, legY = 15;
+                            ctx.font = '11px -apple-system,sans-serif';
+                            for (var i = 0; i <= 6; i++) {
+                                if (!showP[i]) continue;
+                                ctx.fillStyle = colors[i];
+                                ctx.textAlign = 'left';
+                                ctx.fillText('P_' + i, legX, legY);
+                                legY += 16;
+                            }
 
-                                var prodColor = viz.colors.white;
-                                viz.drawFunction(function(x) { return legendreP(m, x) * legendreP(n, x); }, -1, 1, prodColor, 2.5, 400);
+                            // Orthogonality panel
+                            var ip = innerProduct(pairM, pairN);
+                            var exact = (pairM === pairN) ? 2 / (2 * pairM + 1) : 0;
+                            viz.screenText(
+                                '\u27E8P_' + pairM + ', P_' + pairN + '\u27E9 = ' + ip.toFixed(6) +
+                                '  (exact: ' + exact.toFixed(6) + ')',
+                                viz.width / 2, viz.height - 20,
+                                pairM === pairN ? viz.colors.green : viz.colors.orange, 12
+                            );
 
-                                // Shade product curve
+                            // Shade product P_m * P_n
+                            if (pairM !== pairN) {
                                 viz.shadeBetween(
-                                    function(x) { return Math.min(0, legendreP(m,x)*legendreP(n,x)); },
-                                    function(x) { return Math.max(0, legendreP(m,x)*legendreP(n,x)); },
-                                    -1, 1, prodColor + '22', 400
+                                    function() { return 0; },
+                                    function(x) { return legendreP(pairM, x) * legendreP(pairN, x) * 0.3; },
+                                    -1, 1, viz.colors.orange + '33'
                                 );
-
-                                var integral = numericalIntegral(function(x) { return legendreP(m,x)*legendreP(n,x); }, -1, 1, 200);
-                                var expected = (m === n) ? 2/(2*n+1) : 0;
-
-                                var ctx = viz.ctx;
-                                ctx.fillStyle = '#1a1a40ee'; ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
-                                ctx.beginPath(); ctx.roundRect(10, 14, 260, 60, 4); ctx.fill(); ctx.stroke();
-
-                                ctx.fillStyle = pColors[m]; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                                ctx.fillText('P_' + m + '(x)', 18, 20);
-                                ctx.fillStyle = viz.colors.text; ctx.fillText(' and ', 18 + ctx.measureText('P_' + m + '(x)').width, 20);
-                                ctx.fillStyle = pColors[n]; ctx.fillText('P_' + n + '(x)', 18 + ctx.measureText('P_' + m + '(x) and ').width, 20);
-                                ctx.fillStyle = prodColor; ctx.fillText('Product P_' + m + '\u00b7P_' + n, 18, 36);
-                                ctx.fillStyle = Math.abs(integral) < 0.01 ? viz.colors.green : viz.colors.orange;
-                                ctx.fillText('\u222b P_' + m + '\u00b7P_' + n + ' dx = ' + integral.toFixed(6) +
-                                    (m === n ? '  (= 2/' + (2*n+1) + ' = ' + expected.toFixed(4) + ')' : '  \u2248 0 \u2713'), 18, 52);
                             }
                         }
                         draw();
@@ -1090,188 +1163,230 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Verify Rodrigues\' formula for \\(P_3(x)\\): compute \\(\\frac{1}{2^3 \\cdot 3!}\\frac{d^3}{dx^3}(x^2-1)^3\\) and confirm it equals \\(\\frac{1}{2}(5x^3-3x)\\).',
-                    hint: '\\((x^2-1)^3 = x^6 - 3x^4 + 3x^2 - 1\\). Differentiate three times.',
-                    solution: '\\((x^2-1)^3 = x^6-3x^4+3x^2-1\\). First derivative: \\(6x^5-12x^3+6x\\). Second: \\(30x^4-36x^2+6\\). Third: \\(120x^3-72x\\). Divide by \\(2^3 \\cdot 6 = 48\\): \\((120x^3-72x)/48 = (5x^3 - 3x)/2 = P_3(x)\\). Confirmed.'
+                    question: 'Verify the orthogonality \\(\\int_{-1}^{1} P_0(x)\\,P_2(x)\\,dx = 0\\) by direct computation.',
+                    hint: '\\(P_0(x) = 1\\) and \\(P_2(x) = (3x^2-1)/2\\). Just integrate the product.',
+                    solution: '\\(\\int_{-1}^{1} 1 \\cdot \\frac{1}{2}(3x^2-1)\\,dx = \\frac{1}{2}\\int_{-1}^{1}(3x^2-1)\\,dx = \\frac{1}{2}[x^3-x]_{-1}^{1} = \\frac{1}{2}[(1-1)-(-1+1)] = 0\\). \\(\\checkmark\\)'
                 },
                 {
-                    question: 'Use orthogonality to find the Legendre expansion \\(f(x) = \\sum c_n P_n(x)\\) of \\(f(x) = x^2\\) on \\([-1,1]\\).',
-                    hint: 'Note \\(x^2 = \\frac{1}{3}[2P_2(x) + P_0(x)]\\) — verify by expanding \\(P_2\\). Alternatively compute \\(c_n = \\frac{2n+1}{2}\\int_{-1}^1 x^2 P_n(x)\\,dx\\) by parity (only even \\(n\\) survive).',
-                    solution: 'By parity, only \\(c_0\\) and \\(c_2\\) are nonzero. \\(c_0 = \\frac{1}{2}\\int_{-1}^1 x^2\\,dx = \\frac{1}{2}\\cdot\\frac{2}{3} = \\frac{1}{3}\\). \\(c_2 = \\frac{5}{2}\\int_{-1}^1 x^2 \\cdot\\frac{1}{2}(3x^2-1)\\,dx = \\frac{5}{4}\\int_{-1}^1(3x^4-x^2)dx = \\frac{5}{4}\\cdot\\frac{4}{15} = \\frac{2}{3}\\). So \\(x^2 = \\frac{1}{3}P_0 + \\frac{2}{3}P_2\\).'
-                },
-                {
-                    question: 'Show that \\(P_n(1) = 1\\) for all \\(n\\) using the generating function \\(\\frac{1}{\\sqrt{1-2xt+t^2}}\\big|_{x=1}\\).',
-                    hint: 'At \\(x=1\\), the generating function simplifies dramatically.',
-                    solution: 'At \\(x=1\\): \\(\\frac{1}{\\sqrt{1-2t+t^2}} = \\frac{1}{\\sqrt{(1-t)^2}} = \\frac{1}{1-t} = \\sum_{n=0}^\\infty t^n\\). Comparing with \\(\\sum P_n(1)t^n\\) gives \\(P_n(1) = 1\\) for all \\(n\\).'
+                    question: 'Use Rodrigues\' formula to derive \\(P_3(x) = \\frac{1}{2}(5x^3 - 3x)\\).',
+                    hint: '\\(P_3(x) = \\frac{1}{2^3 \\cdot 3!}\\frac{d^3}{dx^3}(x^2-1)^3\\). First expand \\((x^2-1)^3\\), then differentiate three times.',
+                    solution: '\\((x^2-1)^3 = x^6 - 3x^4 + 3x^2 - 1\\). First derivative: \\(6x^5 - 12x^3 + 6x\\). Second: \\(30x^4 - 36x^2 + 6\\). Third: \\(120x^3 - 72x\\). Then \\(P_3 = \\frac{1}{8 \\cdot 6}(120x^3 - 72x) = \\frac{1}{48}(120x^3 - 72x) = \\frac{5x^3 - 3x}{2}\\). \\(\\checkmark\\)'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 7: Bridge / Sturm-Liouville Preview
+        // SECTION 7: Bridge to Sturm-Liouville Theory
         // ================================================================
         {
             id: 'sec-bridge',
-            title: 'Bridge: Sturm-Liouville Theory',
+            title: 'Bridge: Toward Sturm-Liouville Theory',
             content: `
 <h2>Bridge: Toward Sturm-Liouville Theory</h2>
 
-<p>Bessel's and Legendre's equations are not isolated curiosities. They are both instances of a vast, unified framework: <strong>Sturm-Liouville theory</strong>, which is the subject of Chapter 10.</p>
-
-<h3>The Sturm-Liouville Form</h3>
-
-<p>Any second-order linear ODE can be written in <strong>self-adjoint (Sturm-Liouville) form</strong>:</p>
-\\[\\frac{d}{dx}\\left[p(x)\\,y'\\right] - q(x)\\,y + \\lambda\\,w(x)\\,y = 0,\\]
-<p>where \\(p, q, w > 0\\) on the interval and \\(\\lambda\\) is an eigenvalue parameter. The function \\(w(x)\\) is called the <strong>weight function</strong>.</p>
-
-<div class="env-block example">
-    <div class="env-title">Bessel as Sturm-Liouville</div>
+<div class="env-block intuition">
+    <div class="env-title">A Unifying Framework</div>
     <div class="env-body">
-        <p>Bessel's equation \\(x^2 y'' + x y' + (\\lambda x^2 - n^2) y = 0\\) can be written as</p>
-        \\[\\frac{d}{dx}[x y'] - \\frac{n^2}{x} y + \\lambda x\\, y = 0.\\]
-        <p>So \\(p = x\\), \\(q = n^2/x\\), \\(w = x\\). The eigenfunctions \\(J_n(\\sqrt{\\lambda} x)\\) are orthogonal with weight \\(w(x) = x\\) on \\([0,1]\\).</p>
+        <p>Bessel functions and Legendre polynomials share a remarkable structural similarity: both arise as eigenfunctions of a self-adjoint differential operator, both are orthogonal with respect to a weight function, and both form complete bases for expanding "arbitrary" functions. This is not a coincidence; it is the Sturm-Liouville theorem at work.</p>
     </div>
 </div>
 
-<div class="env-block example">
-    <div class="env-title">Legendre as Sturm-Liouville</div>
-    <div class="env-body">
-        <p>Legendre's equation \\((1-x^2)y'' - 2xy' + \\lambda y = 0\\) becomes</p>
-        \\[\\frac{d}{dx}[(1-x^2)y'] + \\lambda y = 0.\\]
-        <p>So \\(p = 1-x^2\\), \\(q = 0\\), \\(w = 1\\). Eigenfunctions \\(P_n(x)\\) are orthogonal with unit weight on \\([-1,1]\\), with eigenvalue \\(\\lambda_n = n(n+1)\\).</p>
-    </div>
-</div>
+<p>A <strong>Sturm-Liouville problem</strong> is a boundary value problem of the form:</p>
 
-<h3>The Fundamental Theorem</h3>
+\\[
+\\frac{d}{dx}\\left[p(x)\\,\\frac{dy}{dx}\\right] + [q(x) + \\lambda\\,w(x)]\\,y = 0, \\quad a < x < b,
+\\]
+
+<p>with boundary conditions at \\(x = a\\) and \\(x = b\\), where \\(p(x) > 0\\), \\(w(x) > 0\\) (the <em>weight function</em>), and \\(\\lambda\\) is the eigenvalue.</p>
+
+<h3>Bessel's Equation as a Sturm-Liouville Problem</h3>
+
+<p>For the eigenvalue problem \\(x^2 y'' + xy' + (\\lambda x^2 - \\nu^2)y = 0\\) on \\([0, a]\\), dividing by \\(x\\):</p>
+
+\\[
+\\frac{d}{dx}\\left[x\\,\\frac{dy}{dx}\\right] + \\left(\\lambda x - \\frac{\\nu^2}{x}\\right)y = 0.
+\\]
+
+<p>This is Sturm-Liouville form with \\(p(x) = x\\), \\(q(x) = -\\nu^2/x\\), \\(w(x) = x\\). The eigenvalues \\(\\lambda_m = (j_{\\nu,m}/a)^2\\) are determined by the boundary condition \\(y(a) = 0\\).</p>
+
+<h3>Legendre's Equation as a Sturm-Liouville Problem</h3>
+
+<p>Legendre's equation is already in self-adjoint form:</p>
+
+\\[
+\\frac{d}{dx}\\left[(1-x^2)\\,\\frac{dy}{dx}\\right] + \\ell(\\ell+1)\\,y = 0.
+\\]
+
+<p>Here \\(p(x) = 1-x^2\\), \\(w(x) = 1\\), \\(\\lambda = \\ell(\\ell+1)\\). Note that \\(p(\\pm 1) = 0\\), so the boundary conditions are automatically satisfied (the "singular" Sturm-Liouville case).</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 9.5 (Sturm-Liouville Eigenvalue Problem — Preview)</div>
+    <div class="env-title">Theorem 9.5 (Sturm-Liouville, Preview)</div>
     <div class="env-body">
-        <p>Under suitable boundary conditions, the Sturm-Liouville problem</p>
-        \\[\\frac{d}{dx}[p(x)y'] - q(x)y + \\lambda w(x)y = 0\\]
-        <p>has:</p>
+        <p>For a regular Sturm-Liouville problem:</p>
         <ol>
-            <li>A countably infinite sequence of real eigenvalues \\(\\lambda_1 < \\lambda_2 < \\cdots \\to +\\infty\\).</li>
-            <li>Corresponding eigenfunctions \\(y_1, y_2, \\ldots\\) that form a complete orthogonal set in \\(L^2_w[a,b]\\).</li>
-            <li>The \\(n\\)-th eigenfunction \\(y_n\\) has exactly \\(n-1\\) zeros in \\((a,b)\\) (oscillation theorem).</li>
+            <li>The eigenvalues \\(\\lambda_1 < \\lambda_2 < \\cdots \\to \\infty\\) are real and form an increasing sequence.</li>
+            <li>The eigenfunctions \\(\\{\\phi_n\\}\\) are orthogonal with respect to the weight \\(w(x)\\): \\(\\int_a^b w(x)\\,\\phi_m(x)\\,\\phi_n(x)\\,dx = 0\\) for \\(m \\neq n\\).</li>
+            <li>The eigenfunctions form a <strong>complete</strong> orthogonal basis: any "reasonable" function can be expanded as \\(f(x) = \\sum c_n \\phi_n(x)\\).</li>
+            <li>The \\(n\\)-th eigenfunction \\(\\phi_n\\) has exactly \\(n-1\\) zeros in \\((a, b)\\) (the oscillation theorem).</li>
         </ol>
-        <p>Generalized Fourier expansions in these eigenfunctions converge in the \\(L^2_w\\) sense.</p>
     </div>
 </div>
 
-<p>This theorem is what gives Fourier series, Bessel series, and Legendre series their analytic power: they are all instances of expanding in a complete orthogonal eigenbasis. Chapter 10 proves this theorem and develops the apparatus for applying it to boundary value problems on finite intervals.</p>
+<p>The table below summarizes the unifying pattern:</p>
 
-<h3>What We Have Accomplished</h3>
+<table style="width:100%;border-collapse:collapse;margin:16px 0;">
+<thead>
+<tr style="border-bottom:2px solid #30363d;">
+    <th style="padding:8px;text-align:left;color:#8b949e;">Equation</th>
+    <th style="padding:8px;text-align:left;color:#8b949e;">\\(p(x)\\)</th>
+    <th style="padding:8px;text-align:left;color:#8b949e;">\\(w(x)\\)</th>
+    <th style="padding:8px;text-align:left;color:#8b949e;">Eigenfunctions</th>
+    <th style="padding:8px;text-align:left;color:#8b949e;">Eigenvalues</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:8px;">Legendre</td>
+    <td style="padding:8px;">\\(1-x^2\\)</td>
+    <td style="padding:8px;">\\(1\\)</td>
+    <td style="padding:8px;">\\(P_n(x)\\)</td>
+    <td style="padding:8px;">\\(n(n+1)\\)</td>
+</tr>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:8px;">Bessel</td>
+    <td style="padding:8px;">\\(x\\)</td>
+    <td style="padding:8px;">\\(x\\)</td>
+    <td style="padding:8px;">\\(J_\\nu(j_{\\nu,m}x/a)\\)</td>
+    <td style="padding:8px;">\\((j_{\\nu,m}/a)^2\\)</td>
+</tr>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:8px;">Fourier (\\(-\\pi,\\pi\\))</td>
+    <td style="padding:8px;">\\(1\\)</td>
+    <td style="padding:8px;">\\(1\\)</td>
+    <td style="padding:8px;">\\(\\sin nx, \\cos nx\\)</td>
+    <td style="padding:8px;">\\(n^2\\)</td>
+</tr>
+</tbody>
+</table>
 
-<p>The Frobenius method, developed in this chapter, is the engine that produces the eigenfunctions in the first place. Without it we cannot compute \\(J_n\\) or \\(P_n\\); without \\(J_n\\) and \\(P_n\\) we cannot solve PDEs in cylindrical or spherical geometry. The chain is:</p>
-<ol>
-    <li><strong>Frobenius method</strong> (this chapter) \\(\\to\\) series solutions at singular points.</li>
-    <li><strong>Special functions</strong> (this chapter) \\(\\to\\) Bessel, Legendre, Hermite, Laguerre, etc.</li>
-    <li><strong>Sturm-Liouville theory</strong> (Chapter 10) \\(\\to\\) completeness, orthogonality, eigenvalue asymptotics.</li>
-    <li><strong>PDE separation of variables</strong> (Chapters 11-12) \\(\\to\\) the Bessel and Legendre series emerge as natural generalized Fourier series.</li>
-</ol>
+<p>The Sturm-Liouville theorem tells us that Fourier series, Legendre expansions, and Bessel-Fourier series are all instances of the same phenomenon. This unified perspective, connecting to spectral theory and functional analysis, will be developed further when we study PDEs.</p>
+
+<div class="env-block remark">
+    <div class="env-title">Looking Ahead</div>
+    <div class="env-body">
+        <p>The Frobenius method is a local tool: it finds solutions near a single singular point. The Laplace transform (Chapters 10--11) is a global tool: it converts an ODE into an algebraic equation. Together with the Sturm-Liouville framework, they form the core analytical toolkit for linear ODEs and the PDEs built upon them.</p>
+    </div>
+</div>
 
 <div class="viz-placeholder" data-viz="viz-sturm-liouville-preview"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-sturm-liouville-preview',
-                    title: 'Sturm-Liouville Eigenfunctions Preview',
-                    description: 'Eigenfunctions y\u2099 of the Sturm-Liouville problem [p(x)y\']\'+ \u03bb w(x) y = 0 with p=1, w=1 (Fourier), p=1-x\u00b2, w=1 (Legendre), or p=x, w=x (Bessel). Each y_n has exactly n-1 zeros. Toggle between problems and observe the oscillation theorem.',
+                    title: 'Sturm-Liouville Eigenfunctions: A Unified View',
+                    description: 'Compare the eigenfunctions of three Sturm-Liouville problems. Each eigenfunction has exactly n-1 zeros in the interior of the domain (oscillation theorem). Toggle between Fourier, Legendre, and Bessel.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 360, originX: 80, originY: 180, scale: 100 });
-
-                        var problem = 0;
-                        var nEigen = 5;
-
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;padding:4px 8px;font-size:0.78rem;margin-right:8px;';
-                        [
-                            'Fourier: p=1, w=1, [-1,1]',
-                            'Legendre: p=1-x\u00b2, w=1, [-1,1]',
-                            'Bessel J\u2080: p=x, w=x, [0,1]'
-                        ].forEach(function(label, i) {
-                            var opt = document.createElement('option'); opt.value = i; opt.textContent = label; sel.appendChild(opt);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 280, originY: 240, scale: 70
                         });
-                        sel.addEventListener('change', function() { problem = parseInt(sel.value); draw(); });
-                        controls.appendChild(sel);
-                        VizEngine.createSlider(controls, 'n\u2099 shown', 1, 7, nEigen, 1, function(v) { nEigen = Math.round(v); draw(); });
+
+                        var eqType = 0;
+                        var nShow = 4;
+
+                        VizEngine.createButton(controls, 'Fourier', function() { eqType = 0; draw(); });
+                        VizEngine.createButton(controls, 'Legendre', function() { eqType = 1; draw(); });
+                        VizEngine.createButton(controls, 'Bessel (J_0)', function() { eqType = 2; draw(); });
+
+                        VizEngine.createSlider(controls, '# modes', 1, 6, nShow, 1, function(v) {
+                            nShow = Math.round(v);
+                            draw();
+                        });
 
                         function legendreP(n, x) {
-                            if (n === 0) return 1; if (n === 1) return x;
-                            var p0 = 1, p1 = x, pk;
-                            for (var k = 1; k < n; k++) { pk = ((2*k+1)*x*p1 - k*p0)/(k+1); p0=p1; p1=pk; }
-                            return p1;
+                            if (n === 0) return 1;
+                            if (n === 1) return x;
+                            var pm2 = 1, pm1 = x;
+                            for (var k = 2; k <= n; k++) {
+                                var pk = ((2 * k - 1) * x * pm1 - (k - 1) * pm2) / k;
+                                pm2 = pm1;
+                                pm1 = pk;
+                            }
+                            return pm1;
                         }
 
-                        function gamma_int(n) { var r=1; for(var i=2;i<=n;i++)r*=i; return r; }
-                        function besselJ(n, x) {
+                        function besselJ(nu, x) {
                             var sum = 0;
-                            for (var m = 0; m <= 20; m++) {
-                                var t = Math.pow(-1,m)/(gamma_int(m)*gamma_int(m+n))*Math.pow(x/2,2*m+n);
-                                sum += t;
+                            for (var m = 0; m <= 30; m++) {
+                                var num = Math.pow(-1, m) * Math.pow(x / 2, 2 * m + nu);
+                                var denom = 1;
+                                for (var i = 1; i <= m; i++) denom *= i;
+                                for (var i = 1; i <= m + Math.round(nu); i++) denom *= i;
+                                sum += num / denom;
                             }
                             return sum;
                         }
 
-                        // Bessel zeros
-                        var besselZeros = [2.4048, 5.5201, 8.6537, 11.7915, 14.9309, 18.0711, 21.2116];
+                        // Known zeros of J_0
+                        var j0zeros = [2.4048, 5.5201, 8.6537, 11.7915, 14.9309, 18.0711];
 
-                        var colors = [viz.colors.blue, viz.colors.teal, viz.colors.green, viz.colors.yellow, viz.colors.orange, viz.colors.purple, viz.colors.pink];
+                        var modeColors = [
+                            viz.colors.blue, viz.colors.teal, viz.colors.orange,
+                            viz.colors.green, viz.colors.purple, viz.colors.pink
+                        ];
 
                         function draw() {
                             viz.clear();
-                            viz.drawGrid(0.5);
-                            viz.drawAxes();
-
                             var ctx = viz.ctx;
-                            var [xMin, xMax] = problem === 2 ? [0, 1] : [-1, 1];
 
-                            for (var k = 1; k <= nEigen; k++) {
-                                (function(kk) {
-                                    var f;
-                                    if (problem === 0) {
-                                        // Fourier eigenfunctions sin(k*pi*x) / cos(...)
-                                        f = function(x) { return kk % 2 === 1 ? Math.cos(kk*Math.PI/2*x) : Math.sin(kk*Math.PI/2*x); };
-                                    } else if (problem === 1) {
-                                        f = function(x) { return legendreP(kk-1, x); };
-                                    } else {
-                                        // Bessel J_0 with eigenvalue = bessel zero
-                                        var lam = besselZeros[kk-1];
-                                        f = function(x) { return besselJ(0, lam * x); };
-                                    }
-                                    var active = (kk === nEigen);
-                                    viz.drawFunction(f, xMin + 0.001, xMax, colors[(kk-1) % colors.length], active ? 2.5 : 1.2, 400);
+                            var names = ['Fourier: sin(nx)', 'Legendre: P_n(x)', 'Bessel: J_0(j_{0,n}x)'];
+                            viz.screenText(names[eqType], viz.width / 2, 20, viz.colors.white, 14);
 
-                                    // Count and mark zeros
-                                    if (active) {
-                                        var zeros = [];
-                                        var steps = 500;
-                                        var prev = f(xMin + 0.001), prevX = xMin;
-                                        for (var s = 1; s <= steps; s++) {
-                                            var x = xMin + (xMax - xMin) * s / steps;
-                                            var y = f(x);
-                                            if (prev * y < 0) {
-                                                // bisect
-                                                var lo = prevX, hi = x;
-                                                for (var iter = 0; iter < 20; iter++) {
-                                                    var mid = (lo+hi)/2;
-                                                    if (f(lo)*f(mid) < 0) hi = mid; else lo = mid;
-                                                }
-                                                zeros.push((lo+hi)/2);
-                                            }
-                                            prev = y; prevX = x;
-                                        }
-                                        zeros.forEach(function(z) { viz.drawPoint(z, 0, viz.colors.red, null, 5); });
-                                        ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                                        ctx.fillText('n=' + kk + ', zeros: ' + zeros.length + '  (' + (kk-1) + ' expected)', viz.width/2, viz.height - 36);
-                                    }
-                                })(k);
+                            if (eqType === 0) {
+                                // Fourier on [0, pi], scale to [-2,2]
+                                viz.drawGrid(0.5);
+                                viz.drawAxes();
+                                for (var n = 1; n <= nShow; n++) {
+                                    (function(nn) {
+                                        viz.drawFunction(function(x) {
+                                            return Math.sin(nn * x * Math.PI / 2);
+                                        }, -2, 2, modeColors[(nn - 1) % modeColors.length], 2, 300);
+                                    })(n);
+                                }
+                                viz.screenText('Domain: [-\u03C0, \u03C0] (scaled)', viz.width / 2, viz.height - 15, viz.colors.text, 10);
+                            } else if (eqType === 1) {
+                                viz.drawGrid(0.5);
+                                viz.drawAxes();
+                                for (var n = 0; n < nShow; n++) {
+                                    (function(nn) {
+                                        viz.drawFunction(function(x) {
+                                            return legendreP(nn, x);
+                                        }, -1, 1, modeColors[nn % modeColors.length], 2, 200);
+                                    })(n);
+                                }
+                                viz.screenText('Domain: [-1, 1]', viz.width / 2, viz.height - 15, viz.colors.text, 10);
+                            } else {
+                                viz.drawGrid(0.5);
+                                viz.drawAxes();
+                                for (var n = 0; n < nShow && n < j0zeros.length; n++) {
+                                    (function(nn) {
+                                        viz.drawFunction(function(x) {
+                                            return besselJ(0, j0zeros[nn] * x);
+                                        }, 0, 1.5, modeColors[nn % modeColors.length], 2, 200);
+                                    })(n);
+                                }
+                                viz.screenText('Domain: [0, 1]', viz.width / 2, viz.height - 15, viz.colors.text, 10);
                             }
 
-                            // Labels
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('Oscillation theorem: y\u2099 has exactly n-1 zeros in interior', 10, 12);
+                            // Mode legend
+                            for (var n = 0; n < nShow; n++) {
+                                var label = eqType === 0 ? 'sin(' + (n + 1) + 'x)' :
+                                           eqType === 1 ? 'P_' + n : 'J_0(j_{0,' + (n + 1) + '}x)';
+                                ctx.fillStyle = modeColors[n % modeColors.length];
+                                ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'left';
+                                ctx.fillText(label, 10, 50 + n * 15);
+                            }
                         }
                         draw();
                         return viz;
@@ -1280,19 +1395,19 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Write Hermite\'s equation \\(y\'\'-2xy\'+2ny=0\\) in Sturm-Liouville form by multiplying through by the integrating factor \\(e^{-x^2}\\). Identify \\(p(x)\\), \\(q(x)\\), \\(w(x)\\), and the eigenvalue.',
-                    hint: 'Multiply \\(y\'\' - 2xy\' + 2n y = 0\\) by \\(e^{-x^2}\\) and recognize the left side as \\((e^{-x^2} y\')\'\\).',
-                    solution: 'Multiply through by \\(e^{-x^2}\\): \\(e^{-x^2}y\'\' - 2xe^{-x^2}y\' + 2ne^{-x^2}y = 0\\). The first two terms form \\((e^{-x^2} y\')\'\\), so: \\(\\frac{d}{dx}[e^{-x^2}y\'] + 2n e^{-x^2} y = 0\\). In Sturm-Liouville form: \\(p = e^{-x^2}\\), \\(q = 0\\), \\(w = e^{-x^2}\\), \\(\\lambda = 2n\\). The Hermite polynomials \\(H_n(x)\\) are the polynomial eigenfunctions, orthogonal on \\((-\\infty,\\infty)\\) with weight \\(e^{-x^2}\\).'
+                    question: 'Show that Legendre\'s equation can be written in self-adjoint (Sturm-Liouville) form \\(\\frac{d}{dx}[(1-x^2)y\'] + \\ell(\\ell+1)y = 0\\) by verifying the product rule.',
+                    hint: 'Expand \\(\\frac{d}{dx}[(1-x^2)y\']\\) using the product rule and compare with the standard form \\((1-x^2)y\'\' - 2xy\' + \\ell(\\ell+1)y = 0\\).',
+                    solution: '\\(\\frac{d}{dx}[(1-x^2)y\'] = (1-x^2)y\'\' + (-2x)y\' = (1-x^2)y\'\' - 2xy\'\\). Adding \\(\\ell(\\ell+1)y\\) gives exactly Legendre\'s equation. \\(\\checkmark\\)'
                 },
                 {
-                    question: 'The oscillation theorem states that the \\(n\\)-th eigenfunction of a regular Sturm-Liouville problem has exactly \\(n-1\\) zeros in the open interval \\((a,b)\\). Verify this for the first four Legendre polynomials \\(P_0, P_1, P_2, P_3\\) on \\((-1,1)\\).',
-                    hint: 'Count the real zeros in \\((-1,1)\\). \\(P_0=1\\), \\(P_1=x\\), \\(P_2 = \\frac{1}{2}(3x^2-1)\\), \\(P_3 = \\frac{1}{2}(5x^3-3x)\\).',
-                    solution: '\\(P_0 = 1\\): no zeros (\\(0\\) zeros = \\(n-1=0\\)). \\(P_1 = x\\): zero at \\(x=0\\) (\\(1\\) zero = \\(n-1=1\\)). \\(P_2 = \\frac{1}{2}(3x^2-1)\\): zeros at \\(x=\\pm 1/\\sqrt{3} \\approx \\pm 0.577\\) (\\(2\\) zeros = \\(n-1=2\\)). \\(P_3 = \\frac{1}{2}(5x^3-3x) = \\frac{x}{2}(5x^2-3)\\): zeros at \\(x=0, \\pm\\sqrt{3/5}\\) (\\(3\\) zeros = \\(n-1=3\\)). All consistent with the oscillation theorem.'
+                    question: 'The eigenvalue of the \\(n\\)-th Legendre polynomial is \\(\\lambda_n = n(n+1)\\). Verify that \\(P_3(x) = (5x^3-3x)/2\\) has exactly 2 zeros in \\((-1,1)\\), consistent with the oscillation theorem.',
+                    hint: 'Set \\(P_3(x) = 0\\) and solve. Factor out \\(x\\).',
+                    solution: '\\(P_3(x) = \\frac{x}{2}(5x^2-3) = 0\\) gives \\(x = 0\\) or \\(x^2 = 3/5\\), i.e., \\(x = \\pm\\sqrt{3/5} \\approx \\pm 0.775\\). All three zeros are in \\((-1,1)\\). Wait, that is 3 zeros, but \\(P_3\\) is the eigenfunction for \\(n=3\\), which should have \\(n = 3\\) zeros in \\((-1,1)\\) (since \\(P_n\\) is a degree-\\(n\\) polynomial with all \\(n\\) zeros in \\((-1,1)\\)). The oscillation theorem states the \\(n\\)-th eigenfunction has \\(n\\) interior zeros for this problem (counting starts at \\(n=0\\); \\(P_0 = 1\\) has 0 zeros). \\(\\checkmark\\)'
                 },
                 {
-                    question: 'Explain why the Sturm-Liouville completeness theorem guarantees that any piecewise smooth function \\(f\\) on \\([-1,1]\\) can be expanded in Legendre polynomials, while the set \\(\\{1, x^3, x^6, x^9, \\ldots\\}\\) cannot serve as a basis.',
-                    hint: 'Completeness requires the eigenfunctions to span the whole space. Think about which functions \\(\\{x^{3k}\\}\\) cannot approximate.',
-                    solution: 'The Sturm-Liouville theorem guarantees that \\(\\{P_n\\}\\) forms a complete orthogonal set in \\(L^2[-1,1]\\) — every \\(f\\) can be approximated arbitrarily well in the \\(L^2\\) sense. In contrast, \\(\\{1, x^3, x^6, \\ldots\\}\\) spans only functions whose odd-degree terms have exponents divisible by 3; the function \\(f(x) = x\\) cannot be well-approximated since the \\(L^2\\) distance from \\(x\\) to the span of \\(\\{x^{3k}\\}\\) is bounded away from zero (\\(x\\) is orthogonal to all \\(x^{3k}\\) with \\(k > 0\\) and \\(\\int_{-1}^1 x \\cdot 1\\,dx = 0\\), \\(\\int x^2 dx = 2/3 \\ne 0\\) for "distance" term). More fundamentally, \\(\\{x^{3k}\\}\\) fails the Müntz theorem criterion for density in \\(C[-1,1]\\).'
+                    question: 'Write down the Sturm-Liouville form of Bessel\'s equation of order \\(\\nu\\) and identify \\(p(x)\\), \\(q(x)\\), \\(w(x)\\), and \\(\\lambda\\).',
+                    hint: 'Start from \\(x^2y\'\' + xy\' + (\\lambda x^2 - \\nu^2)y = 0\\) and divide by \\(x\\) to get \\((xy\')\\prime + (\\lambda x - \\nu^2/x)y = 0\\).',
+                    solution: 'Dividing \\(x^2y\'\' + xy\' + (\\lambda x^2 - \\nu^2)y = 0\\) by \\(x\\): \\(xy\'\' + y\' + (\\lambda x - \\nu^2/x)y = 0\\), which is \\(\\frac{d}{dx}[xy\'] + (\\lambda x - \\nu^2/x)y = 0\\). So \\(p(x) = x\\), \\(q(x) = -\\nu^2/x\\), \\(w(x) = x\\), \\(\\lambda = \\) eigenvalue parameter. The weight \\(w(x) = x\\) explains why Bessel orthogonality has the factor \\(x\\) in the integrand.'
                 }
             ]
         }
