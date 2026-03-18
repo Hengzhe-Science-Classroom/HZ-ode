@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordinary Differential Equations — Interactive</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">&#9776;</button>
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                <h1>Ordinary Differential Equations</h1>
+                <p class="author">Tenenbaum & Pollard / Perko / Arnold</p>
+                <div id="progress-container">
+                    <div id="progress-bar"><div id="progress-fill"></div></div>
+                    <span id="progress-text">0%</span>
+                </div>
+            </div>
+            <div id="search-container">
+                <input type="text" id="search-input" placeholder="Search topics...">
+            </div>
+            <nav id="chapter-nav"></nav>
+            <div id="sidebar-footer"><p class="copyright-notice" style="font-size:0.7rem;color:#888;margin-top:12px;text-align:center;">&copy; 2026 Hengzhe Zhao &middot; AGPL-3.0 &amp; Commercial</p>
+                <button id="reset-progress">Reset Progress</button>
+            </div>
+        </aside>
+        <main id="main-content">
+            <div id="welcome-screen">
+                <div class="welcome-hero">
+                    <h1>Ordinary Differential Equations</h1>
+                    <h2>常微分方程 · Interactive</h2>
+                    <p class="welcome-description">
+                        From slope fields to chaos theory, from exact solutions to phase portraits.
+                        See differential equations come alive through interactive direction fields,
+                        animated solution curves, and dynamical systems visualizations.
+                    </p>
+                </div>
+                <div class="roadmap">
+                    <h3>What You'll Explore</h3>
+                    <div class="roadmap-parts">
+                        <div class="roadmap-part">
+                            <h4>Part A: First-Order Equations</h4>
+                            <ul>
+                                <li>Ch 0: What Is a Differential Equation?</li>
+                                <li>Ch 1: First-Order Linear Equations</li>
+                                <li>Ch 2: Separable &amp; Exact Equations</li>
+                                <li>Ch 3: Existence &amp; Uniqueness</li>
+                            </ul>
+                        </div>
+                        <div class="roadmap-part">
+                            <h4>Part B: Higher-Order Linear Equations</h4>
+                            <ul>
+                                <li>Ch 4: Second-Order Linear Equations</li>
+                                <li>Ch 5: Constant Coefficients &amp; Oscillations</li>
+                                <li>Ch 6: Method of Undetermined Coefficients</li>
+                                <li>Ch 7: Variation of Parameters</li>
+                            </ul>
+                        </div>
+                        <div class="roadmap-part">
+                            <h4>Part C: Series &amp; Transforms</h4>
+                            <ul>
+                                <li>Ch 8: Power Series Solutions</li>
+                                <li>Ch 9: Singular Points &amp; Frobenius Method</li>
+                                <li>Ch 10: The Laplace Transform</li>
+                                <li>Ch 11: Applications of Laplace Transforms</li>
+                            </ul>
+                        </div>
+                        <div class="roadmap-part">
+                            <h4>Part D: Systems &amp; Phase Portraits</h4>
+                            <ul>
+                                <li>Ch 12: Systems of Linear ODEs</li>
+                                <li>Ch 13: Phase Portraits &amp; Classification</li>
+                                <li>Ch 14: Matrix Exponentials</li>
+                            </ul>
+                        </div>
+                        <div class="roadmap-part">
+                            <h4>Part E: Nonlinear Dynamics</h4>
+                            <ul>
+                                <li>Ch 15: Nonlinear Systems &amp; Linearization</li>
+                                <li>Ch 16: Lyapunov Stability</li>
+                                <li>Ch 17: Limit Cycles &amp; Poincar&eacute;-Bendixson</li>
+                            </ul>
+                        </div>
+                        <div class="roadmap-part">
+                            <h4>Part F: Bifurcations &amp; Chaos</h4>
+                            <ul>
+                                <li>Ch 18: Bifurcation Theory</li>
+                                <li>Ch 19: Chaos &amp; Strange Attractors</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <p class="welcome-start">Select a chapter from the sidebar to begin your journey into differential equations!</p>
+            </div>
+            <div id="chapter-content" style="display:none;">
+                <div id="chapter-header">
+                    <div id="chapter-number-badge"></div>
+                    <h1 id="chapter-title"></h1>
+                    <p id="chapter-subtitle"></p>
+                </div>
+                <div id="section-tabs"></div>
+                <article id="section-content"></article>
+                <div id="exercises-panel" style="display:none;">
+                    <h3>Exercises</h3>
+                    <div id="exercises-list"></div>
+                </div>
+                <div id="chapter-nav-buttons">
+                    <button id="prev-btn" disabled>&larr; Previous</button>
+                    <span id="section-indicator"></span>
+                    <button id="next-btn">Next &rarr;</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="viz-engine.js"></script>
+
+    <script>
+    window.CHAPTER_MANIFEST = [
+        {number:0,  id:'ch00', title:'What Is a Differential Equation?',           file:'ch00-what-is-ode'},
+        {number:1,  id:'ch01', title:'First-Order Linear Equations',               file:'ch01-first-order-linear'},
+        {number:2,  id:'ch02', title:'Separable & Exact Equations',                file:'ch02-separable-exact'},
+        {number:3,  id:'ch03', title:'Existence & Uniqueness',                     file:'ch03-existence-uniqueness'},
+        {number:4,  id:'ch04', title:'Second-Order Linear Equations',              file:'ch04-second-order-linear'},
+        {number:5,  id:'ch05', title:'Constant Coefficients & Oscillations',       file:'ch05-constant-coefficients'},
+        {number:6,  id:'ch06', title:'Method of Undetermined Coefficients',        file:'ch06-undetermined-coefficients'},
+        {number:7,  id:'ch07', title:'Variation of Parameters',                    file:'ch07-variation-parameters'},
+        {number:8,  id:'ch08', title:'Power Series Solutions',                     file:'ch08-power-series'},
+        {number:9,  id:'ch09', title:'Singular Points & Frobenius Method',         file:'ch09-frobenius'},
+        {number:10, id:'ch10', title:'The Laplace Transform',                      file:'ch10-laplace-transform'},
+        {number:11, id:'ch11', title:'Applications of Laplace Transforms',         file:'ch11-laplace-applications'},
+        {number:12, id:'ch12', title:'Systems of Linear ODEs',                     file:'ch12-linear-systems'},
+        {number:13, id:'ch13', title:'Phase Portraits & Classification',           file:'ch13-phase-portraits'},
+        {number:14, id:'ch14', title:'Matrix Exponentials',                        file:'ch14-matrix-exponential'},
+        {number:15, id:'ch15', title:'Nonlinear Systems & Linearization',          file:'ch15-nonlinear-systems'},
+        {number:16, id:'ch16', title:'Lyapunov Stability',                         file:'ch16-lyapunov'},
+        {number:17, id:'ch17', title:'Limit Cycles & Poincar\u00e9-Bendixson',    file:'ch17-limit-cycles'},
+        {number:18, id:'ch18', title:'Bifurcation Theory',                         file:'ch18-bifurcations'},
+        {number:19, id:'ch19', title:'Chaos & Strange Attractors',                 file:'ch19-chaos'},
+    ];
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>
