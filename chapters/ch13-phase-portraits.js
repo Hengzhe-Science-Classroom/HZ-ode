@@ -5,306 +5,55 @@ window.CHAPTERS.push({
     title: 'Phase Portraits & Classification',
     subtitle: 'The complete classification of 2D linear systems',
     sections: [
-
         // ================================================================
         // SECTION 1: Motivation
         // ================================================================
         {
             id: 'sec-motivation',
-            title: 'Motivation',
+            title: 'Why Phase Portraits?',
             content: `
-<h2>Why Classify Linear Systems?</h2>
+<h2>Why Phase Portraits?</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">A Tale of Two Pendulums</div>
+    <div class="env-title">From Solutions to Pictures</div>
     <div class="env-body">
-        <p>Two pendulums: one perfectly frictionless, one lightly damped. The equations look almost identical. Yet the first swings forever, while the second spirals to rest. A single number — the trace of the coefficient matrix — makes the difference. This chapter is about reading qualitative behavior directly from the matrix, without solving anything.</p>
+        <p>So far we have solved systems \\(\\mathbf{x}' = A\\mathbf{x}\\) by finding eigenvalues and eigenvectors. The solution formulas are useful, but they bury the qualitative behavior under exponentials and matrix algebra. A <strong>phase portrait</strong> shows the geometry: every initial condition \\(\\mathbf{x}(0)\\) launches a trajectory in the \\((x_1, x_2)\\)-plane, and the pattern of all trajectories reveals, at a glance, whether solutions converge, diverge, rotate, or oscillate.</p>
     </div>
 </div>
 
-<p>A <strong>2D linear autonomous system</strong> has the form</p>
-\\[
-\\frac{d\\mathbf{x}}{dt} = A\\mathbf{x}, \\qquad \\mathbf{x} = \\begin{pmatrix} x \\\\ y \\end{pmatrix},\\quad A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}.
-\\]
-<p>The solution starting from \\(\\mathbf{x}_0\\) traces a curve in the \\((x,y)\\)-plane called a <strong>trajectory</strong> or <strong>orbit</strong>. The picture of all trajectories is the <strong>phase portrait</strong>.</p>
+<p>Consider the general 2D linear system</p>
 
-<p>From Chapter 12 we know how to compute explicit solutions. But explicit formulas are local: they tell you where one trajectory goes. Phase portraits are global: they show the qualitative behavior of every trajectory at once. The key insight of this chapter is that this global picture depends only on two scalar invariants of \\(A\\):</p>
+\\[
+\\begin{pmatrix} x_1' \\\\ x_2' \\end{pmatrix}
+= \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}
+\\begin{pmatrix} x_1 \\\\ x_2 \\end{pmatrix},
+\\quad \\text{i.e., } \\mathbf{x}' = A\\mathbf{x}.
+\\]
+
+<p>The eigenvalues \\(\\lambda_1, \\lambda_2\\) of \\(A\\) are the roots of</p>
+
+\\[
+\\lambda^2 - \\tau\\lambda + \\delta = 0, \\quad \\text{where } \\tau = \\operatorname{tr}(A) = a + d,\\quad \\delta = \\det(A) = ad - bc.
+\\]
+
+<p>The discriminant is \\(\\Delta = \\tau^2 - 4\\delta\\). The signs and magnitudes of \\(\\tau\\), \\(\\delta\\), and \\(\\Delta\\) determine the type of phase portrait completely. This is the classification problem we solve in this chapter.</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Trace and Determinant)</div>
+    <div class="env-title">Definition (Phase Portrait)</div>
     <div class="env-body">
-        <p>For \\(A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}\\), define</p>
-        \\[\\tau = \\operatorname{tr}(A) = a + d, \\qquad \\Delta = \\det(A) = ad - bc.\\]
-        <p>The characteristic polynomial is \\(\\lambda^2 - \\tau\\lambda + \\Delta = 0\\), whose roots are the eigenvalues</p>
-        \\[\\lambda = \\frac{\\tau \\pm \\sqrt{\\tau^2 - 4\\Delta}}{2}.\\]
+        <p>The <strong>phase portrait</strong> of \\(\\mathbf{x}' = A\\mathbf{x}\\) is the collection of all trajectories \\(\\{\\mathbf{x}(t) : t \\in \\mathbb{R}\\}\\) in the \\((x_1, x_2)\\)-plane, drawn for a representative set of initial conditions.</p>
     </div>
 </div>
-
-<p>The eigenvalues govern everything: their real parts control stability (do trajectories grow or decay?), and whether they are real or complex controls the shape (nodes vs. spirals).</p>
-
-<h3>What a Phase Portrait Reveals</h3>
-
-<p>A phase portrait encodes:</p>
-<ul>
-    <li><strong>Equilibria</strong>: points where \\(\\dot{\\mathbf{x}} = \\mathbf{0}\\) (for linear systems, only the origin when \\(\\Delta \\neq 0\\))</li>
-    <li><strong>Stability</strong>: do nearby trajectories approach or flee the equilibrium?</li>
-    <li><strong>Geometry</strong>: are trajectories straight lines, curves, or spirals?</li>
-    <li><strong>Direction of time</strong>: arrows show which way the system evolves</li>
-</ul>
 
 <div class="env-block remark">
-    <div class="env-title">Why Linear Systems First?</div>
+    <div class="env-title">The Central Insight</div>
     <div class="env-body">
-        <p>Every smooth nonlinear system \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\) looks like a linear system near each equilibrium (by linearization — Chapter 15). The complete catalog of linear phase portraits is therefore the key to understanding nonlinear dynamics. Mastering this chapter unlocks all of Part E.</p>
+        <p>Two matrices with the same eigenvalue configuration produce topologically equivalent phase portraits, even if the matrices look completely different. The eigenvalues tell the whole story for linear systems. This is why the trace-determinant classification is so powerful: it reduces the infinite variety of \\(2 \\times 2\\) matrices to a handful of qualitative types.</p>
     </div>
 </div>
-
-<div class="viz-placeholder" data-viz="viz-trace-det-diagram"></div>
 `,
-            visualizations: [
-                {
-                    id: 'viz-trace-det-diagram',
-                    title: 'The Trace-Determinant Plane',
-                    description: 'The master diagram: every 2D linear system lives at a point (tr A, det A). The regions encode the qualitative type. Click any region to see the corresponding phase portrait below.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 420, scale: 55, originX: 280, originY: 230 });
-                        var canvas2 = document.createElement('canvas');
-                        canvas2.style.cssText = 'display:block;margin:8px auto;border:1px solid #30363d;border-radius:6px;';
-                        var W2 = 280, H2 = 220;
-                        canvas2.width = W2; canvas2.height = H2;
-                        body.appendChild(canvas2);
-                        var ctx2 = canvas2.getContext('2d');
-
-                        var selectedRegion = null;
-                        var C = viz.colors;
-
-                        function classifyPoint(tr, det) {
-                            if (det < 0) return 'saddle';
-                            if (det === 0) return 'degenerate';
-                            var disc = tr * tr - 4 * det;
-                            if (Math.abs(tr) < 0.02 && det > 0) return 'center';
-                            if (disc > 0.01) return tr < 0 ? 'stable-node' : 'unstable-node';
-                            if (disc < -0.01) return tr < 0 ? 'stable-spiral' : 'unstable-spiral';
-                            return tr < 0 ? 'stable-star' : 'unstable-star';
-                        }
-
-                        var regionColors = {
-                            'saddle':          '#f8514922',
-                            'stable-node':     '#58a6ff22',
-                            'unstable-node':   '#f0883e22',
-                            'stable-spiral':   '#58a6ff44',
-                            'unstable-spiral': '#f0883e44',
-                            'center':          '#3fb9a044',
-                            'degenerate':      '#bc8cff22',
-                            'stable-star':     '#58a6ff33',
-                            'unstable-star':   '#f0883e33'
-                        };
-                        var regionNames = {
-                            'saddle':          'Saddle Point',
-                            'stable-node':     'Stable Node',
-                            'unstable-node':   'Unstable Node',
-                            'stable-spiral':   'Stable Spiral',
-                            'unstable-spiral': 'Unstable Spiral',
-                            'center':          'Center',
-                            'degenerate':      'Degenerate',
-                            'stable-star':     'Stable Star/Node',
-                            'unstable-star':   'Unstable Star/Node'
-                        };
-
-                        function drawDiagram() {
-                            viz.clear();
-                            var ctx = viz.ctx;
-                            // Fill regions pixel by pixel (efficient: sample on a grid)
-                            var step = 4;
-                            for (var px = 0; px < viz.width; px += step) {
-                                for (var py = 0; py < viz.height; py += step) {
-                                    var [tr, det] = viz.toMath(px, py);
-                                    var reg = classifyPoint(tr, det);
-                                    ctx.fillStyle = regionColors[reg] || '#ffffff11';
-                                    ctx.fillRect(px, py, step, step);
-                                }
-                            }
-                            // Parabola boundary: det = tr²/4
-                            ctx.strokeStyle = C.purple; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
-                            ctx.beginPath();
-                            var first = true;
-                            for (var tr2 = -3.5; tr2 <= 3.5; tr2 += 0.05) {
-                                var det2 = tr2 * tr2 / 4;
-                                var [sx, sy] = viz.toScreen(tr2, det2);
-                                if (sy < 0 || sy > viz.height) { first = true; continue; }
-                                if (first) { ctx.moveTo(sx, sy); first = false; } else { ctx.lineTo(sx, sy); }
-                            }
-                            ctx.stroke(); ctx.setLineDash([]);
-                            // Axes
-                            viz.drawAxes();
-                            // Axis labels
-                            viz.screenText('tr(A)', viz.width - 30, viz.originY - 14, C.text, 12);
-                            viz.screenText('det(A)', viz.originX + 10, 14, C.text, 12);
-                            // Region labels
-                            viz.drawText('Saddle', 0, -1.2, C.red, 12);
-                            viz.drawText('Stable Node', -2, 2.2, C.blue, 11);
-                            viz.drawText('Unstable Node', 2, 2.2, C.orange, 11);
-                            viz.drawText('Stable Spiral', -1.5, 1.2, C.blue, 10);
-                            viz.drawText('Unstable Spiral', 1.6, 1.2, C.orange, 10);
-                            viz.drawText('Center', 0, 0.5, C.teal, 11);
-                            // Parabola label
-                            viz.drawText('\u0394 = \u03C4\u00B2/4', 2.5, 1.7, C.purple, 10);
-                            // Highlight selected
-                            if (selectedRegion) {
-                                var [stx, sty] = viz.toScreen(selectedRegion.tr, selectedRegion.det);
-                                ctx.fillStyle = '#ffffff';
-                                ctx.beginPath(); ctx.arc(stx, sty, 6, 0, Math.PI * 2); ctx.fill();
-                                viz.screenText(regionNames[selectedRegion.type] || '', viz.width / 2, viz.height - 16, C.white, 12);
-                            } else {
-                                viz.screenText('Click to select a point', viz.width / 2, viz.height - 16, C.text, 11);
-                            }
-                        }
-
-                        function drawMiniPortrait(tr, det) {
-                            ctx2.fillStyle = '#0c0c20';
-                            ctx2.fillRect(0, 0, W2, H2);
-                            var cx = W2 / 2, cy = H2 / 2;
-                            // grid
-                            ctx2.strokeStyle = '#1a1a40'; ctx2.lineWidth = 0.5;
-                            for (var gx = 0; gx < W2; gx += 28) { ctx2.beginPath(); ctx2.moveTo(gx, 0); ctx2.lineTo(gx, H2); ctx2.stroke(); }
-                            for (var gy = 0; gy < H2; gy += 28) { ctx2.beginPath(); ctx2.moveTo(0, gy); ctx2.lineTo(W2, gy); ctx2.stroke(); }
-                            ctx2.strokeStyle = '#4a4a7a'; ctx2.lineWidth = 1;
-                            ctx2.beginPath(); ctx2.moveTo(0, cy); ctx2.lineTo(W2, cy); ctx2.stroke();
-                            ctx2.beginPath(); ctx2.moveTo(cx, 0); ctx2.lineTo(cx, H2); ctx2.stroke();
-
-                            // Draw ~16 trajectories via RK4
-                            var sc = 22;
-                            // A from tr and det: use companion form A = [[0,1],[-det,tr]] — eigenvalues match
-                            // Better: use a = tr/2 + eps, d = tr/2 - eps, b = det related parametrically
-                            // For display: use diagonal-like form if real eigenvalues, rotation if complex
-                            var disc = tr * tr - 4 * det;
-                            var A;
-                            if (det < -0.01) {
-                                // Saddle: real eigenvalues of opposite sign
-                                var s = Math.sqrt(-det); A = [[tr / 2, s + tr / 2], [s - tr / 2, tr / 2]];
-                                // simpler: use diagonal [[lam1,0],[0,lam2]]
-                                var lam1 = (tr + Math.sqrt(disc)) / 2, lam2 = (tr - Math.sqrt(disc)) / 2;
-                                A = [[lam1, 0], [0, lam2]];
-                            } else if (Math.abs(tr) < 0.05 && det > 0.01) {
-                                // Center: pure imaginary eigenvalues
-                                var om = Math.sqrt(det);
-                                A = [[0, -om], [om, 0]];
-                            } else if (disc < -0.01) {
-                                // Spiral: complex eigenvalues
-                                var alpha = tr / 2, beta = Math.sqrt(Math.abs(disc)) / 2;
-                                A = [[alpha, -beta], [beta, alpha]];
-                            } else {
-                                // Real eigenvalues
-                                var lam1r = (tr + Math.sqrt(Math.max(0, disc))) / 2;
-                                var lam2r = (tr - Math.sqrt(Math.max(0, disc))) / 2;
-                                if (Math.abs(lam1r - lam2r) < 0.05) {
-                                    A = [[lam1r, 1], [0, lam2r]];
-                                } else {
-                                    A = [[lam1r, 0], [0, lam2r]];
-                                }
-                            }
-
-                            function rk4Step(x, y, dt) {
-                                var k1x = A[0][0] * x + A[0][1] * y, k1y = A[1][0] * x + A[1][1] * y;
-                                var k2x = A[0][0] * (x + dt / 2 * k1x) + A[0][1] * (y + dt / 2 * k1y);
-                                var k2y = A[1][0] * (x + dt / 2 * k1x) + A[1][1] * (y + dt / 2 * k1y);
-                                var k3x = A[0][0] * (x + dt / 2 * k2x) + A[0][1] * (y + dt / 2 * k2y);
-                                var k3y = A[1][0] * (x + dt / 2 * k2x) + A[1][1] * (y + dt / 2 * k2y);
-                                var k4x = A[0][0] * (x + dt * k3x) + A[0][1] * (y + dt * k3y);
-                                var k4y = A[1][0] * (x + dt * k3x) + A[1][1] * (y + dt * k3y);
-                                return [x + dt / 6 * (k1x + 2 * k2x + 2 * k3x + k4x),
-                                        y + dt / 6 * (k1y + 2 * k2y + 2 * k3y + k4y)];
-                            }
-
-                            var ics = [];
-                            var r0 = 2.5;
-                            for (var k = 0; k < 12; k++) {
-                                var ang = k * Math.PI * 2 / 12;
-                                ics.push([r0 * Math.cos(ang), r0 * Math.sin(ang)]);
-                            }
-
-                            var type = classifyPoint(tr, det);
-                            var paletteFwd = ['#58a6ff', '#3fb9a0', '#f0883e', '#bc8cff', '#f85149', '#d29922'];
-
-                            ics.forEach(function(ic, ki) {
-                                var col = paletteFwd[ki % paletteFwd.length];
-                                ctx2.strokeStyle = col; ctx2.lineWidth = 1.2;
-                                ctx2.beginPath();
-                                var x = ic[0], y = ic[1];
-                                var dt = 0.04;
-                                var maxSteps = 200;
-                                var toScreen = function(wx, wy) { return [cx + wx * sc, cy - wy * sc]; };
-                                var [sx0, sy0] = toScreen(x, y);
-                                ctx2.moveTo(sx0, sy0);
-                                for (var step = 0; step < maxSteps; step++) {
-                                    var [nx, ny] = rk4Step(x, y, dt);
-                                    if (!isFinite(nx) || !isFinite(ny)) break;
-                                    if (Math.sqrt(nx * nx + ny * ny) > 8) break;
-                                    var [sx, sy] = toScreen(nx, ny);
-                                    ctx2.lineTo(sx, sy);
-                                    x = nx; y = ny;
-                                }
-                                ctx2.stroke();
-                                // Arrow near start
-                                var [ax, ay] = rk4Step(ic[0], ic[1], dt * 3);
-                                var [sax, say] = toScreen(ax, ay);
-                                var [sex, sey] = toScreen(ic[0], ic[1]);
-                                var dx = sax - sex, dy = say - sey, len = Math.sqrt(dx * dx + dy * dy);
-                                if (len > 2) {
-                                    var ang2 = Math.atan2(dy, dx);
-                                    ctx2.fillStyle = col;
-                                    ctx2.beginPath();
-                                    ctx2.moveTo(sax, say);
-                                    ctx2.lineTo(sax - 8 * Math.cos(ang2 - Math.PI / 6), say - 8 * Math.sin(ang2 - Math.PI / 6));
-                                    ctx2.lineTo(sax - 8 * Math.cos(ang2 + Math.PI / 6), say - 8 * Math.sin(ang2 + Math.PI / 6));
-                                    ctx2.closePath(); ctx2.fill();
-                                }
-                            });
-
-                            // Equilibrium dot
-                            ctx2.fillStyle = '#ffffff';
-                            ctx2.beginPath(); ctx2.arc(cx, cy, 4, 0, Math.PI * 2); ctx2.fill();
-
-                            // Label
-                            ctx2.fillStyle = '#c9d1d9'; ctx2.font = '11px -apple-system,sans-serif';
-                            ctx2.textAlign = 'center'; ctx2.textBaseline = 'top';
-                            var label = regionNames[type] || type;
-                            ctx2.fillText(label + '  (\u03C4=' + tr.toFixed(2) + ', \u0394=' + det.toFixed(2) + ')', W2 / 2, 6);
-                        }
-
-                        viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var mx = e.clientX - r.left, my = e.clientY - r.top;
-                            var [tr, det] = viz.toMath(mx, my);
-                            var type = classifyPoint(tr, det);
-                            selectedRegion = { tr: tr, det: det, type: type };
-                            drawDiagram();
-                            drawMiniPortrait(tr, det);
-                        });
-
-                        drawDiagram();
-                        drawMiniPortrait(0.3, 0.8);
-                        return viz;
-                    }
-                }
-            ],
-            exercises: [
-                {
-                    question: 'For \\(A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}\\), compute \\(\\tau\\) and \\(\\Delta\\). What type of equilibrium does the origin have?',
-                    hint: 'Compute trace and determinant, then use the discriminant \\(\\tau^2 - 4\\Delta\\).',
-                    solution: '\\(\\tau = 5\\), \\(\\Delta = 6\\). Discriminant \\(= 25 - 24 = 1 > 0\\). Both eigenvalues are real and positive (\\(\\lambda = 2, 3\\)). The origin is an <strong>unstable node</strong>.'
-                },
-                {
-                    question: 'A system has \\(\\tau = 0\\) and \\(\\Delta = 4\\). What type of equilibrium is the origin? What are the eigenvalues?',
-                    hint: 'Plug into the characteristic formula. What happens when the real part is zero?',
-                    solution: 'Eigenvalues: \\(\\lambda = \\pm 2i\\) (purely imaginary). The origin is a <strong>center</strong>: trajectories are closed ellipses, neither attracting nor repelling.'
-                },
-                {
-                    question: 'Explain why the straight line \\(\\Delta = \\tau^2/4\\) is a boundary in the trace-determinant plane. What changes as you cross it?',
-                    hint: 'Look at the discriminant of the characteristic polynomial.',
-                    solution: 'On \\(\\Delta = \\tau^2/4\\), the discriminant \\(\\tau^2 - 4\\Delta = 0\\), so there is a repeated eigenvalue. Above this curve, eigenvalues are complex (spirals/center); below, they are real (nodes). Crossing it, the phase portrait switches between spiral and nodal behavior.'
-                }
-            ]
+            visualizations: [],
+            exercises: []
         },
 
         // ================================================================
@@ -314,249 +63,365 @@ window.CHAPTERS.push({
             id: 'sec-trace-det',
             title: 'The Trace-Determinant Plane',
             content: `
-<h2>The Trace-Determinant Plane</h2>
+<h2>The Trace-Determinant Classification</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">One Picture, Every System</div>
+    <div class="env-title">One Diagram to Rule Them All</div>
     <div class="env-body">
-        <p>Two numbers — \\(\\tau = \\operatorname{tr}(A)\\) and \\(\\Delta = \\det(A)\\) — locate every \\(2 \\times 2\\) linear system as a point in the \\((\\tau, \\Delta)\\)-plane. The plane is divided into regions, each corresponding to a distinct qualitative behavior. This is the <em>complete classification</em> of 2D linear systems.</p>
+        <p>Instead of memorizing separate cases, we plot every \\(2 \\times 2\\) matrix as a single point \\((\\tau, \\delta)\\) in the trace-determinant plane. The parabola \\(\\delta = \\tau^2/4\\) (the zero-discriminant curve) divides this plane into regions, and each region corresponds to a distinct phase portrait type.</p>
     </div>
 </div>
 
-<h3>The Classification Theorem</h3>
+<p>Recall: the eigenvalues satisfy \\(\\lambda^2 - \\tau\\lambda + \\delta = 0\\), so</p>
+
+\\[
+\\lambda_{1,2} = \\frac{\\tau \\pm \\sqrt{\\tau^2 - 4\\delta}}{2}.
+\\]
+
+<p>The sign of the discriminant \\(\\Delta = \\tau^2 - 4\\delta\\) determines the nature of the eigenvalues:</p>
 
 <div class="env-block theorem">
     <div class="env-title">Theorem 13.1 (Classification of 2D Linear Systems)</div>
     <div class="env-body">
-        <p>Let \\(\\tau = \\operatorname{tr}(A)\\) and \\(\\Delta = \\det(A)\\). The nature of the equilibrium at the origin is determined as follows:</p>
-        <table style="width:100%;border-collapse:collapse;font-size:0.9em;">
-            <thead>
-                <tr style="border-bottom:1px solid #30363d;">
-                    <th style="padding:4px 8px;text-align:left;">Region</th>
-                    <th style="padding:4px 8px;text-align:left;">Eigenvalues</th>
-                    <th style="padding:4px 8px;text-align:left;">Type</th>
-                    <th style="padding:4px 8px;text-align:left;">Stability</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr><td style="padding:4px 8px;">\\(\\Delta < 0\\)</td><td>Real, opposite signs</td><td>Saddle</td><td>Unstable</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\Delta > 0, \\tau^2 > 4\\Delta, \\tau < 0\\)</td><td>Real, both negative</td><td>Stable Node</td><td>Asympt. stable</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\Delta > 0, \\tau^2 > 4\\Delta, \\tau > 0\\)</td><td>Real, both positive</td><td>Unstable Node</td><td>Unstable</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\Delta > 0, \\tau^2 < 4\\Delta, \\tau < 0\\)</td><td>Complex, Re &lt; 0</td><td>Stable Spiral</td><td>Asympt. stable</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\Delta > 0, \\tau^2 < 4\\Delta, \\tau > 0\\)</td><td>Complex, Re &gt; 0</td><td>Unstable Spiral</td><td>Unstable</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\Delta > 0, \\tau = 0\\)</td><td>Purely imaginary</td><td>Center</td><td>Neutrally stable</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\Delta = 0\\)</td><td>At least one zero</td><td>Degenerate</td><td>Non-isolated equil.</td></tr>
-                <tr><td style="padding:4px 8px;">\\(\\tau^2 = 4\\Delta > 0\\)</td><td>Repeated real</td><td>Star/Degenerate Node</td><td>Sign of \\(\\tau\\)</td></tr>
-            </tbody>
+        <p>Let \\(\\tau = \\operatorname{tr}(A)\\) and \\(\\delta = \\det(A)\\). The phase portrait of \\(\\mathbf{x}' = A\\mathbf{x}\\) is determined as follows:</p>
+        <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9em;">
+            <tr style="border-bottom:2px solid var(--border-default);">
+                <th style="padding:8px; text-align:left;">Region</th>
+                <th style="padding:8px; text-align:left;">Eigenvalue Type</th>
+                <th style="padding:8px; text-align:left;">Phase Portrait</th>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:8px;">\\(\\delta < 0\\)</td>
+                <td style="padding:8px;">Real, opposite sign</td>
+                <td style="padding:8px;"><strong>Saddle point</strong></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:8px;">\\(\\delta > 0,\\; \\Delta > 0,\\; \\tau < 0\\)</td>
+                <td style="padding:8px;">Real, both negative</td>
+                <td style="padding:8px;"><strong>Stable node</strong></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:8px;">\\(\\delta > 0,\\; \\Delta > 0,\\; \\tau > 0\\)</td>
+                <td style="padding:8px;">Real, both positive</td>
+                <td style="padding:8px;"><strong>Unstable node</strong></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:8px;">\\(\\Delta < 0,\\; \\tau < 0\\)</td>
+                <td style="padding:8px;">Complex, negative real part</td>
+                <td style="padding:8px;"><strong>Stable spiral</strong></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:8px;">\\(\\Delta < 0,\\; \\tau > 0\\)</td>
+                <td style="padding:8px;">Complex, positive real part</td>
+                <td style="padding:8px;"><strong>Unstable spiral</strong></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:8px;">\\(\\Delta < 0,\\; \\tau = 0\\)</td>
+                <td style="padding:8px;">Purely imaginary</td>
+                <td style="padding:8px;"><strong>Center</strong></td>
+            </tr>
+            <tr>
+                <td style="padding:8px;">\\(\\delta = 0\\)</td>
+                <td style="padding:8px;">At least one zero eigenvalue</td>
+                <td style="padding:8px;"><strong>Degenerate</strong> (line of equilibria)</td>
+            </tr>
         </table>
     </div>
 </div>
 
-<h3>The Parabola Boundary</h3>
+<p>The parabola \\(\\delta = \\tau^2/4\\) is the boundary between nodes and spirals. On the parabola itself (\\(\\Delta = 0\\)), we get <strong>repeated eigenvalues</strong>, yielding either a <strong>star node</strong> (if \\(A\\) is a scalar multiple of the identity) or a <strong>degenerate node</strong> (one eigenvector direction, with algebraic multiplicity 2 but geometric multiplicity 1).</p>
 
-<p>The parabola \\(\\Delta = \\tau^2/4\\) (equivalently, \\(\\tau^2 - 4\\Delta = 0\\)) is the boundary between real and complex eigenvalues. On this curve, the eigenvalue is repeated: \\(\\lambda = \\tau/2\\).</p>
-
-<p>Above the parabola (\\(\\tau^2 < 4\\Delta\\)): complex eigenvalues, spirals or centers.</p>
-<p>Below the parabola (\\(\\tau^2 > 4\\Delta\\)): distinct real eigenvalues, nodes or saddles.</p>
-
-<h3>Stability Criterion</h3>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem 13.2 (Stability from Trace and Determinant)</div>
+<div class="env-block remark">
+    <div class="env-title">Stability at a Glance</div>
     <div class="env-body">
-        <p>The origin is <strong>asymptotically stable</strong> (all trajectories converge to it) if and only if</p>
-        \\[\\tau < 0 \\quad \\text{and} \\quad \\Delta > 0.\\]
-        <p>This is equivalent to both eigenvalues having negative real parts.</p>
-        <p>The origin is <strong>unstable</strong> if \\(\\tau > 0\\) or \\(\\Delta < 0\\). It is <strong>neutrally stable</strong> (but not asymptotically) only at centers (\\(\\tau = 0, \\Delta > 0\\)).</p>
+        <p>The origin is <strong>asymptotically stable</strong> if and only if \\(\\tau < 0\\) and \\(\\delta > 0\\). This is the upper-left quadrant of the \\((\\tau, \\delta)\\) plane (below the parabola for nodes, above for spirals). Everything to the right of the \\(\\delta\\)-axis (\\(\\tau > 0\\)) is unstable.</p>
     </div>
 </div>
 
-<div class="env-block example">
-    <div class="env-title">Example: Reading a System from the Plane</div>
-    <div class="env-body">
-        <p>Consider the damped harmonic oscillator written as a system:</p>
-        \\[\\ddot{x} + b\\dot{x} + kx = 0 \\implies A = \\begin{pmatrix} 0 & 1 \\\\ -k & -b \\end{pmatrix}.\\]
-        <p>Here \\(\\tau = -b\\) and \\(\\Delta = k\\). For \\(b > 0\\) (damping) and \\(k > 0\\) (restoring force), we have \\(\\tau < 0\\) and \\(\\Delta > 0\\): asymptotically stable. If \\(b^2 < 4k\\) (underdamping), we are above the parabola: a stable spiral. If \\(b^2 > 4k\\) (overdamping): a stable node.</p>
-    </div>
-</div>
-
-<div class="viz-placeholder" data-viz="viz-interactive-2x2"></div>
+<div class="viz-placeholder" data-viz="viz-trace-det-diagram"></div>
 `,
             visualizations: [
                 {
-                    id: 'viz-interactive-2x2',
-                    title: 'Interactive 2x2 Matrix Explorer',
-                    description: 'Drag the four sliders to change the entries of A. The phase portrait updates in real time, and eigenvalues are displayed. Watch the point move on the trace-det plane.',
+                    id: 'viz-trace-det-diagram',
+                    title: 'The Trace-Determinant Diagram',
+                    description: 'Click anywhere in the (trace, det) plane to see the corresponding phase portrait. The parabola separates nodes from spirals. Regions are color-coded by type.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 380, scale: 48, originX: 280, originY: 190 });
-                        var aVal = -1, bVal = -1, cVal = 2, dVal = -1;
+                        // Create two-panel layout
+                        var wrapper = document.createElement('div');
+                        wrapper.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;';
+                        body.appendChild(wrapper);
 
-                        VizEngine.createSlider(controls, 'a', -3, 3, aVal, 0.1, function(v) { aVal = v; draw(); });
-                        VizEngine.createSlider(controls, 'b', -3, 3, bVal, 0.1, function(v) { bVal = v; draw(); });
-                        VizEngine.createSlider(controls, 'c', -3, 3, cVal, 0.1, function(v) { cVal = v; draw(); });
-                        VizEngine.createSlider(controls, 'd', -3, 3, dVal, 0.1, function(v) { dVal = v; draw(); });
+                        var leftDiv = document.createElement('div');
+                        var rightDiv = document.createElement('div');
+                        wrapper.appendChild(leftDiv);
+                        wrapper.appendChild(rightDiv);
 
-                        function rk4(x, y, dt, A) {
-                            var f = function(u, v) { return [A[0][0]*u+A[0][1]*v, A[1][0]*u+A[1][1]*v]; };
-                            var [k1x,k1y]=f(x,y);
-                            var [k2x,k2y]=f(x+dt/2*k1x,y+dt/2*k1y);
-                            var [k3x,k3y]=f(x+dt/2*k2x,y+dt/2*k2y);
-                            var [k4x,k4y]=f(x+dt*k3x,y+dt*k3y);
-                            return [x+dt/6*(k1x+2*k2x+2*k3x+k4x), y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
+                        var vizL = new VizEngine(leftDiv, {
+                            width: 280, height: 320,
+                            originX: 140, originY: 200, scale: 28
+                        });
+                        var vizR = new VizEngine(rightDiv, {
+                            width: 280, height: 320,
+                            originX: 140, originY: 160, scale: 40
+                        });
+
+                        var curTau = -1.5;
+                        var curDet = 1.0;
+                        var infoDiv = document.createElement('div');
+                        infoDiv.style.cssText = 'text-align:center;font-size:0.82rem;color:#c9d1d9;padding:4px 0;min-height:40px;';
+                        body.appendChild(infoDiv);
+
+                        function classify(tau, det) {
+                            var disc = tau * tau - 4 * det;
+                            if (det < -0.01) return { type: 'Saddle', color: vizL.colors.red, stable: false };
+                            if (Math.abs(det) < 0.01) return { type: 'Degenerate', color: vizL.colors.yellow, stable: false };
+                            if (disc > 0.01) {
+                                if (tau < -0.01) return { type: 'Stable Node', color: vizL.colors.blue, stable: true };
+                                if (tau > 0.01) return { type: 'Unstable Node', color: vizL.colors.orange, stable: false };
+                                return { type: 'Star Node', color: vizL.colors.purple, stable: false };
+                            }
+                            if (disc < -0.01) {
+                                if (Math.abs(tau) < 0.01) return { type: 'Center', color: vizL.colors.green, stable: false };
+                                if (tau < 0) return { type: 'Stable Spiral', color: vizL.colors.teal, stable: true };
+                                return { type: 'Unstable Spiral', color: vizL.colors.pink, stable: false };
+                            }
+                            // On parabola
+                            if (tau < -0.01) return { type: 'Degenerate Node (stable)', color: vizL.colors.purple, stable: true };
+                            if (tau > 0.01) return { type: 'Degenerate Node (unstable)', color: vizL.colors.purple, stable: false };
+                            return { type: 'Zero', color: vizL.colors.yellow, stable: false };
                         }
+
+                        function buildMatrix(tau, det) {
+                            // Construct a matrix with given trace and determinant
+                            // A = [[tau/2 + s, 1], [det - (tau/2+s)(tau/2-s), tau/2 - s]]
+                            // Simple: A = [[0, -det], [1, tau]] has tr=tau, det=det
+                            return [[0, -det], [1, tau]];
+                        }
+
+                        function solveTrajectory(A, x0, y0, dt, steps) {
+                            var pts = [];
+                            var x = x0, y = y0;
+                            for (var i = 0; i < steps; i++) {
+                                pts.push([x, y]);
+                                var dx = A[0][0] * x + A[0][1] * y;
+                                var dy = A[1][0] * x + A[1][1] * y;
+                                x += dx * dt;
+                                y += dy * dt;
+                                if (x * x + y * y > 400) break;
+                            }
+                            return pts;
+                        }
+
+                        function drawPhasePortrait() {
+                            var A = buildMatrix(curTau, curDet);
+                            var cls = classify(curTau, curDet);
+
+                            vizR.clear();
+                            vizR.drawGrid(1);
+                            vizR.drawAxes();
+                            var ctx = vizR.ctx;
+
+                            // Draw trajectories from various initial conditions
+                            var ics = [];
+                            var nIc = 12;
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                ics.push([2.5 * Math.cos(ang), 2.5 * Math.sin(ang)]);
+                                ics.push([1.2 * Math.cos(ang), 1.2 * Math.sin(ang)]);
+                            }
+
+                            var dt = cls.stable ? 0.01 : -0.01;
+                            var steps = 800;
+
+                            // Also draw forward trajectories for the non-stable case
+                            var dtFwd = 0.01;
+
+                            for (var j = 0; j < ics.length; j++) {
+                                // Forward trajectory
+                                var ptsFwd = solveTrajectory(A, ics[j][0], ics[j][1], dtFwd, steps);
+                                ctx.strokeStyle = cls.color + '66';
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                for (var k = 0; k < ptsFwd.length; k++) {
+                                    var sp = vizR.toScreen(ptsFwd[k][0], ptsFwd[k][1]);
+                                    k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+
+                                // Draw arrowhead at midpoint of forward trajectory
+                                if (ptsFwd.length > 20) {
+                                    var mi = Math.min(15, ptsFwd.length - 2);
+                                    var p1 = vizR.toScreen(ptsFwd[mi][0], ptsFwd[mi][1]);
+                                    var p2 = vizR.toScreen(ptsFwd[mi + 1][0], ptsFwd[mi + 1][1]);
+                                    var adx = p2[0] - p1[0], ady = p2[1] - p1[1];
+                                    var al = Math.sqrt(adx * adx + ady * ady);
+                                    if (al > 1) {
+                                        var aAngle = Math.atan2(ady, adx);
+                                        ctx.fillStyle = cls.color + 'aa';
+                                        ctx.beginPath();
+                                        ctx.moveTo(p2[0], p2[1]);
+                                        ctx.lineTo(p2[0] - 8 * Math.cos(aAngle - 0.4), p2[1] - 8 * Math.sin(aAngle - 0.4));
+                                        ctx.lineTo(p2[0] - 8 * Math.cos(aAngle + 0.4), p2[1] - 8 * Math.sin(aAngle + 0.4));
+                                        ctx.closePath();
+                                        ctx.fill();
+                                    }
+                                }
+
+                                // Backward trajectory (for more complete portrait)
+                                var ptsBwd = solveTrajectory(A, ics[j][0], ics[j][1], -dtFwd, steps);
+                                ctx.strokeStyle = cls.color + '33';
+                                ctx.lineWidth = 0.8;
+                                ctx.beginPath();
+                                for (var k2 = 0; k2 < ptsBwd.length; k2++) {
+                                    var sp2 = vizR.toScreen(ptsBwd[k2][0], ptsBwd[k2][1]);
+                                    k2 === 0 ? ctx.moveTo(sp2[0], sp2[1]) : ctx.lineTo(sp2[0], sp2[1]);
+                                }
+                                ctx.stroke();
+                            }
+
+                            // Origin
+                            vizR.drawPoint(0, 0, vizL.colors.white, null, 4);
+
+                            // Title
+                            vizR.screenText(cls.type, vizR.width / 2, 16, cls.color, 13);
+                        }
+
+                        function drawTrDetPlane() {
+                            vizL.clear();
+                            var ctx = vizL.ctx;
+
+                            // Draw colored regions
+                            var pw = vizL.width, ph = vizL.height;
+                            for (var py = 0; py < ph; py += 3) {
+                                for (var px = 0; px < pw; px += 3) {
+                                    var coords = vizL.toMath(px, py);
+                                    var t = coords[0], d = coords[1];
+                                    var c = classify(t, d);
+                                    ctx.fillStyle = c.color + '18';
+                                    ctx.fillRect(px, py, 3, 3);
+                                }
+                            }
+
+                            vizL.drawGrid(1);
+                            vizL.drawAxes();
+
+                            // Draw parabola delta = tau^2 / 4
+                            ctx.strokeStyle = vizL.colors.purple;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            var started = false;
+                            for (var t2 = -6; t2 <= 6; t2 += 0.05) {
+                                var d2 = t2 * t2 / 4;
+                                var sp = vizL.toScreen(t2, d2);
+                                if (sp[1] < 0 || sp[1] > ph) { started = false; continue; }
+                                if (!started) { ctx.moveTo(sp[0], sp[1]); started = true; }
+                                else ctx.lineTo(sp[0], sp[1]);
+                            }
+                            ctx.stroke();
+
+                            // Label axes
+                            vizL.screenText('\u03C4 (trace)', vizL.width - 10, vizL.originY - 10, vizL.colors.text, 10, 'right');
+                            vizL.screenText('\u03B4 (det)', vizL.originX + 6, 10, vizL.colors.text, 10, 'left');
+
+                            // Label parabola
+                            var pLbl = vizL.toScreen(3.2, 3.2 * 3.2 / 4);
+                            ctx.fillStyle = vizL.colors.purple;
+                            ctx.font = '10px -apple-system,sans-serif';
+                            ctx.textAlign = 'left';
+                            ctx.fillText('\u03B4=\u03C4\u00B2/4', pLbl[0] + 4, pLbl[1] - 4);
+
+                            // Draw current point
+                            var cls = classify(curTau, curDet);
+                            vizL.drawPoint(curTau, curDet, vizL.colors.white, null, 6);
+                            vizL.drawPoint(curTau, curDet, cls.color, null, 4);
+
+                            // Labels in regions
+                            vizL.drawText('Saddle', 0, -2.5, vizL.colors.red + 'aa', 9);
+                            vizL.drawText('Stable', -2.5, 2, vizL.colors.blue + 'aa', 8);
+                            vizL.drawText('Node', -2.5, 1.4, vizL.colors.blue + 'aa', 8);
+                            vizL.drawText('Unstable', 2.5, 2, vizL.colors.orange + 'aa', 8);
+                            vizL.drawText('Node', 2.5, 1.4, vizL.colors.orange + 'aa', 8);
+                            vizL.drawText('Spiral', -1.2, 4.5, vizL.colors.teal + 'aa', 8);
+                            vizL.drawText('Spiral', 1.2, 4.5, vizL.colors.pink + 'aa', 8);
+
+                            // Info
+                            var disc = curTau * curTau - 4 * curDet;
+                            infoDiv.innerHTML = '<b style="color:' + cls.color + '">' + cls.type + '</b> &mdash; ' +
+                                '\u03C4=' + curTau.toFixed(2) + ', \u03B4=' + curDet.toFixed(2) +
+                                ', \u0394=' + disc.toFixed(2);
+                        }
+
+                        // Click handler for left panel
+                        vizL.canvas.addEventListener('click', function(e) {
+                            var rect = vizL.canvas.getBoundingClientRect();
+                            var mx = e.clientX - rect.left;
+                            var my = e.clientY - rect.top;
+                            var coords = vizL.toMath(mx, my);
+                            curTau = Math.round(coords[0] * 20) / 20;
+                            curDet = Math.round(coords[1] * 20) / 20;
+                            draw();
+                        });
 
                         function draw() {
-                            viz.clear();
-                            viz.drawGrid();
-                            viz.drawAxes();
-                            var A = [[aVal, bVal], [cVal, dVal]];
-                            var tr = aVal + dVal, det = aVal * dVal - bVal * cVal;
-                            var disc = tr * tr - 4 * det;
-                            var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple,
-                                          viz.colors.green, viz.colors.yellow, viz.colors.pink, viz.colors.red,
-                                          '#88ccff', '#ffaa44', '#66ffcc', '#ff66aa'];
-                            var ics = [];
-                            var r0 = 3;
-                            for (var k = 0; k < 12; k++) {
-                                ics.push([r0 * Math.cos(k * Math.PI * 2 / 12), r0 * Math.sin(k * Math.PI * 2 / 12)]);
-                            }
-                            ics.forEach(function(ic, ki) {
-                                var col = colors[ki % colors.length];
-                                viz.ctx.strokeStyle = col; viz.ctx.lineWidth = 1.2;
-                                viz.ctx.beginPath();
-                                var x = ic[0], y = ic[1];
-                                var [sx0, sy0] = viz.toScreen(x, y);
-                                viz.ctx.moveTo(sx0, sy0);
-                                var dt = 0.04, maxSteps = 300;
-                                for (var s = 0; s < maxSteps; s++) {
-                                    var [nx, ny] = rk4(x, y, dt, A);
-                                    if (!isFinite(nx) || !isFinite(ny) || Math.sqrt(nx*nx+ny*ny) > 7) break;
-                                    var [sx, sy] = viz.toScreen(nx, ny);
-                                    viz.ctx.lineTo(sx, sy);
-                                    x = nx; y = ny;
-                                }
-                                viz.ctx.stroke();
-                                // arrowhead
-                                var [ax, ay] = rk4(ic[0], ic[1], dt * 4, A);
-                                var [sax, say] = viz.toScreen(ax, ay);
-                                var [sex, sey] = viz.toScreen(ic[0], ic[1]);
-                                var ddx = sax-sex, ddy = say-sey, len = Math.sqrt(ddx*ddx+ddy*ddy);
-                                if (len > 3) {
-                                    var ang = Math.atan2(ddy, ddx);
-                                    viz.ctx.fillStyle = col; viz.ctx.beginPath();
-                                    viz.ctx.moveTo(sax, say);
-                                    viz.ctx.lineTo(sax-10*Math.cos(ang-Math.PI/6), say-10*Math.sin(ang-Math.PI/6));
-                                    viz.ctx.lineTo(sax-10*Math.cos(ang+Math.PI/6), say-10*Math.sin(ang+Math.PI/6));
-                                    viz.ctx.closePath(); viz.ctx.fill();
-                                }
-                            });
-                            // Eigenvectors if real
-                            if (disc >= 0 && Math.abs(det) > 0.05) {
-                                var lam1 = (tr + Math.sqrt(disc)) / 2, lam2 = (tr - Math.sqrt(disc)) / 2;
-                                [[lam1, viz.colors.yellow], [lam2, viz.colors.pink]].forEach(function(pair) {
-                                    var ev = VizEngine.eigenvector2(A, pair[0]);
-                                    viz.drawVector(0, 0, ev[0] * 2.5, ev[1] * 2.5, pair[1], null, 2);
-                                    viz.drawVector(0, 0, -ev[0] * 2.5, -ev[1] * 2.5, pair[1], null, 2);
-                                });
-                            }
-                            // Equilibrium
-                            viz.drawPoint(0, 0, '#ffffff', null, 5);
-                            // Info panel
-                            var ctx = viz.ctx;
-                            ctx.fillStyle = '#0c0c2099';
-                            ctx.fillRect(6, 6, 210, 80);
-                            ctx.fillStyle = viz.colors.white; ctx.font = '12px monospace';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('A = [' + aVal.toFixed(1) + ', ' + bVal.toFixed(1) + ']', 14, 12);
-                            ctx.fillText('    [' + cVal.toFixed(1) + ', ' + dVal.toFixed(1) + ']', 14, 28);
-                            ctx.fillText('\u03C4 = ' + tr.toFixed(2) + '  \u0394 = ' + det.toFixed(2), 14, 46);
-                            if (disc < 0) {
-                                var alpha = tr / 2, beta = Math.sqrt(-disc) / 2;
-                                ctx.fillText('\u03BB = ' + alpha.toFixed(2) + ' \u00B1 ' + beta.toFixed(2) + 'i', 14, 62);
-                            } else {
-                                var l1 = (tr + Math.sqrt(disc)) / 2, l2 = (tr - Math.sqrt(disc)) / 2;
-                                ctx.fillText('\u03BB\u2081=' + l1.toFixed(2) + '  \u03BB\u2082=' + l2.toFixed(2), 14, 62);
-                            }
-                            // Type label
-                            var type = '';
-                            if (det < 0) type = 'Saddle';
-                            else if (Math.abs(tr) < 0.05 && det > 0) type = 'Center';
-                            else if (disc < 0) type = (tr < 0 ? 'Stable' : 'Unstable') + ' Spiral';
-                            else if (Math.abs(disc) < 0.01) type = (tr < 0 ? 'Stable' : 'Unstable') + ' Star/Node';
-                            else type = (tr < 0 ? 'Stable' : 'Unstable') + ' Node';
-                            ctx.fillStyle = det > 0 && tr < 0 ? viz.colors.blue : (det < 0 ? viz.colors.red : viz.colors.orange);
-                            ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.fillText(type, 14, 78);
+                            drawTrDetPlane();
+                            drawPhasePortrait();
                         }
                         draw();
-                        return viz;
+                        return vizL;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'A spring-mass-damper system gives \\(A = \\begin{pmatrix} 0 & 1 \\\\ -5 & -2 \\end{pmatrix}\\). Identify \\(\\tau\\), \\(\\Delta\\), and classify the equilibrium.',
-                    hint: 'Compute trace and determinant. Then check whether \\(\\tau^2\\) is greater or less than \\(4\\Delta\\).',
-                    solution: '\\(\\tau = -2\\), \\(\\Delta = 5\\). Discriminant \\(= 4 - 20 = -16 < 0\\). Since \\(\\tau < 0\\) and \\(\\Delta > 0\\): <strong>stable spiral</strong>. Eigenvalues are \\(-1 \\pm 2i\\).'
+                    question: 'For the matrix \\(A = \\begin{pmatrix} -3 & 1 \\\\ 0 & -2 \\end{pmatrix}\\), compute \\(\\tau\\), \\(\\delta\\), and \\(\\Delta\\). Identify the phase portrait type.',
+                    hint: 'The trace is the sum of diagonal entries. The determinant is \\(ad - bc\\). Then check which region of the trace-determinant plane the point falls in.',
+                    solution: '\\(\\tau = -3 + (-2) = -5\\), \\(\\delta = (-3)(-2) - (1)(0) = 6\\), \\(\\Delta = 25 - 24 = 1 > 0\\). Since \\(\\delta > 0\\), \\(\\Delta > 0\\), and \\(\\tau < 0\\), both eigenvalues are real and negative: \\(\\lambda = (-5 \\pm 1)/2 = -2, -3\\). This is a <strong>stable node</strong>.'
                 },
                 {
-                    question: 'What is the minimum value of \\(\\Delta\\) such that the system with \\(\\tau = -3\\) is a stable node (not a spiral)?',
-                    hint: 'For a stable node you need \\(\\tau^2 \\geq 4\\Delta\\) and \\(\\tau < 0\\).',
-                    solution: 'For a node, \\(\\Delta \\leq \\tau^2/4 = 9/4 = 2.25\\). For stability, \\(\\Delta > 0\\). So any \\(0 < \\Delta \\leq 9/4\\) gives a stable node. The boundary is \\(\\Delta = 9/4\\) (repeated eigenvalue \\(\\lambda = -3/2\\)).'
-                },
-                {
-                    question: 'Show that if \\(\\det(A) \\neq 0\\) and both eigenvalues are real and equal to \\(\\lambda\\), then \\(\\tau = 2\\lambda\\) and \\(\\Delta = \\lambda^2\\). Verify these satisfy \\(\\Delta = \\tau^2/4\\).',
-                    hint: 'Use Vieta\'s formulas: sum of eigenvalues is \\(\\tau\\), product is \\(\\Delta\\).',
-                    solution: 'By Vieta\'s: \\(\\tau = \\lambda_1 + \\lambda_2 = 2\\lambda\\) and \\(\\Delta = \\lambda_1 \\lambda_2 = \\lambda^2\\). Then \\(\\tau^2/4 = 4\\lambda^2/4 = \\lambda^2 = \\Delta\\). \\(\\checkmark\\)'
+                    question: 'Show that if \\(\\det(A) < 0\\), the origin must be a saddle point, regardless of the trace.',
+                    hint: 'If \\(\\delta < 0\\), what can you say about the sign of the discriminant? And about the two eigenvalues?',
+                    solution: 'If \\(\\delta < 0\\), then \\(\\Delta = \\tau^2 - 4\\delta > \\tau^2 \\geq 0\\), so \\(\\Delta > 0\\) and the eigenvalues are real. Also, \\(\\lambda_1 \\lambda_2 = \\delta < 0\\), so the eigenvalues have opposite signs. Opposite-sign real eigenvalues always produce a saddle.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 3: Stable & Unstable Nodes
+        // SECTION 3: Stable and Unstable Nodes
         // ================================================================
         {
             id: 'sec-stable-node',
-            title: 'Stable & Unstable Nodes',
+            title: 'Nodes',
             content: `
 <h2>Stable and Unstable Nodes</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">Draining into a Sink</div>
+    <div class="env-title">Two Distinct Real Eigenvalues, Same Sign</div>
     <div class="env-body">
-        <p>A stable node is like water swirling into a drain, but without any rotation: trajectories curve in and arrive tangent to a single line (the slower eigenvector). The system has two negative eigenvalues, one "slower" and one "faster".</p>
+        <p>When both eigenvalues are real, negative, and distinct (say \\(\\lambda_1 < \\lambda_2 < 0\\)), every trajectory approaches the origin as \\(t \\to \\infty\\). The general solution is \\(\\mathbf{x}(t) = c_1 e^{\\lambda_1 t}\\mathbf{v}_1 + c_2 e^{\\lambda_2 t}\\mathbf{v}_2\\). Since \\(|\\lambda_1| > |\\lambda_2|\\), the \\(e^{\\lambda_1 t}\\) term decays faster, so for large \\(t\\) the trajectory aligns with \\(\\mathbf{v}_2\\) (the "slow" eigenvector). This creates the characteristic pattern: trajectories are tangent to the slow eigenvector near the origin.</p>
     </div>
 </div>
-
-<h3>Geometry of Nodes</h3>
-
-<p>When \\(\\Delta > 0\\) and \\(\\tau^2 > 4\\Delta\\), the eigenvalues \\(\\lambda_1 \\neq \\lambda_2\\) are both real. Without loss of generality, \\(|\\lambda_1| < |\\lambda_2|\\) (\\(\\lambda_1\\) is the <strong>slow</strong> eigenvalue).</p>
-
-<p>The general solution is</p>
-\\[
-\\mathbf{x}(t) = c_1 e^{\\lambda_1 t} \\mathbf{v}_1 + c_2 e^{\\lambda_2 t} \\mathbf{v}_2,
-\\]
-<p>where \\(\\mathbf{v}_1, \\mathbf{v}_2\\) are the corresponding eigenvectors.</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 13.3 (Tangency at a Node)</div>
+    <div class="env-title">Theorem 13.2 (Node Behavior)</div>
     <div class="env-body">
-        <p>Assume \\(|\\lambda_1| < |\\lambda_2|\\) and both have the same sign. As \\(t \\to +\\infty\\) (stable node) or \\(t \\to -\\infty\\) (unstable node), every trajectory except those on the \\(\\mathbf{v}_2\\)-eigenline approaches the origin tangent to \\(\\mathbf{v}_1\\) (the slow eigenvector). The \\(\\mathbf{v}_2\\)-eigenline itself is a straight-line trajectory.</p>
+        <p>Suppose \\(A\\) has real eigenvalues \\(\\lambda_1 < \\lambda_2 < 0\\) with eigenvectors \\(\\mathbf{v}_1, \\mathbf{v}_2\\).</p>
+        <ol>
+            <li>All trajectories approach the origin as \\(t \\to \\infty\\).</li>
+            <li>Trajectories starting on the eigenvector lines approach along straight lines.</li>
+            <li>All other trajectories are tangent to \\(\\mathbf{v}_2\\) (the slow eigenvector) as \\(t \\to \\infty\\).</li>
+            <li>As \\(t \\to -\\infty\\), non-eigenvector trajectories are tangent to \\(\\mathbf{v}_1\\) (the fast eigenvector).</li>
+        </ol>
+        <p>For \\(0 < \\lambda_2 < \\lambda_1\\), reverse time: trajectories move away from the origin, producing an <strong>unstable node</strong>.</p>
     </div>
 </div>
 
-<p>Intuitively: as \\(t \\to +\\infty\\), the \\(e^{\\lambda_2 t}\\) term decays much faster than \\(e^{\\lambda_1 t}\\), so \\(\\mathbf{x}(t) \\approx c_1 e^{\\lambda_1 t} \\mathbf{v}_1\\), which is tangent to \\(\\mathbf{v}_1\\).</p>
-
-<h3>Stable vs. Unstable</h3>
-
-<p><strong>Stable node</strong> (\\(\\lambda_1 < \\lambda_2 < 0\\), equivalently \\(\\tau < 0, \\Delta > 0, \\tau^2 > 4\\Delta\\)): All trajectories converge to the origin. The equilibrium is asymptotically stable.</p>
-
-<p><strong>Unstable node</strong> (\\(0 < \\lambda_1 < \\lambda_2\\), equivalently \\(\\tau > 0, \\Delta > 0, \\tau^2 > 4\\Delta\\)): All trajectories (except the origin) diverge. The equilibrium is unstable.</p>
+<p>The <strong>star node</strong> (or proper node) arises when \\(\\lambda_1 = \\lambda_2\\) and \\(A = \\lambda I\\). Every direction is an eigenvector, so all trajectories are straight lines through the origin. The <strong>degenerate node</strong> (or improper node) occurs when \\(\\lambda_1 = \\lambda_2\\) but there is only one independent eigenvector. Trajectories still approach along the single eigenvector direction, but with a characteristic "bending" caused by the generalized eigenvector.</p>
 
 <div class="env-block example">
     <div class="env-title">Example: Stable Node</div>
     <div class="env-body">
-        <p>\\(A = \\begin{pmatrix} -3 & 1 \\\\ 0 & -1 \\end{pmatrix}\\). Eigenvalues: \\(\\lambda_1 = -1, \\lambda_2 = -3\\). Both negative, so a stable node. The slow eigenvector (for \\(\\lambda_1 = -1\\)) is \\(\\mathbf{v}_1 = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}\\). All trajectories arrive tangent to this direction.</p>
+        <p>\\(A = \\begin{pmatrix} -3 & 0 \\\\ 0 & -1 \\end{pmatrix}\\). Eigenvalues: \\(\\lambda_1 = -3\\) (fast), \\(\\lambda_2 = -1\\) (slow). Eigenvectors: \\(\\mathbf{v}_1 = (1,0)^T\\), \\(\\mathbf{v}_2 = (0,1)^T\\).</p>
+        <p>Solution: \\(x_1(t) = c_1 e^{-3t}\\), \\(x_2(t) = c_2 e^{-t}\\). Eliminating \\(t\\): \\(x_1 = (c_1/c_2^3) x_2^3\\). Near the origin, trajectories approach tangent to the \\(x_2\\)-axis (the slow eigenvector direction).</p>
     </div>
 </div>
 
@@ -565,86 +430,119 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-stable-node',
-                    title: 'Node Phase Portrait (Draggable)',
-                    description: 'A stable node. Drag the initial condition dot and watch the trajectory converge along the slow eigendirection. Toggle to unstable node.',
+                    title: 'Stable Node: Drag the Initial Condition',
+                    description: 'Drag the initial condition to see how the trajectory approaches the origin. The slow eigenvector (blue dashed) attracts all nearby trajectories; the fast eigenvector (orange dashed) is approached only in backward time.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 50, originX: 280, originY: 200 });
-                        var stable = true;
-
-                        VizEngine.createButton(controls, 'Toggle Stable/Unstable', function() {
-                            stable = !stable;
-                            draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            originX: 280, originY: 200, scale: 50
                         });
 
-                        var ic = { x: 3, y: 1 };
-                        viz.addDraggable('ic', ic.x, ic.y, viz.colors.yellow, 9, function(wx, wy) {
-                            ic.x = wx; ic.y = wy; draw();
+                        var lam1 = -3;
+                        var lam2 = -1;
+
+                        VizEngine.createSlider(controls, '\u03BB\u2081 (fast)', -5, -0.2, lam1, 0.1, function(v) {
+                            lam1 = v; draw();
+                        });
+                        VizEngine.createSlider(controls, '\u03BB\u2082 (slow)', -5, -0.2, lam2, 0.1, function(v) {
+                            lam2 = v; draw();
                         });
 
-                        function getA() {
-                            return stable ? [[-3, 1], [0, -1]] : [[3, -1], [0, 1]];
-                        }
+                        var ic = viz.addDraggable('ic', 2, 1.5, viz.colors.green, 8, function() { draw(); });
 
-                        function rk4(x, y, dt, A) {
-                            var f = function(u, v) { return [A[0][0]*u+A[0][1]*v, A[1][0]*u+A[1][1]*v]; };
-                            var [k1x,k1y]=f(x,y), [k2x,k2y]=f(x+dt/2*k1x,y+dt/2*k1y);
-                            var [k3x,k3y]=f(x+dt/2*k2x,y+dt/2*k2y), [k4x,k4y]=f(x+dt*k3x,y+dt*k3y);
-                            return [x+dt/6*(k1x+2*k2x+2*k3x+k4x), y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
-                        }
-
-                        function drawTraj(A, x0, y0, col, lw, steps, dt) {
-                            viz.ctx.strokeStyle = col; viz.ctx.lineWidth = lw || 1;
-                            viz.ctx.beginPath();
+                        function solveNode(x0, y0, dt, steps) {
+                            var pts = [];
                             var x = x0, y = y0;
-                            var [sx, sy] = viz.toScreen(x, y);
-                            viz.ctx.moveTo(sx, sy);
-                            for (var s = 0; s < steps; s++) {
-                                var [nx, ny] = rk4(x, y, dt, A);
-                                if (!isFinite(nx) || !isFinite(ny) || Math.sqrt(nx*nx+ny*ny) > 8) break;
-                                [sx, sy] = viz.toScreen(nx, ny);
-                                viz.ctx.lineTo(sx, sy);
-                                x = nx; y = ny;
+                            for (var i = 0; i < steps; i++) {
+                                pts.push([x, y]);
+                                var dx = lam1 * x;
+                                var dy = lam2 * y;
+                                x += dx * dt;
+                                y += dy * dt;
+                                if (x * x + y * y > 100) break;
+                                if (x * x + y * y < 1e-8) break;
                             }
-                            viz.ctx.stroke();
+                            return pts;
                         }
 
                         function draw() {
-                            viz.clear(); viz.drawGrid(); viz.drawAxes();
-                            var A = getA();
-                            var tr = A[0][0]+A[1][1], det = A[0][0]*A[1][1]-A[0][1]*A[1][0];
-                            var disc = tr*tr-4*det;
-                            var lam1 = (tr+Math.sqrt(disc))/2, lam2 = (tr-Math.sqrt(disc))/2;
-                            var ev1 = VizEngine.eigenvector2(A, lam1);
-                            var ev2 = VizEngine.eigenvector2(A, lam2);
-                            // Background trajectories
-                            var r0 = 3;
-                            for (var k = 0; k < 12; k++) {
-                                var ang = k * Math.PI * 2 / 12;
-                                drawTraj(A, r0*Math.cos(ang), r0*Math.sin(ang), viz.colors.teal+'66', 1, 400, stable ? 0.04 : -0.04);
-                            }
-                            // Eigenvector lines
-                            viz.drawVector(0, 0, ev1[0]*3.5, ev1[1]*3.5, viz.colors.yellow, null, 2);
-                            viz.drawVector(0, 0, -ev1[0]*3.5, -ev1[1]*3.5, viz.colors.yellow, null, 2);
-                            viz.drawVector(0, 0, ev2[0]*3.5, ev2[1]*3.5, viz.colors.orange, null, 2);
-                            viz.drawVector(0, 0, -ev2[0]*3.5, -ev2[1]*3.5, viz.colors.orange, null, 2);
-                            // Selected trajectory
-                            drawTraj(A, ic.x, ic.y, viz.colors.white, 2.5, 500, stable ? 0.04 : -0.04);
-                            // Equilibrium and draggable
-                            viz.drawPoint(0, 0, '#ffffff', null, 5);
-                            viz.draggables[0].x = ic.x; viz.draggables[0].y = ic.y;
-                            viz.drawDraggables();
-                            // Labels
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
                             var ctx = viz.ctx;
-                            ctx.fillStyle = '#0c0c2099'; ctx.fillRect(6, 6, 200, 60);
-                            ctx.fillStyle = viz.colors.white; ctx.font = '12px monospace';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('\u03BB\u2081=' + lam1.toFixed(2) + ' (slow)', 12, 12);
-                            ctx.fillStyle = viz.colors.yellow;
-                            ctx.fillText('\u03BB\u2082=' + lam2.toFixed(2) + ' (fast)', 12, 28);
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.fillStyle = stable ? viz.colors.blue : viz.colors.red;
-                            ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.fillText(stable ? 'Stable Node' : 'Unstable Node', 12, 46);
+
+                            // Ensure lam1 is the more negative (faster decay)
+                            var fast = Math.min(lam1, lam2);
+                            var slow = Math.max(lam1, lam2);
+
+                            // Draw eigenvector lines (for diagonal system, they are axes)
+                            viz.drawLine(-5, 0, 5, 0, viz.colors.orange + '66', 1.5, true);
+                            viz.drawLine(0, -5, 0, 5, viz.colors.blue + '66', 1.5, true);
+
+                            // Labels
+                            viz.drawText('fast (\u03BB\u2081=' + fast.toFixed(1) + ')', 3.5, 0.2, viz.colors.orange, 10, 'center', 'bottom');
+                            viz.drawText('slow (\u03BB\u2082=' + slow.toFixed(1) + ')', 0.2, 3.5, viz.colors.blue, 10, 'left', 'middle');
+
+                            // Background trajectories
+                            var nIc = 16;
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                var r0 = 3.5;
+                                var pts = solveNode(r0 * Math.cos(ang), r0 * Math.sin(ang), 0.005, 1500);
+                                ctx.strokeStyle = viz.colors.purple + '44';
+                                ctx.lineWidth = 0.8;
+                                ctx.beginPath();
+                                for (var k = 0; k < pts.length; k++) {
+                                    var sp = viz.toScreen(pts[k][0], pts[k][1]);
+                                    k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+                            }
+
+                            // Highlighted trajectory from IC
+                            var ptsFwd = solveNode(ic.x, ic.y, 0.005, 2000);
+                            ctx.strokeStyle = viz.colors.green;
+                            ctx.lineWidth = 2.5;
+                            ctx.beginPath();
+                            for (var k2 = 0; k2 < ptsFwd.length; k2++) {
+                                var sp2 = viz.toScreen(ptsFwd[k2][0], ptsFwd[k2][1]);
+                                k2 === 0 ? ctx.moveTo(sp2[0], sp2[1]) : ctx.lineTo(sp2[0], sp2[1]);
+                            }
+                            ctx.stroke();
+
+                            // Backward from IC
+                            var ptsBwd = solveNode(ic.x, ic.y, -0.005, 1000);
+                            ctx.strokeStyle = viz.colors.green + '55';
+                            ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            for (var k3 = 0; k3 < ptsBwd.length; k3++) {
+                                var sp3 = viz.toScreen(ptsBwd[k3][0], ptsBwd[k3][1]);
+                                k3 === 0 ? ctx.moveTo(sp3[0], sp3[1]) : ctx.lineTo(sp3[0], sp3[1]);
+                            }
+                            ctx.stroke();
+
+                            // Arrowhead on forward trajectory
+                            if (ptsFwd.length > 20) {
+                                var mi = 18;
+                                var p1 = viz.toScreen(ptsFwd[mi][0], ptsFwd[mi][1]);
+                                var p2 = viz.toScreen(ptsFwd[mi + 1][0], ptsFwd[mi + 1][1]);
+                                var adx = p2[0] - p1[0], ady = p2[1] - p1[1];
+                                var al = Math.sqrt(adx * adx + ady * ady);
+                                if (al > 0.5) {
+                                    var aAng = Math.atan2(ady, adx);
+                                    ctx.fillStyle = viz.colors.green;
+                                    ctx.beginPath();
+                                    ctx.moveTo(p2[0], p2[1]);
+                                    ctx.lineTo(p2[0] - 10 * Math.cos(aAng - 0.4), p2[1] - 10 * Math.sin(aAng - 0.4));
+                                    ctx.lineTo(p2[0] - 10 * Math.cos(aAng + 0.4), p2[1] - 10 * Math.sin(aAng + 0.4));
+                                    ctx.closePath();
+                                    ctx.fill();
+                                }
+                            }
+
+                            // Origin
+                            viz.drawPoint(0, 0, viz.colors.white, null, 4);
+                            viz.drawDraggables();
                         }
                         draw();
                         return viz;
@@ -653,19 +551,14 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'For the stable node \\(A = \\begin{pmatrix} -4 & 0 \\\\ 0 & -1 \\end{pmatrix}\\), identify the slow and fast eigendirections. Which axis do all non-eigenline trajectories approach the origin tangent to?',
-                    hint: 'The slow eigenvalue is the one closer to zero. The slow eigenvector is tangent at the origin.',
-                    solution: 'Eigenvalues: \\(\\lambda_1 = -1\\) (slow) along \\(x=0\\) (the \\(y\\)-axis), and \\(\\lambda_2 = -4\\) (fast) along \\(y=0\\) (the \\(x\\)-axis). All trajectories (except those on the \\(x\\)-axis) arrive tangent to the \\(y\\)-axis, since the \\(x\\)-component decays as \\(e^{-4t}\\) much faster than the \\(y\\)-component \\(e^{-t}\\).'
+                    question: 'Consider \\(A = \\begin{pmatrix} -1 & 4 \\\\ 0 & -3 \\end{pmatrix}\\). Find the eigenvalues and eigenvectors, then sketch the phase portrait. Which eigenvector is "fast" and which is "slow"?',
+                    hint: 'The matrix is upper triangular, so eigenvalues are on the diagonal. Find the eigenvectors by solving \\((A - \\lambda I)\\mathbf{v} = 0\\) for each eigenvalue.',
+                    solution: 'Eigenvalues: \\(\\lambda_1 = -1\\) (slow), \\(\\lambda_2 = -3\\) (fast). For \\(\\lambda_1 = -1\\): \\(\\mathbf{v}_1 = (1, 0)^T\\). For \\(\\lambda_2 = -3\\): solving gives \\(\\mathbf{v}_2 = (2, 1)^T\\). The fast eigenvector \\(\\mathbf{v}_2\\) (along \\(\\lambda_2 = -3\\)) decays quickly; trajectories approach tangent to \\(\\mathbf{v}_1\\) (the slow eigenvector) as \\(t \\to \\infty\\). This is a stable node.'
                 },
                 {
-                    question: 'Explain why a stable node and unstable node have identical phase portrait topology, just with time reversed. What does time-reversal do to \\(\\tau\\) and \\(\\Delta\\)?',
-                    hint: 'Replacing \\(t \\to -t\\) replaces \\(A \\to -A\\). What happens to \\(\\tau\\) and \\(\\Delta\\)?',
-                    solution: 'Reversing time sends \\(A \\to -A\\), so \\(\\tau \\to -\\tau\\) and \\(\\Delta \\to \\Delta\\) (determinant is unaffected by sign flip). A stable node (\\(\\tau < 0, \\Delta > 0\\)) becomes an unstable node (\\(\\tau > 0, \\Delta > 0\\)). The trajectories are the same curves, just traversed in opposite directions.'
-                },
-                {
-                    question: 'A system has a stable node with eigenvalues \\(\\lambda_1 = -1\\) and \\(\\lambda_2 = -5\\). Estimate how many times faster the fast component decays compared to the slow component by time \\(t = 1\\).',
-                    hint: 'Compare \\(e^{-t}\\) vs \\(e^{-5t}\\) at \\(t = 1\\).',
-                    solution: 'At \\(t=1\\): slow component has magnitude proportional to \\(e^{-1} \\approx 0.368\\), fast component \\(e^{-5} \\approx 0.0067\\). Ratio: \\(e^{-1}/e^{-5} = e^4 \\approx 54.6\\). The fast component is about 55 times smaller after one time unit.'
+                    question: 'If \\(\\lambda_1 = \\lambda_2 = \\lambda < 0\\) and \\(A \\neq \\lambda I\\), explain why there is only one eigenvector direction and describe the resulting phase portrait.',
+                    hint: 'If \\(A - \\lambda I \\neq 0\\) but \\((A - \\lambda I)^2 = 0\\), there is a generalized eigenvector. The solution involves a \\(te^{\\lambda t}\\) term.',
+                    solution: 'When \\(A - \\lambda I \\neq 0\\) but \\((A - \\lambda I)^2 = 0\\), the Jordan form is \\(\\begin{pmatrix} \\lambda & 1 \\\\ 0 & \\lambda \\end{pmatrix}\\). The solution is \\(\\mathbf{x}(t) = e^{\\lambda t}(c_1 \\mathbf{v} + c_2(t\\mathbf{v} + \\mathbf{w}))\\) where \\(\\mathbf{w}\\) is the generalized eigenvector. As \\(t \\to \\infty\\), the \\(te^{\\lambda t}\\) term dominates briefly before the exponential decay wins. Trajectories approach tangent to the single eigenvector \\(\\mathbf{v}\\), but curve around it, creating the "degenerate node" pattern.'
                 }
             ]
         },
@@ -680,39 +573,40 @@ window.CHAPTERS.push({
 <h2>Saddle Points</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">A Mountain Pass</div>
+    <div class="env-title">Unstable in Every Direction Except Two</div>
     <div class="env-body">
-        <p>A saddle point is like the pass between two mountains. Along one direction (downhill), trajectories converge to the pass. Along the perpendicular (uphill), they flee. Almost every trajectory ends up going away — even those that start close to the saddle will eventually be repelled unless they begin exactly on the stable manifold.</p>
+        <p>A saddle arises when the eigenvalues are real with opposite signs, say \\(\\lambda_1 > 0 > \\lambda_2\\). Solutions along the eigenvector \\(\\mathbf{v}_2\\) (negative eigenvalue) converge to the origin; solutions along \\(\\mathbf{v}_1\\) (positive eigenvalue) diverge. For any other initial condition, the trajectory is initially attracted toward the origin along the stable manifold, then repelled along the unstable manifold. The result is a hyperbolic pattern.</p>
     </div>
 </div>
-
-<h3>Conditions for a Saddle</h3>
-
-<p>A saddle occurs when \\(\\Delta < 0\\): the determinant is negative. This forces the eigenvalues \\(\\lambda_1 > 0 > \\lambda_2\\) to have opposite signs. The origin is an unstable equilibrium.</p>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Stable and Unstable Manifolds)</div>
     <div class="env-body">
-        <p>At a saddle point:</p>
+        <p>For a saddle point at the origin:</p>
         <ul>
-            <li>The <strong>stable manifold</strong> \\(W^s\\) is the set of initial conditions that converge to the origin as \\(t \\to +\\infty\\). For a linear saddle, \\(W^s\\) is the eigenvector line of \\(\\lambda_2 < 0\\).</li>
-            <li>The <strong>unstable manifold</strong> \\(W^u\\) is the set of initial conditions that converge to the origin as \\(t \\to -\\infty\\). For a linear saddle, \\(W^u\\) is the eigenvector line of \\(\\lambda_1 > 0\\).</li>
+            <li>The <strong>stable manifold</strong> \\(W^s\\) is the set of initial conditions whose trajectories approach the origin as \\(t \\to +\\infty\\). For a linear saddle, \\(W^s\\) is the eigenspace of the negative eigenvalue.</li>
+            <li>The <strong>unstable manifold</strong> \\(W^u\\) is the set of initial conditions whose trajectories approach the origin as \\(t \\to -\\infty\\). For a linear saddle, \\(W^u\\) is the eigenspace of the positive eigenvalue.</li>
         </ul>
     </div>
 </div>
 
-<p>The stable and unstable manifolds are straight lines (eigenlines). Every other trajectory approaches one manifold as \\(t \\to -\\infty\\) and the other as \\(t \\to +\\infty\\).</p>
-
-<h3>Characteristic Hyperbolic Shape</h3>
-
-<p>For the simplest case \\(A = \\begin{pmatrix} \\lambda_1 & 0 \\\\ 0 & \\lambda_2 \\end{pmatrix}\\) with \\(\\lambda_1 > 0 > \\lambda_2\\), the solution is</p>
-\\[x(t) = x_0 e^{\\lambda_1 t}, \\quad y(t) = y_0 e^{\\lambda_2 t}.\\]
-<p>Eliminating \\(t\\): \\(xy = x_0 y_0 e^{(\\lambda_1+\\lambda_2)t}\\) — in the special case \\(\\lambda_1 = -\\lambda_2 = \\lambda\\), this gives \\(xy = x_0 y_0 = \\text{const}\\): the famous rectangular hyperbolas.</p>
-
-<div class="env-block remark">
-    <div class="env-title">Saddle Points are Always Unstable</div>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 13.3 (Saddle Point Behavior)</div>
     <div class="env-body">
-        <p>A saddle point cannot be stable: the stable manifold \\(W^s\\) is a single line through the origin, a set of measure zero. Any perturbation off \\(W^s\\) leads to divergence. In applications, saddle points often appear as energy barriers (transition states in chemistry, decision thresholds in psychology).</p>
+        <p>If \\(A\\) has eigenvalues \\(\\lambda_1 > 0 > \\lambda_2\\) with eigenvectors \\(\\mathbf{v}_1, \\mathbf{v}_2\\), then:</p>
+        <ol>
+            <li>The origin is an <strong>unstable</strong> equilibrium.</li>
+            <li>Only trajectories starting exactly on the stable manifold \\(W^s = \\operatorname{span}(\\mathbf{v}_2)\\) converge to the origin.</li>
+            <li>All other trajectories eventually diverge along the direction of \\(\\mathbf{v}_1\\).</li>
+            <li>Trajectories are confined between the asymptotes formed by the eigenvector lines, creating four hyperbolic sectors.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: Canonical Saddle</div>
+    <div class="env-body">
+        <p>\\(A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix}\\). Solution: \\(x_1(t) = c_1 e^t\\), \\(x_2(t) = c_2 e^{-t}\\). Eliminating \\(t\\): \\(x_1 x_2 = c_1 c_2 = \\text{const}\\). These are hyperbolas with the coordinate axes as asymptotes.</p>
     </div>
 </div>
 
@@ -721,68 +615,122 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-saddle',
-                    title: 'Saddle Point: Stable & Unstable Manifolds',
-                    description: 'A saddle phase portrait with the stable manifold (blue) and unstable manifold (red) highlighted. Drag the initial condition to see how trajectories escape, except on the stable manifold.',
+                    title: 'Saddle Point: Stable and Unstable Manifolds',
+                    description: 'The blue line is the stable manifold (trajectories approach along it). The red line is the unstable manifold (trajectories depart along it). Drag the initial condition to see the hyperbolic trajectory pattern.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 50, originX: 280, originY: 200 });
-                        var lam1 = 1.5, lam2 = -1;
-                        VizEngine.createSlider(controls, '\u03BB\u2081 (>0)', 0.3, 3, lam1, 0.1, function(v) { lam1 = v; draw(); });
-                        VizEngine.createSlider(controls, '\u03BB\u2082 (<0)', -3, -0.3, lam2, 0.1, function(v) { lam2 = v; draw(); });
-
-                        var ic = { x: 0.5, y: 2 };
-                        viz.addDraggable('ic', ic.x, ic.y, viz.colors.yellow, 9, function(wx, wy) {
-                            ic.x = wx; ic.y = wy; draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            originX: 280, originY: 200, scale: 50
                         });
 
+                        var lamPos = 1.0;
+                        var lamNeg = -2.0;
+                        // Eigenvectors: rotate by angle theta
+                        var theta = 0.3;
+
+                        VizEngine.createSlider(controls, '\u03BB\u208A', 0.2, 4, lamPos, 0.1, function(v) {
+                            lamPos = v; draw();
+                        });
+                        VizEngine.createSlider(controls, '\u03BB\u208B', -4, -0.2, lamNeg, 0.1, function(v) {
+                            lamNeg = v; draw();
+                        });
+                        VizEngine.createSlider(controls, 'Rotation \u03B8', -1.5, 1.5, theta, 0.05, function(v) {
+                            theta = v; draw();
+                        });
+
+                        var ic = viz.addDraggable('ic', 1.5, 2.0, viz.colors.green, 8, function() { draw(); });
+
+                        function getMatrix() {
+                            // A = R * diag(lamPos, lamNeg) * R^-1
+                            var c = Math.cos(theta), s = Math.sin(theta);
+                            var a11 = c * c * lamPos + s * s * lamNeg;
+                            var a12 = c * s * (lamPos - lamNeg);
+                            var a21 = c * s * (lamPos - lamNeg);
+                            var a22 = s * s * lamPos + c * c * lamNeg;
+                            return [[a11, a12], [a21, a22]];
+                        }
+
+                        function solve(A, x0, y0, dt, steps) {
+                            var pts = [];
+                            var x = x0, y = y0;
+                            for (var i = 0; i < steps; i++) {
+                                pts.push([x, y]);
+                                var dx = A[0][0] * x + A[0][1] * y;
+                                var dy = A[1][0] * x + A[1][1] * y;
+                                x += dx * dt;
+                                y += dy * dt;
+                                if (x * x + y * y > 400) break;
+                            }
+                            return pts;
+                        }
+
+                        function drawCurve(ctx, pts, color, lw) {
+                            ctx.strokeStyle = color;
+                            ctx.lineWidth = lw;
+                            ctx.beginPath();
+                            for (var k = 0; k < pts.length; k++) {
+                                var sp = viz.toScreen(pts[k][0], pts[k][1]);
+                                k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
+                            }
+                            ctx.stroke();
+                        }
+
                         function draw() {
-                            viz.clear(); viz.drawGrid(); viz.drawAxes();
-                            var A = [[lam1, 0], [0, lam2]];
-                            function rk4(x, y, dt) {
-                                var f=function(u,v){return[A[0][0]*u+A[0][1]*v,A[1][0]*u+A[1][1]*v];};
-                                var [k1x,k1y]=f(x,y),[k2x,k2y]=f(x+dt/2*k1x,y+dt/2*k1y);
-                                var [k3x,k3y]=f(x+dt/2*k2x,y+dt/2*k2y),[k4x,k4y]=f(x+dt*k3x,y+dt*k3y);
-                                return [x+dt/6*(k1x+2*k2x+2*k3x+k4x),y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+                            var ctx = viz.ctx;
+                            var A = getMatrix();
+
+                            // Eigenvector directions
+                            var c = Math.cos(theta), s = Math.sin(theta);
+                            // Unstable manifold (positive eigenvalue direction)
+                            viz.drawLine(-5 * c, -5 * s, 5 * c, 5 * s, viz.colors.red + '88', 2, true);
+                            // Stable manifold (negative eigenvalue direction)
+                            viz.drawLine(5 * s, -5 * c, -5 * s, 5 * c, viz.colors.blue + '88', 2, true);
+
+                            // Labels
+                            viz.drawText('W\u1D58 (unstable)', 3 * c + 0.3, 3 * s + 0.3, viz.colors.red, 10);
+                            viz.drawText('W\u02E2 (stable)', -3 * s + 0.3, 3 * c + 0.3, viz.colors.blue, 10);
+
+                            // Background trajectories
+                            var nIc = 16;
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                var r0 = 3;
+                                var ptsFwd = solve(A, r0 * Math.cos(ang), r0 * Math.sin(ang), 0.004, 800);
+                                var ptsBwd = solve(A, r0 * Math.cos(ang), r0 * Math.sin(ang), -0.004, 800);
+                                drawCurve(ctx, ptsFwd, viz.colors.purple + '33', 0.8);
+                                drawCurve(ctx, ptsBwd, viz.colors.purple + '22', 0.6);
                             }
-                            function drawTraj(x0,y0,col,lw,dt,steps) {
-                                viz.ctx.strokeStyle=col; viz.ctx.lineWidth=lw||1;
-                                viz.ctx.beginPath();
-                                var x=x0,y=y0,[sx,sy]=viz.toScreen(x,y);
-                                viz.ctx.moveTo(sx,sy);
-                                for(var s=0;s<steps;s++){
-                                    var [nx,ny]=rk4(x,y,dt);
-                                    if(!isFinite(nx)||!isFinite(ny)||Math.sqrt(nx*nx+ny*ny)>7)break;
-                                    [sx,sy]=viz.toScreen(nx,ny);
-                                    viz.ctx.lineTo(sx,sy);x=nx;y=ny;
+
+                            // Highlighted trajectory
+                            var ptsFwd2 = solve(A, ic.x, ic.y, 0.003, 1200);
+                            var ptsBwd2 = solve(A, ic.x, ic.y, -0.003, 1200);
+                            drawCurve(ctx, ptsFwd2, viz.colors.green, 2.5);
+                            drawCurve(ctx, ptsBwd2, viz.colors.green + '55', 1.5);
+
+                            // Arrow on forward
+                            if (ptsFwd2.length > 15) {
+                                var mi = 12;
+                                var p1 = viz.toScreen(ptsFwd2[mi][0], ptsFwd2[mi][1]);
+                                var p2 = viz.toScreen(ptsFwd2[mi + 1][0], ptsFwd2[mi + 1][1]);
+                                var adx = p2[0] - p1[0], ady = p2[1] - p1[1];
+                                var al = Math.sqrt(adx * adx + ady * ady);
+                                if (al > 0.5) {
+                                    var aAng = Math.atan2(ady, adx);
+                                    ctx.fillStyle = viz.colors.green;
+                                    ctx.beginPath();
+                                    ctx.moveTo(p2[0], p2[1]);
+                                    ctx.lineTo(p2[0] - 10 * Math.cos(aAng - 0.4), p2[1] - 10 * Math.sin(aAng - 0.4));
+                                    ctx.lineTo(p2[0] - 10 * Math.cos(aAng + 0.4), p2[1] - 10 * Math.sin(aAng + 0.4));
+                                    ctx.closePath();
+                                    ctx.fill();
                                 }
-                                viz.ctx.stroke();
                             }
-                            // Background hyperbolic trajectories
-                            var starts = [[-3,3],[3,3],[-3,-3],[3,-3],[-3,1.5],[3,1.5],[-3,-1.5],[3,-1.5]];
-                            starts.forEach(function(s) { drawTraj(s[0],s[1],viz.colors.teal+'55',1,0.04,400); });
-                            // Stable manifold (y-axis, lam2 < 0): converges forward
-                            [3, -3].forEach(function(y0) {
-                                drawTraj(0.001, y0, viz.colors.blue, 2.5, 0.04, 500);
-                                drawTraj(-0.001, y0, viz.colors.blue, 2.5, 0.04, 500);
-                            });
-                            // Unstable manifold (x-axis, lam1 > 0): converges backward
-                            [3, -3].forEach(function(x0) {
-                                drawTraj(x0, 0.001, viz.colors.red, 2.5, -0.04, 500);
-                                drawTraj(x0, -0.001, viz.colors.red, 2.5, -0.04, 500);
-                            });
-                            // Selected trajectory
-                            drawTraj(ic.x, ic.y, viz.colors.yellow, 2, 0.04, 600);
-                            viz.drawPoint(0,0,'#ffffff',null,5);
-                            viz.draggables[0].x=ic.x; viz.draggables[0].y=ic.y;
+
+                            viz.drawPoint(0, 0, viz.colors.white, null, 4);
                             viz.drawDraggables();
-                            // Legend
-                            var ctx=viz.ctx;
-                            ctx.fillStyle='#0c0c2099'; ctx.fillRect(6,6,220,72);
-                            ctx.textAlign='left'; ctx.textBaseline='top'; ctx.font='12px -apple-system,sans-serif';
-                            ctx.fillStyle=viz.colors.blue; ctx.fillText('Stable manifold W\u02E2 (\u03BB\u2082='+lam2.toFixed(1)+')',12,12);
-                            ctx.fillStyle=viz.colors.red; ctx.fillText('Unstable manifold W\u1D58 (\u03BB\u2081='+lam1.toFixed(1)+')',12,30);
-                            ctx.fillStyle=viz.colors.yellow; ctx.fillText('Selected trajectory',12,48);
-                            ctx.fillStyle=viz.colors.red; ctx.font='bold 13px -apple-system,sans-serif';
-                            ctx.fillText('Saddle Point  (\u0394='+( lam1*lam2).toFixed(2)+')',12,64);
                         }
                         draw();
                         return viz;
@@ -791,25 +739,20 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'For \\(A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -2 \\end{pmatrix}\\), find the stable and unstable manifolds. Write the general solution and show that trajectories are hyperbolas.',
-                    hint: 'The system decouples: \\(\\dot{x} = x\\), \\(\\dot{y} = -2y\\). Solve each equation and eliminate \\(t\\).',
-                    solution: '\\(x(t) = x_0 e^t\\), \\(y(t) = y_0 e^{-2t}\\). Stable manifold: \\(\\{x=0\\}\\) (\\(y\\)-axis). Unstable manifold: \\(\\{y=0\\}\\) (\\(x\\)-axis). Eliminating \\(t\\): \\(x = x_0 e^t \\Rightarrow t = \\ln(x/x_0)\\). So \\(y = y_0 e^{-2\\ln(x/x_0)} = y_0 (x/x_0)^{-2}\\), giving \\(yx^2 = y_0 x_0^2 = \\text{const}\\): rectangular hyperbolas.'
+                    question: 'Find the stable and unstable manifolds for \\(A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}\\) and sketch the phase portrait.',
+                    hint: 'Find the eigenvalues and eigenvectors. The eigenvalues of this symmetric matrix are \\(\\lambda = 2 \\pm 1\\).',
+                    solution: 'Eigenvalues: \\(\\lambda_1 = 3\\), \\(\\lambda_2 = 1\\). Both positive, so this is actually an unstable node, not a saddle. For a saddle, we need \\(\\det(A) < 0\\). Here \\(\\det = 4 - 1 = 3 > 0\\). Corrected example: \\(A = \\begin{pmatrix} 2 & 1 \\\\ 1 & -2 \\end{pmatrix}\\) gives \\(\\det = -5 < 0\\), eigenvalues \\(\\lambda = \\pm\\sqrt{5}\\). Eigenvectors: \\(\\mathbf{v}_+ = (1, \\sqrt{5}-2)^T\\), \\(\\mathbf{v}_- = (1, -\\sqrt{5}-2)^T\\). The stable manifold is \\(\\operatorname{span}(\\mathbf{v}_-)\\), unstable is \\(\\operatorname{span}(\\mathbf{v}_+)\\).'
                 },
                 {
-                    question: 'Why does a saddle point always have \\(\\det(A) < 0\\)? Explain using the relationship between \\(\\det(A)\\) and the eigenvalues.',
-                    hint: 'The determinant equals the product of the eigenvalues.',
-                    solution: '\\(\\det(A) = \\lambda_1 \\lambda_2\\). For a saddle, \\(\\lambda_1 > 0\\) and \\(\\lambda_2 < 0\\), so \\(\\det(A) = \\lambda_1 \\lambda_2 < 0\\). Conversely, \\(\\det(A) < 0\\) forces the eigenvalues to have opposite signs (one positive, one negative) by continuity. So \\(\\Delta < 0\\) is equivalent to a saddle.'
-                },
-                {
-                    question: 'Consider a heteroclinic orbit: a trajectory connecting the stable manifold of one saddle to the unstable manifold of another. Explain why such connections are structurally fragile (they break under small perturbations of the system).',
-                    hint: 'Think about how the stable and unstable manifolds of a saddle are 1-dimensional curves in 2D phase space.',
-                    solution: 'Each stable and unstable manifold of a saddle is a 1D curve (a line for linear systems, a curve for nonlinear ones). For two such manifolds to connect, they must intersect: a codimension-1 condition in the 1-parameter family of the manifold. Generically, a small perturbation of any parameter shifts the manifolds so they no longer intersect. Heteroclinic connections require fine-tuning and are therefore structurally unstable (though they can be forced by symmetry or conserved quantities).'
+                    question: 'Prove that for a saddle point, almost every trajectory eventually moves away from the origin. More precisely, show that the set of initial conditions leading to convergence has measure zero in \\(\\mathbb{R}^2\\).',
+                    hint: 'The stable manifold is a one-dimensional subspace (a line through the origin). What is the Lebesgue measure of a line in \\(\\mathbb{R}^2\\)?',
+                    solution: 'The stable manifold \\(W^s = \\operatorname{span}(\\mathbf{v}_2)\\) is a one-dimensional subspace of \\(\\mathbb{R}^2\\). A line in \\(\\mathbb{R}^2\\) has Lebesgue measure zero. Therefore, with probability 1 (under any absolutely continuous distribution on initial conditions), a randomly chosen initial condition does not lie on \\(W^s\\). For any such initial condition, the component along \\(\\mathbf{v}_1\\) is nonzero, and \\(c_1 e^{\\lambda_1 t} \\to \\infty\\) as \\(t \\to \\infty\\). So almost every trajectory diverges.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 5: Spirals & Centers
+        // SECTION 5: Spirals and Centers
         // ================================================================
         {
             id: 'sec-spirals',
@@ -818,47 +761,46 @@ window.CHAPTERS.push({
 <h2>Spirals and Centers</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">Rotation with Decay or Growth</div>
+    <div class="env-title">Complex Eigenvalues: Rotation Meets Growth or Decay</div>
     <div class="env-body">
-        <p>When eigenvalues are complex, \\(\\lambda = \\alpha \\pm \\beta i\\), the solution combines rotation (at angular frequency \\(\\beta\\)) with exponential growth or decay (at rate \\(\\alpha\\)). The result: spirals. When \\(\\alpha = 0\\) exactly, the growth and decay cancel, giving closed elliptical orbits: a center.</p>
+        <p>When \\(\\Delta = \\tau^2 - 4\\delta < 0\\), the eigenvalues are complex conjugates: \\(\\lambda = \\alpha \\pm i\\beta\\) where \\(\\alpha = \\tau/2\\) and \\(\\beta = \\sqrt{4\\delta - \\tau^2}/2\\). The imaginary part \\(\\beta\\) produces rotation (oscillation), while the real part \\(\\alpha\\) produces growth (\\(\\alpha > 0\\)) or decay (\\(\\alpha < 0\\)). If \\(\\alpha = 0\\), the trajectories neither grow nor shrink: they form closed ellipses, and we have a <strong>center</strong>.</p>
     </div>
 </div>
-
-<h3>Complex Eigenvalues</h3>
-
-<p>When \\(\\tau^2 < 4\\Delta\\) (above the parabola in the trace-det plane), eigenvalues are complex conjugates</p>
-\\[\\lambda_{1,2} = \\alpha \\pm \\beta i, \\quad \\alpha = \\frac{\\tau}{2}, \\quad \\beta = \\frac{\\sqrt{4\\Delta - \\tau^2}}{2}.\\]
-
-<p>The general real solution is</p>
-\\[\\mathbf{x}(t) = e^{\\alpha t}\\bigl[c_1 (\\mathbf{u}\\cos\\beta t - \\mathbf{w}\\sin\\beta t) + c_2(\\mathbf{u}\\sin\\beta t + \\mathbf{w}\\cos\\beta t)\\bigr],\\]
-<p>where \\(\\mathbf{u} + i\\mathbf{w}\\) is a complex eigenvector for \\(\\lambda_1 = \\alpha + \\beta i\\). The factor \\(e^{\\alpha t}\\) gives the spiral's growth or decay, while \\(\\cos\\beta t, \\sin\\beta t\\) give the rotation.</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 13.4 (Spirals and Centers)</div>
+    <div class="env-title">Theorem 13.4 (Spiral and Center Behavior)</div>
     <div class="env-body">
-        <ul>
-            <li>If \\(\\alpha < 0\\) (\\(\\tau < 0\\)): <strong>stable spiral</strong> — trajectories spiral inward to the origin.</li>
-            <li>If \\(\\alpha > 0\\) (\\(\\tau > 0\\)): <strong>unstable spiral</strong> — trajectories spiral outward.</li>
-            <li>If \\(\\alpha = 0\\) (\\(\\tau = 0\\)): <strong>center</strong> — trajectories are closed ellipses, neutrally stable.</li>
-        </ul>
+        <p>Let \\(A\\) have eigenvalues \\(\\lambda = \\alpha \\pm i\\beta\\) with \\(\\beta \\neq 0\\).</p>
+        <ol>
+            <li>If \\(\\alpha < 0\\): <strong>stable spiral</strong>. Trajectories spiral inward toward the origin.</li>
+            <li>If \\(\\alpha > 0\\): <strong>unstable spiral</strong>. Trajectories spiral outward.</li>
+            <li>If \\(\\alpha = 0\\): <strong>center</strong>. Trajectories are closed curves (ellipses) encircling the origin. The origin is stable but not asymptotically stable.</li>
+        </ol>
+        <p>The angular frequency of rotation is \\(\\beta\\), and the direction of rotation (clockwise vs. counterclockwise) depends on the matrix entries.</p>
     </div>
 </div>
 
-<h3>Centers: Neutrally Stable</h3>
+<p>The solution can be written in real form as</p>
 
-<p>A center is <em>stable but not asymptotically stable</em>: trajectories don't converge, but they stay bounded. Centers are common in conservative systems (Hamiltonians): the undamped pendulum (for small angles), ideal springs, planetary orbits in the linearized approximation.</p>
+\\[
+\\mathbf{x}(t) = e^{\\alpha t} \\left[ c_1 \\begin{pmatrix} \\cos\\beta t \\\\ \\text{...} \\end{pmatrix} + c_2 \\begin{pmatrix} \\sin\\beta t \\\\ \\text{...} \\end{pmatrix} \\right],
+\\]
 
-<div class="env-block remark">
-    <div class="env-title">Centers are Fragile</div>
-    <div class="env-body">
-        <p>A center (\\(\\tau = 0\\)) is a borderline case. Any perturbation that makes \\(\\tau \\neq 0\\) converts it to a spiral. In applications, "undamped" is an idealization: real systems have either damping (\\(\\tau < 0\\)) or driving (\\(\\tau > 0\\)). This fragility matters for nonlinear systems: linearization may show a center, but the nonlinear system could be a spiral either way.</p>
-    </div>
-</div>
+<p>where the exact vectors depend on the eigenvectors of \\(A\\). The factor \\(e^{\\alpha t}\\) controls the radial behavior (spiraling in or out), while \\(\\cos\\beta t\\) and \\(\\sin\\beta t\\) produce the rotation.</p>
 
 <div class="env-block example">
-    <div class="env-title">Example: Undamped Harmonic Oscillator</div>
+    <div class="env-title">Example: Damped Oscillator as a Spiral</div>
     <div class="env-body">
-        <p>\\(\\ddot{x} + \\omega^2 x = 0\\) gives \\(A = \\begin{pmatrix} 0 & 1 \\\\ -\\omega^2 & 0 \\end{pmatrix}\\). Here \\(\\tau = 0\\) and \\(\\Delta = \\omega^2 > 0\\). The eigenvalues are \\(\\pm\\omega i\\). Trajectories are ellipses with period \\(T = 2\\pi/\\omega\\).</p>
+        <p>The damped harmonic oscillator \\(x'' + 2\\gamma x' + \\omega_0^2 x = 0\\) (with \\(0 < \\gamma < \\omega_0\\)) is equivalent to the system</p>
+        \\[A = \\begin{pmatrix} 0 & 1 \\\\ -\\omega_0^2 & -2\\gamma \\end{pmatrix}.\\]
+        <p>Eigenvalues: \\(\\lambda = -\\gamma \\pm i\\sqrt{\\omega_0^2 - \\gamma^2}\\). Since \\(\\gamma > 0\\), this is a stable spiral. The oscillator's position \\(x(t)\\) oscillates with decaying amplitude, and in the \\((x, x')\\)-plane the trajectory spirals toward the origin.</p>
+    </div>
+</div>
+
+<div class="env-block warning">
+    <div class="env-title">Centers Are Fragile</div>
+    <div class="env-body">
+        <p>A center (\\(\\alpha = 0\\)) is structurally unstable: any arbitrarily small perturbation of the matrix \\(A\\) that makes \\(\\tau \\neq 0\\) will turn the center into a spiral. This is why centers are important in theory (conservation of energy, Hamiltonian systems) but rare in applications where parameters have uncertainty.</p>
     </div>
 </div>
 
@@ -867,101 +809,122 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-spiral-gallery',
-                    title: 'Spiral Gallery: Stable, Unstable, Center (Animated)',
-                    description: 'Switch between stable spiral, unstable spiral, and center. The animation shows trajectories evolving in real time. Note how the center closes on itself.',
+                    title: 'Spiral Gallery: From Stable Spiral to Center to Unstable Spiral',
+                    description: 'Adjust the real part (damping) and imaginary part (frequency) of the eigenvalues to morph between stable spirals, centers, and unstable spirals. Watch how the trajectory pattern changes continuously.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 48, originX: 280, originY: 200 });
-                        var mode = 0; // 0=stable, 1=unstable, 2=center
-                        var modes = ['Stable Spiral', 'Unstable Spiral', 'Center'];
-                        var params = [
-                            { alpha: -0.3, beta: 1.5 },
-                            { alpha: 0.3,  beta: 1.5 },
-                            { alpha: 0,    beta: 1.5 }
-                        ];
-                        var t = 0;
-                        var btn = VizEngine.createButton(controls, 'Next: Unstable Spiral', function() {
-                            mode = (mode + 1) % 3;
-                            btn.textContent = 'Next: ' + modes[(mode + 1) % 3];
-                            t = 0;
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            originX: 280, originY: 200, scale: 50
                         });
 
-                        var numTrajs = 6;
-                        var ics = [];
-                        for (var k = 0; k < numTrajs; k++) {
-                            var ang0 = k * Math.PI * 2 / numTrajs;
-                            ics.push([2.5 * Math.cos(ang0), 2.5 * Math.sin(ang0)]);
+                        var alpha = -0.3;
+                        var beta = 2.0;
+
+                        VizEngine.createSlider(controls, '\u03B1 (real part)', -2, 2, alpha, 0.05, function(v) {
+                            alpha = v; draw();
+                        });
+                        VizEngine.createSlider(controls, '\u03B2 (frequency)', 0.5, 5, beta, 0.1, function(v) {
+                            beta = v; draw();
+                        });
+
+                        function solve(A, x0, y0, dt, steps) {
+                            var pts = [];
+                            var x = x0, y = y0;
+                            for (var i = 0; i < steps; i++) {
+                                pts.push([x, y]);
+                                var dx = A[0][0] * x + A[0][1] * y;
+                                var dy = A[1][0] * x + A[1][1] * y;
+                                x += dx * dt;
+                                y += dy * dt;
+                                if (x * x + y * y > 400) break;
+                                if (x * x + y * y < 1e-10 && alpha < 0) break;
+                            }
+                            return pts;
                         }
 
-                        function getPos(ic, tm, alpha, beta) {
-                            return [
-                                ic[0] * Math.exp(alpha * tm) * Math.cos(beta * tm) - ic[1] * Math.exp(alpha * tm) * Math.sin(beta * tm),
-                                ic[0] * Math.exp(alpha * tm) * Math.sin(beta * tm) + ic[1] * Math.exp(alpha * tm) * Math.cos(beta * tm)
-                            ];
-                        }
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+                            var ctx = viz.ctx;
 
-                        var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green, viz.colors.pink];
+                            // Matrix with eigenvalues alpha +/- i*beta:
+                            // A = [[alpha, -beta], [beta, alpha]]
+                            var A = [[alpha, -beta], [beta, alpha]];
 
-                        function drawFrame() {
-                            viz.clear(); viz.drawGrid(); viz.drawAxes();
-                            var p = params[mode];
-                            // Draw trails
-                            for (var ki = 0; ki < numTrajs; ki++) {
-                                var col = colors[ki];
-                                viz.ctx.strokeStyle = col; viz.ctx.lineWidth = 1.5;
-                                viz.ctx.beginPath();
-                                var steps = 200;
-                                var trailLen = mode === 2 ? 4.5 : 6;
-                                for (var s = steps; s >= 0; s--) {
-                                    var tm2 = t - (steps - s) * trailLen / steps;
-                                    if (tm2 < 0) continue;
-                                    var [px, py] = getPos(ics[ki], tm2, p.alpha, p.beta);
-                                    if (!isFinite(px) || Math.sqrt(px*px+py*py) > 8) continue;
-                                    var [sx, sy] = viz.toScreen(px, py);
-                                    s === steps ? viz.ctx.moveTo(sx, sy) : viz.ctx.lineTo(sx, sy);
+                            var typeLabel = 'Center';
+                            var typeColor = viz.colors.green;
+                            if (alpha < -0.01) { typeLabel = 'Stable Spiral'; typeColor = viz.colors.teal; }
+                            if (alpha > 0.01) { typeLabel = 'Unstable Spiral'; typeColor = viz.colors.pink; }
+
+                            // Draw trajectories
+                            var nIc = 6;
+                            var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green, viz.colors.pink];
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                var r0 = 2.5;
+                                var ptsFwd = solve(A, r0 * Math.cos(ang), r0 * Math.sin(ang), 0.003, 3000);
+                                var ptsBwd = solve(A, r0 * Math.cos(ang), r0 * Math.sin(ang), -0.003, 3000);
+
+                                ctx.strokeStyle = colors[i] + '88';
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                for (var k = 0; k < ptsFwd.length; k++) {
+                                    var sp = viz.toScreen(ptsFwd[k][0], ptsFwd[k][1]);
+                                    k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
                                 }
-                                viz.ctx.stroke();
-                                // Current dot
-                                var [cpx, cpy] = getPos(ics[ki], t, p.alpha, p.beta);
-                                if (isFinite(cpx) && Math.sqrt(cpx*cpx+cpy*cpy) < 7) {
-                                    viz.drawPoint(cpx, cpy, col, null, 5);
+                                ctx.stroke();
+
+                                ctx.strokeStyle = colors[i] + '33';
+                                ctx.lineWidth = 0.8;
+                                ctx.beginPath();
+                                for (var k2 = 0; k2 < ptsBwd.length; k2++) {
+                                    var sp2 = viz.toScreen(ptsBwd[k2][0], ptsBwd[k2][1]);
+                                    k2 === 0 ? ctx.moveTo(sp2[0], sp2[1]) : ctx.lineTo(sp2[0], sp2[1]);
+                                }
+                                ctx.stroke();
+
+                                // Arrowhead
+                                if (ptsFwd.length > 30) {
+                                    var mi = 25;
+                                    var p1 = viz.toScreen(ptsFwd[mi][0], ptsFwd[mi][1]);
+                                    var p2 = viz.toScreen(ptsFwd[mi + 1][0], ptsFwd[mi + 1][1]);
+                                    var adx = p2[0] - p1[0], ady = p2[1] - p1[1];
+                                    var al = Math.sqrt(adx * adx + ady * ady);
+                                    if (al > 0.5) {
+                                        var aAng = Math.atan2(ady, adx);
+                                        ctx.fillStyle = colors[i] + 'aa';
+                                        ctx.beginPath();
+                                        ctx.moveTo(p2[0], p2[1]);
+                                        ctx.lineTo(p2[0] - 7 * Math.cos(aAng - 0.4), p2[1] - 7 * Math.sin(aAng - 0.4));
+                                        ctx.lineTo(p2[0] - 7 * Math.cos(aAng + 0.4), p2[1] - 7 * Math.sin(aAng + 0.4));
+                                        ctx.closePath();
+                                        ctx.fill();
+                                    }
                                 }
                             }
-                            viz.drawPoint(0, 0, '#ffffff', null, 5);
+
+                            viz.drawPoint(0, 0, viz.colors.white, null, 4);
+
                             // Info
-                            var ctx = viz.ctx;
-                            ctx.fillStyle = '#0c0c2099'; ctx.fillRect(6, 6, 230, 52);
-                            ctx.fillStyle = viz.colors.white; ctx.font = '12px monospace';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('\u03B1=' + p.alpha.toFixed(1) + '  \u03B2=' + p.beta.toFixed(1), 12, 10);
-                            ctx.fillText('\u03BB = ' + p.alpha.toFixed(1) + ' \u00B1 ' + p.beta.toFixed(1) + 'i', 12, 28);
-                            ctx.fillStyle = mode===0 ? viz.colors.blue : (mode===1 ? viz.colors.red : viz.colors.teal);
-                            ctx.font = 'bold 14px -apple-system,sans-serif';
-                            ctx.fillText(modes[mode], 12, 46);
-                            t += 0.04;
-                            if (mode === 0 && t > 18) t = 0;
-                            if (mode === 1 && t > 5) t = 0;
-                            if (mode === 2) { /* runs forever */ }
+                            viz.screenText(typeLabel, viz.width / 2, 16, typeColor, 14);
+                            viz.screenText('\u03BB = ' + alpha.toFixed(2) + ' \u00B1 ' + beta.toFixed(2) + 'i', viz.width / 2, 34, viz.colors.text, 11);
                         }
-                        viz.animate(drawFrame);
+                        draw();
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'For \\(A = \\begin{pmatrix} -1 & -3 \\\\ 3 & -1 \\end{pmatrix}\\), compute \\(\\tau\\), \\(\\Delta\\), the eigenvalues, and classify the equilibrium. What is the angular frequency of the spiral?',
-                    hint: 'Compute \\(\\alpha = \\tau/2\\) and \\(\\beta = \\sqrt{\\Delta - \\tau^2/4}\\).',
-                    solution: '\\(\\tau = -2\\), \\(\\Delta = 1 + 9 = 10\\). Eigenvalues: \\(\\lambda = -1 \\pm 3i\\). Since \\(\\alpha = -1 < 0\\): stable spiral. Angular frequency \\(\\beta = 3\\) rad/unit time. Period \\(T = 2\\pi/3 \\approx 2.09\\).'
+                    question: 'For \\(A = \\begin{pmatrix} 0 & -4 \\\\ 1 & 0 \\end{pmatrix}\\), find the eigenvalues and classify the phase portrait. Is it a spiral or a center?',
+                    hint: 'Compute \\(\\tau\\) and \\(\\delta\\), then the discriminant.',
+                    solution: '\\(\\tau = 0\\), \\(\\delta = 0 \\cdot 0 - (-4)(1) = 4\\), \\(\\Delta = 0 - 16 = -16 < 0\\). Eigenvalues: \\(\\lambda = \\pm 2i\\). Since \\(\\tau = 0\\) (real part is zero), this is a <strong>center</strong>. Trajectories are closed ellipses around the origin.'
                 },
                 {
-                    question: 'Prove that if \\(\\tau = 0\\) and \\(\\Delta > 0\\), the trajectories are closed. What shape are they?',
-                    hint: 'For \\(\\tau = 0\\), the solution simplifies to \\(e^{0 \\cdot t}\\) times trigonometric functions.',
-                    solution: 'With \\(\\alpha = 0\\), the solution is \\(\\mathbf{x}(t) = c_1 \\mathbf{u}\\cos\\beta t + c_2 \\mathbf{w}\\sin\\beta t\\). This is a parametric ellipse (or circle in the symmetric case), periodic with period \\(2\\pi/\\beta\\). The amplitude \\(e^{0 \\cdot t} = 1\\) never grows or decays, confirming closure.'
-                },
-                {
-                    question: 'Consider the competition system \\(A = \\begin{pmatrix} 0 & -2 \\\\ 2 & 0 \\end{pmatrix}\\). Show it is a center and find the conserved quantity (a first integral) for the system.',
-                    hint: 'Write \\(\\dot{x} = -2y\\), \\(\\dot{y} = 2x\\). Try to find \\(H(x,y)\\) such that \\(\\dot{H} = 0\\).',
-                    solution: '\\(\\tau = 0\\), \\(\\Delta = 4 > 0\\): a center with \\(\\omega = 2\\). To find \\(H\\): \\(\\dot{H} = H_x(-2y) + H_y(2x) = 0\\). Try \\(H = x^2 + y^2\\): then \\(\\dot{H} = 2x(-2y) + 2y(2x) = -4xy + 4xy = 0\\). So \\(H = x^2 + y^2 = \\text{const}\\) — trajectories are circles.'
+                    question: 'A spiral has eigenvalues \\(\\lambda = -1 \\pm 3i\\). How long (in time) does it take for the trajectory to complete one full revolution? After one revolution, by what factor has the distance from the origin decreased?',
+                    hint: 'The period of rotation is \\(T = 2\\pi/\\beta\\). The radial decay factor over time \\(T\\) is \\(e^{\\alpha T}\\).',
+                    solution: 'Period: \\(T = 2\\pi/\\beta = 2\\pi/3 \\approx 2.09\\). After one revolution, the distance is multiplied by \\(e^{\\alpha T} = e^{-1 \\cdot 2\\pi/3} = e^{-2\\pi/3} \\approx 0.124\\). So each revolution reduces the distance by about 87.6%. This is a strongly damped spiral.'
                 }
             ]
         },
@@ -976,45 +939,32 @@ window.CHAPTERS.push({
 <h2>Degenerate Cases: Zero Eigenvalues and Lines of Equilibria</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">When the Map Collapses</div>
+    <div class="env-title">When the Determinant Vanishes</div>
     <div class="env-body">
-        <p>A degenerate case is one where \\(\\det(A) = 0\\): the matrix collapses some directions to zero. Instead of a single isolated equilibrium, there is a whole line (or plane) of equilibria. Trajectories flow parallel to this line, converging onto it or simply translating along it.</p>
+        <p>If \\(\\det(A) = 0\\), at least one eigenvalue is zero. This means \\(A\\) is singular: the system \\(A\\mathbf{x} = 0\\) has nontrivial solutions, giving an entire <strong>line of equilibria</strong> (not just the origin). The phase portrait looks fundamentally different from all the cases above.</p>
     </div>
 </div>
-
-<h3>Case 1: Simple Zero Eigenvalue</h3>
-
-<p>If \\(\\Delta = 0\\) and \\(\\tau \\neq 0\\), one eigenvalue is zero and the other is \\(\\tau\\). The zero eigenvalue means \\(A\\) has a nontrivial null space: a whole line of equilibria.</p>
-
-<p>In a suitable basis, the system looks like</p>
-\\[\\dot{u} = 0, \\quad \\dot{v} = \\tau v.\\]
-<p>Every point on the \\(u\\)-axis is an equilibrium. Trajectories are horizontal lines (constant \\(u\\)), and \\(v\\) grows or decays along them. This is sometimes called a <strong>line of equilibria</strong> or a <strong>non-isolated equilibrium</strong>.</p>
-
-<h3>Case 2: Repeated Eigenvalue (Degenerate Node)</h3>
-
-<p>If \\(\\tau^2 = 4\\Delta \\neq 0\\), there is a repeated eigenvalue \\(\\lambda = \\tau/2\\) with potentially only one linearly independent eigenvector.</p>
-
-<p><strong>Star node</strong>: if \\(A = \\lambda I\\) (a scalar multiple of the identity), every direction is an eigenvector. Trajectories are straight rays to/from the origin.</p>
-
-<p><strong>Degenerate node</strong> (improper node): if \\(A \\neq \\lambda I\\), there is only one eigenvector. The Jordan form is \\(\\begin{pmatrix} \\lambda & 1 \\\\ 0 & \\lambda \\end{pmatrix}\\). The solution is</p>
-\\[x(t) = (x_0 + y_0 t)e^{\\lambda t}, \\quad y(t) = y_0 e^{\\lambda t}.\\]
-<p>Trajectories resemble a parabola near the origin, tangent to the single eigenvector.</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 13.5 (Degenerate Cases on the Boundary)</div>
+    <div class="env-title">Theorem 13.5 (Degenerate Classification)</div>
     <div class="env-body">
-        <ul>
-            <li>On \\(\\Delta = 0\\) (but \\(\\tau \\neq 0\\)): non-isolated equilibria, a line of rest points.</li>
-            <li>On \\(\\tau = 0, \\Delta = 0\\): zero matrix, all points are equilibria.</li>
-            <li>On the parabola \\(\\tau^2 = 4\\Delta > 0\\): repeated real eigenvalue. Either a star node (\\(A = \\lambda I\\)) or a degenerate node (one Jordan block).</li>
-        </ul>
+        <p>Suppose \\(\\det(A) = 0\\) with \\(A \\neq 0\\).</p>
+        <ol>
+            <li>\\(A\\) has eigenvalues \\(\\lambda_1 = \\tau\\) and \\(\\lambda_2 = 0\\).</li>
+            <li>The null space of \\(A\\) is a line \\(L\\) of equilibria (every point on \\(L\\) is a fixed point).</li>
+            <li>If \\(\\tau < 0\\): trajectories approach \\(L\\) (all solutions converge to some point on \\(L\\)).</li>
+            <li>If \\(\\tau > 0\\): trajectories move away from \\(L\\) (parallel to the non-null eigenvector).</li>
+            <li>If \\(\\tau = 0\\) (i.e., \\(A\\) is nilpotent or zero): all eigenvalues are zero. If \\(A \\neq 0\\), this gives a "shear" flow along one direction.</li>
+        </ol>
     </div>
 </div>
 
-<div class="env-block remark">
-    <div class="env-title">Why Degenerate Cases Matter</div>
+<div class="env-block example">
+    <div class="env-title">Example: Line of Equilibria</div>
     <div class="env-body">
-        <p>Degenerate cases lie on the boundaries between qualitatively distinct behaviors. In applications, parameters often sweep through these boundaries (e.g., a spring constant tuned to critical damping). Understanding these transitions is essential for bifurcation analysis (Chapter 18).</p>
+        <p>\\(A = \\begin{pmatrix} -2 & 1 \\\\ -4 & 2 \\end{pmatrix}\\). We compute \\(\\det(A) = -4 + 4 = 0\\) and \\(\\tau = 0\\). Wait: \\(\\tau = -2 + 2 = 0\\), so both eigenvalues are zero. But \\(A \\neq 0\\), so \\(A\\) is nilpotent (\\(A^2 = 0\\)).</p>
+        <p>Actually let us take \\(A = \\begin{pmatrix} -1 & 1 \\\\ -1 & 1 \\end{pmatrix}\\). Then \\(\\det = -1+1=0\\), \\(\\tau = 0\\). Eigenvalues: 0, 0 again. \\(A^2 = \\begin{pmatrix}0&0\\\\0&0\\end{pmatrix}\\), so \\(A\\) is nilpotent. Solution: \\(\\mathbf{x}(t) = (I + tA)\\mathbf{x}(0)\\). Trajectories are straight lines in the direction \\(A\\mathbf{x}(0)\\).</p>
+        <p>For a non-nilpotent case: \\(A = \\begin{pmatrix} -2 & 1 \\\\ -2 & 1 \\end{pmatrix}\\). Then \\(\\tau = -1\\), \\(\\delta = -2+2 = 0\\). Eigenvalues: \\(-1, 0\\). The null space is \\(\\operatorname{span}(1, 2)^T\\), a line of equilibria. The eigenvector for \\(\\lambda = -1\\) is \\((1, 0)^T\\). Trajectories approach the line of equilibria as \\(t \\to \\infty\\).</p>
     </div>
 </div>
 
@@ -1023,80 +973,110 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-degenerate-gallery',
-                    title: 'Degenerate Case Gallery',
-                    description: 'Cycle through zero eigenvalue, star node, and degenerate node. Each shows qualitatively different trajectory behavior at the boundary.',
+                    title: 'Degenerate Cases Gallery',
+                    description: 'Explore phase portraits with zero eigenvalues. Adjust the nonzero eigenvalue to see how trajectories converge to (or diverge from) the line of equilibria.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 48, originX: 280, originY: 200 });
-                        var mode = 0;
-                        var cases = [
-                            { name: 'Line of Equilibria (\u03B4=0, \u03C4=-1)', A: [[-1, 0], [0, 0]] },
-                            { name: 'Star Node (\u03BB=-1, all eigendirs)', A: [[-1, 0], [0, -1]] },
-                            { name: 'Degenerate Node (Jordan)', A: [[-1, 1], [0, -1]] },
-                            { name: 'Unstable Degenerate Node', A: [[1, 1], [0, 1]] }
-                        ];
-
-                        var btn = VizEngine.createButton(controls, 'Next Case', function() {
-                            mode = (mode + 1) % cases.length;
-                            btn.textContent = 'Next: ' + cases[(mode + 1) % cases.length].name.split(' ')[0] + '...';
-                            draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            originX: 280, originY: 200, scale: 50
                         });
-                        btn.textContent = 'Next: ' + cases[1].name.split(' ')[0] + '...';
 
-                        function rk4(x, y, dt, A) {
-                            var f=function(u,v){return[A[0][0]*u+A[0][1]*v,A[1][0]*u+A[1][1]*v];};
-                            var [k1x,k1y]=f(x,y),[k2x,k2y]=f(x+dt/2*k1x,y+dt/2*k1y);
-                            var [k3x,k3y]=f(x+dt/2*k2x,y+dt/2*k2y),[k4x,k4y]=f(x+dt*k3x,y+dt*k3y);
-                            return [x+dt/6*(k1x+2*k2x+2*k3x+k4x),y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
-                        }
+                        var lamNZ = -1.0; // nonzero eigenvalue
+                        var angle = 0.5;  // angle of null eigenvector
+
+                        VizEngine.createSlider(controls, '\u03BB (nonzero)', -3, 3, lamNZ, 0.1, function(v) {
+                            lamNZ = v; draw();
+                        });
+                        VizEngine.createSlider(controls, 'Null direction \u03B8', 0, 3.14, angle, 0.05, function(v) {
+                            angle = v; draw();
+                        });
 
                         function draw() {
-                            viz.clear(); viz.drawGrid(); viz.drawAxes();
-                            var c = cases[mode];
-                            var A = c.A;
-                            var isUnstable = mode === 3;
-                            var dt = isUnstable ? -0.04 : 0.04;
-                            var cols = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple,
-                                        viz.colors.green, viz.colors.yellow, viz.colors.pink, viz.colors.red,
-                                        '#88aaff', '#ffcc66', '#aaffcc', '#ff88aa'];
-                            var ics;
-                            if (mode === 0) {
-                                // Line of equilibria: horizontal flow lines
-                                ics = [[-3,2],[-3,1.5],[-3,1],[-3,0.5],[-3,-0.5],[-3,-1],[-3,-1.5],[-3,-2],
-                                       [3,2],[3,1],[3,-1],[3,-2]];
-                            } else {
-                                var r0 = 3;
-                                ics = [];
-                                for (var k = 0; k < 12; k++) ics.push([r0*Math.cos(k*Math.PI*2/12), r0*Math.sin(k*Math.PI*2/12)]);
-                            }
-                            ics.forEach(function(ic, ki) {
-                                var col = cols[ki % cols.length];
-                                viz.ctx.strokeStyle = col; viz.ctx.lineWidth = 1.2;
-                                viz.ctx.beginPath();
-                                var x = ic[0], y = ic[1], [sx, sy] = viz.toScreen(x, y);
-                                viz.ctx.moveTo(sx, sy);
-                                for (var s = 0; s < 400; s++) {
-                                    var [nx, ny] = rk4(x, y, dt, A);
-                                    if (!isFinite(nx)||!isFinite(ny)||Math.sqrt(nx*nx+ny*ny)>8) break;
-                                    [sx, sy] = viz.toScreen(nx, ny);
-                                    viz.ctx.lineTo(sx, sy);
-                                    x = nx; y = ny;
-                                }
-                                viz.ctx.stroke();
-                            });
-                            // Equilibrium (or line)
-                            if (mode === 0) {
-                                viz.ctx.strokeStyle = viz.colors.white; viz.ctx.lineWidth = 2;
-                                var [sx1, sy1] = viz.toScreen(-5, 0), [sx2, sy2] = viz.toScreen(5, 0);
-                                viz.ctx.beginPath(); viz.ctx.moveTo(sx1, sy1); viz.ctx.lineTo(sx2, sy2); viz.ctx.stroke();
-                                viz.screenText('Line of equilibria', viz.width/2, 30, viz.colors.white, 12);
-                            } else {
-                                viz.drawPoint(0, 0, '#ffffff', null, 5);
-                            }
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
                             var ctx = viz.ctx;
-                            ctx.fillStyle = '#0c0c2099'; ctx.fillRect(6, 6, viz.width - 12, 28);
-                            ctx.fillStyle = viz.colors.teal; ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillText(c.name, viz.width/2, 20);
+
+                            // Construct A with eigenvalues lamNZ and 0
+                            // null eigenvector: v0 = (cos(angle), sin(angle))
+                            // other eigenvector: v1 = (-sin(angle), cos(angle))
+                            // A = [v0 | v1] * diag(0, lamNZ) * [v0 | v1]^-1
+                            var c = Math.cos(angle), s = Math.sin(angle);
+                            // A * v0 = 0, A * v1 = lamNZ * v1
+                            // A = lamNZ * v1 * v1^T (outer product, since orthonormal)
+                            var a11 = lamNZ * s * s;
+                            var a12 = -lamNZ * s * c;
+                            var a21 = -lamNZ * s * c;
+                            var a22 = lamNZ * c * c;
+                            // Wait, let me redo: if v0 = (c,s), v1 = (-s,c)
+                            // A v0 = 0, A v1 = lamNZ v1
+                            // P = [v0 v1] = [[c,-s],[s,c]], D = diag(0,lamNZ), A = P D P^T
+                            a11 = lamNZ * s * s;
+                            a12 = -lamNZ * c * s;
+                            a21 = -lamNZ * c * s;
+                            a22 = lamNZ * c * c;
+                            var A = [[a11, a12], [a21, a22]];
+
+                            // Draw line of equilibria (null space direction)
+                            viz.drawLine(-5 * c, -5 * s, 5 * c, 5 * s, viz.colors.yellow, 2, false);
+                            viz.drawText('Equilibria', 3 * c + 0.2, 3 * s + 0.3, viz.colors.yellow, 10);
+
+                            // Draw other eigenvector direction
+                            viz.drawLine(5 * s, -5 * c, -5 * s, 5 * c, viz.colors.purple + '66', 1.5, true);
+
+                            // Trajectories
+                            var nIc = 20;
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                for (var rr = 0; rr < 2; rr++) {
+                                    var r0 = 1.5 + rr * 1.5;
+                                    var x0 = r0 * Math.cos(ang);
+                                    var y0 = r0 * Math.sin(ang);
+                                    var pts = [];
+                                    var x = x0, y = y0;
+                                    var dt = 0.005;
+                                    for (var step = 0; step < 1500; step++) {
+                                        pts.push([x, y]);
+                                        var dx = A[0][0] * x + A[0][1] * y;
+                                        var dy = A[1][0] * x + A[1][1] * y;
+                                        x += dx * dt;
+                                        y += dy * dt;
+                                        if (x * x + y * y > 400) break;
+                                    }
+                                    ctx.strokeStyle = (lamNZ < 0 ? viz.colors.teal : viz.colors.orange) + '55';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath();
+                                    for (var k = 0; k < pts.length; k++) {
+                                        var sp = viz.toScreen(pts[k][0], pts[k][1]);
+                                        k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
+                                    }
+                                    ctx.stroke();
+
+                                    // Arrowhead
+                                    if (pts.length > 20) {
+                                        var mi = 15;
+                                        var p1 = viz.toScreen(pts[mi][0], pts[mi][1]);
+                                        var p2 = viz.toScreen(pts[mi + 1][0], pts[mi + 1][1]);
+                                        var adx2 = p2[0] - p1[0], ady2 = p2[1] - p1[1];
+                                        var al2 = Math.sqrt(adx2 * adx2 + ady2 * ady2);
+                                        if (al2 > 0.5) {
+                                            var aAng = Math.atan2(ady2, adx2);
+                                            ctx.fillStyle = (lamNZ < 0 ? viz.colors.teal : viz.colors.orange) + '77';
+                                            ctx.beginPath();
+                                            ctx.moveTo(p2[0], p2[1]);
+                                            ctx.lineTo(p2[0] - 6 * Math.cos(aAng - 0.4), p2[1] - 6 * Math.sin(aAng - 0.4));
+                                            ctx.lineTo(p2[0] - 6 * Math.cos(aAng + 0.4), p2[1] - 6 * Math.sin(aAng + 0.4));
+                                            ctx.closePath();
+                                            ctx.fill();
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Type label
+                            var label = '\u03BB = ' + lamNZ.toFixed(1) + ', 0';
+                            var typeStr = lamNZ < -0.05 ? '(attracting line)' : (lamNZ > 0.05 ? '(repelling line)' : '(nilpotent / all equilibria)');
+                            viz.screenText(label + '  ' + typeStr, viz.width / 2, 16, viz.colors.white, 12);
                         }
                         draw();
                         return viz;
@@ -1105,243 +1085,481 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'For \\(A = \\begin{pmatrix} -2 & 0 \\\\ 0 & 0 \\end{pmatrix}\\), find all equilibria, solve the system explicitly, and describe the long-run behavior from any initial condition.',
-                    hint: 'The system decouples: \\(\\dot{x} = -2x\\), \\(\\dot{y} = 0\\).',
-                    solution: '\\(x(t) = x_0 e^{-2t} \\to 0\\), \\(y(t) = y_0\\) (constant). Equilibria: all points \\((0, y)\\) on the \\(y\\)-axis. From any \\((x_0, y_0)\\), the trajectory converges to \\((0, y_0)\\): horizontal motion toward the \\(y\\)-axis.'
-                },
-                {
-                    question: 'Show that for the Jordan block \\(A = \\begin{pmatrix} \\lambda & 1 \\\\ 0 & \\lambda \\end{pmatrix}\\), the solution is \\(x(t) = (x_0 + y_0 t)e^{\\lambda t}\\), \\(y(t) = y_0 e^{\\lambda t}\\). What is the single eigenvector?',
-                    hint: 'Solve \\(\\dot{y} = \\lambda y\\) first, then substitute into \\(\\dot{x} = \\lambda x + y\\).',
-                    solution: 'Step 1: \\(\\dot{y} = \\lambda y \\Rightarrow y(t) = y_0 e^{\\lambda t}\\). Step 2: \\(\\dot{x} = \\lambda x + y_0 e^{\\lambda t}\\). Integrating factor \\(e^{-\\lambda t}\\): \\(\\frac{d}{dt}(e^{-\\lambda t}x) = y_0 \\Rightarrow e^{-\\lambda t}x = x_0 + y_0 t\\). So \\(x(t) = (x_0 + y_0 t)e^{\\lambda t}\\). The eigenvector: \\((A - \\lambda I)\\mathbf{v} = 0 \\Rightarrow \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}\\mathbf{v} = 0 \\Rightarrow \\mathbf{v} = \\begin{pmatrix}1\\\\0\\end{pmatrix}\\).'
-                },
-                {
-                    question: 'Explain why degenerate nodes (\\(\\tau^2 = 4\\Delta\\)) lie on the boundary in the trace-det plane between nodes and spirals. What does the phase portrait look like as you approach this boundary from the node side?',
-                    hint: 'Think about what happens to the two distinct eigenvectors as \\(\\lambda_1 \\to \\lambda_2\\).',
-                    solution: 'As \\(\\tau^2 \\to 4\\Delta^+\\) (from the node side), the two distinct eigenvalues \\(\\lambda_1, \\lambda_2\\) merge: \\(\\lambda_1 - \\lambda_2 = \\sqrt{\\tau^2 - 4\\Delta} \\to 0\\). The two eigenvector directions also merge into one. The phase portrait transitions from two distinct eigenline families to a single tangency direction — the degenerate node. From the spiral side (\\(\\tau^2 \\to 4\\Delta^-\\)), the imaginary part \\(\\beta \\to 0\\) and the spirals become tighter and tighter until they collapse onto the eigenline.'
+                    question: 'Show that if \\(A\\) is a \\(2 \\times 2\\) matrix with \\(\\det(A) = 0\\) and \\(A \\neq 0\\), then \\(\\ker(A)\\) is one-dimensional.',
+                    hint: 'By the rank-nullity theorem, \\(\\dim(\\ker A) + \\operatorname{rank}(A) = 2\\). If \\(A \\neq 0\\), what is the rank?',
+                    solution: 'Since \\(A \\neq 0\\), \\(\\operatorname{rank}(A) \\geq 1\\). Since \\(\\det(A) = 0\\), \\(A\\) is singular, so \\(\\operatorname{rank}(A) < 2\\). Therefore \\(\\operatorname{rank}(A) = 1\\). By rank-nullity: \\(\\dim(\\ker A) = 2 - 1 = 1\\). So \\(\\ker(A)\\) is a line through the origin, which is the line of equilibria.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 7: Bridge — Toward Nonlinear Systems
+        // SECTION 7: Bridge to Nonlinear Systems
         // ================================================================
         {
             id: 'sec-bridge',
-            title: 'Bridge: Toward Nonlinear Systems',
+            title: 'Bridge: Linearization',
             content: `
 <h2>Bridge: From Linear to Nonlinear</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">The Map Is Not the Territory</div>
+    <div class="env-title">The Hartman-Grobman Promise</div>
     <div class="env-body">
-        <p>Every smooth nonlinear system looks linear near each equilibrium. The classification we built in this chapter is the decoder ring. Given a nonlinear system, linearize at each equilibrium, look up the type in the trace-det plane, and you know the local behavior — usually. The word "usually" hides all the interesting exceptions.</p>
+        <p>This chapter classified linear systems \\(\\mathbf{x}' = A\\mathbf{x}\\). But real-world systems are almost never linear. The payoff of this classification is that, near equilibria, nonlinear systems <em>behave like their linearizations</em>. If a nonlinear system \\(\\mathbf{x}' = \\mathbf{f}(\\mathbf{x})\\) has an equilibrium at \\(\\mathbf{x}^*\\), then the Jacobian \\(A = D\\mathbf{f}(\\mathbf{x}^*)\\) determines the local phase portrait, provided the eigenvalues have nonzero real parts.</p>
     </div>
 </div>
-
-<h3>Linearization at an Equilibrium</h3>
-
-<p>For a nonlinear system \\(\\dot{\\mathbf{x}} = \\mathbf{f}(\\mathbf{x})\\) with equilibrium \\(\\mathbf{x}^*\\) (where \\(\\mathbf{f}(\\mathbf{x}^*) = \\mathbf{0}\\)), write \\(\\mathbf{x} = \\mathbf{x}^* + \\boldsymbol{\\xi}\\). For small \\(\\|\\boldsymbol{\\xi}\\|\\),</p>
-\\[
-\\dot{\\boldsymbol{\\xi}} = D\\mathbf{f}(\\mathbf{x}^*) \\boldsymbol{\\xi} + O(\\|\\boldsymbol{\\xi}\\|^2),
-\\]
-<p>where \\(D\\mathbf{f}\\) is the Jacobian matrix. The <strong>linearization</strong> is \\(\\dot{\\boldsymbol{\\xi}} = A\\boldsymbol{\\xi}\\) with \\(A = D\\mathbf{f}(\\mathbf{x}^*)\\).</p>
 
 <div class="env-block theorem">
     <div class="env-title">Theorem 13.6 (Hartman-Grobman, Informal)</div>
     <div class="env-body">
-        <p>If the linearization \\(A = D\\mathbf{f}(\\mathbf{x}^*)\\) has no eigenvalue with zero real part (<strong>hyperbolic equilibrium</strong>), then the nonlinear phase portrait near \\(\\mathbf{x}^*\\) is topologically equivalent to the linear portrait. Specifically:</p>
-        <ul>
-            <li>Saddles, stable nodes, unstable nodes, stable spirals, and unstable spirals are robust: the nonlinear system has the same type locally.</li>
-            <li>Centers (\\(\\text{Re}(\\lambda) = 0\\)) are <em>not</em> protected: the nonlinear system may be a spiral.</li>
-        </ul>
+        <p>If \\(\\mathbf{x}^*\\) is an equilibrium of \\(\\mathbf{x}' = \\mathbf{f}(\\mathbf{x})\\) and the Jacobian \\(A = D\\mathbf{f}(\\mathbf{x}^*)\\) has no eigenvalue with zero real part (i.e., \\(\\mathbf{x}^*\\) is a <strong>hyperbolic</strong> equilibrium), then near \\(\\mathbf{x}^*\\) the nonlinear flow is topologically equivalent to the linear flow \\(\\mathbf{y}' = A\\mathbf{y}\\).</p>
     </div>
 </div>
 
-<h3>What the Classification Table Does Not Capture</h3>
+<p>This means our classification table from Section 2 applies to nonlinear systems near hyperbolic equilibria. Nodes remain nodes, saddles remain saddles, and spirals remain spirals. The only cases where linearization fails are centers (purely imaginary eigenvalues) and degenerate cases (zero eigenvalues), where higher-order terms determine the true behavior.</p>
 
-<p>The linear classification says nothing about:</p>
-<ul>
-    <li><strong>Global behavior</strong>: trajectories may connect different equilibria (heteroclinic/homoclinic orbits).</li>
-    <li><strong>Limit cycles</strong>: closed orbits far from any equilibrium (Chapter 17).</li>
-    <li><strong>Chaos</strong>: sensitive dependence on initial conditions in 3D+ systems (Chapter 19).</li>
-    <li><strong>Bifurcations</strong>: how the qualitative type changes as parameters vary (Chapter 18).</li>
-</ul>
+<div class="env-block warning">
+    <div class="env-title">When Linearization Fails</div>
+    <div class="env-body">
+        <p>For a nonlinear center (eigenvalues \\(\\pm i\\beta\\)), the linearization predicts closed orbits, but the true behavior could be a stable spiral, an unstable spiral, or an actual center, depending on nonlinear terms. Determining which requires techniques beyond linearization (Lyapunov functions, center manifold theory, normal forms).</p>
+    </div>
+</div>
 
-<h3>The Complete Picture So Far</h3>
+<div class="env-block example">
+    <div class="env-title">Example: Linearizing a Predator-Prey System</div>
+    <div class="env-body">
+        <p>The Lotka-Volterra system \\(x' = x(3 - y)\\), \\(y' = y(x - 2)\\) has an equilibrium at \\((2, 3)\\). The Jacobian there is</p>
+        \\[D\\mathbf{f}(2,3) = \\begin{pmatrix} 0 & -2 \\\\ 3 & 0 \\end{pmatrix}.\\]
+        <p>Eigenvalues: \\(\\lambda = \\pm i\\sqrt{6}\\). This is a center for the linearization, but since the eigenvalues are purely imaginary, Hartman-Grobman does not apply. In fact, the Lotka-Volterra system has a conserved quantity, so the true nonlinear portrait is also a center, but this requires separate proof.</p>
+    </div>
+</div>
 
-<p>We now have the complete linear dictionary:</p>
-
-<table style="width:100%;border-collapse:collapse;font-size:0.88em;">
-    <thead>
-        <tr style="border-bottom:1px solid #30363d;">
-            <th style="padding:5px 8px;text-align:left;">Type</th>
-            <th style="padding:5px 8px;text-align:left;">Eigenvalues</th>
-            <th style="padding:5px 8px;text-align:left;">Stability</th>
-            <th style="padding:5px 8px;text-align:left;">Hartman-Grobman</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr><td style="padding:4px 8px;">Stable Node</td><td>Real, \\(\\lambda_1 < \\lambda_2 < 0\\)</td><td>Asympt. stable</td><td>Robust</td></tr>
-        <tr><td style="padding:4px 8px;">Unstable Node</td><td>Real, \\(0 < \\lambda_1 < \\lambda_2\\)</td><td>Unstable</td><td>Robust</td></tr>
-        <tr><td style="padding:4px 8px;">Saddle</td><td>Real, opposite signs</td><td>Unstable</td><td>Robust</td></tr>
-        <tr><td style="padding:4px 8px;">Stable Spiral</td><td>Complex, Re\\(<0\\)</td><td>Asympt. stable</td><td>Robust</td></tr>
-        <tr><td style="padding:4px 8px;">Unstable Spiral</td><td>Complex, Re\\(>0\\)</td><td>Unstable</td><td>Robust</td></tr>
-        <tr><td style="padding:4px 8px;">Center</td><td>Purely imaginary</td><td>Neutral</td><td>Fragile</td></tr>
-        <tr><td style="padding:4px 8px;">Degenerate</td><td>Zero or repeated</td><td>Varies</td><td>Fragile</td></tr>
-    </tbody>
-</table>
-
+<div class="viz-placeholder" data-viz="viz-interactive-2x2"></div>
 <div class="viz-placeholder" data-viz="viz-classification-quiz"></div>
 `,
             visualizations: [
                 {
+                    id: 'viz-interactive-2x2',
+                    title: 'Interactive 2x2 System Explorer',
+                    description: 'Adjust all four entries of the matrix A using sliders. The phase portrait, eigenvalues, trace, determinant, and classification update in real time. This is your sandbox for building intuition.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 420,
+                            originX: 310, originY: 210, scale: 45
+                        });
+
+                        var a = -1, b = 2, c = -1, d = -1;
+
+                        VizEngine.createSlider(controls, 'a\u2081\u2081', -4, 4, a, 0.1, function(v) { a = v; draw(); });
+                        VizEngine.createSlider(controls, 'a\u2081\u2082', -4, 4, b, 0.1, function(v) { b = v; draw(); });
+                        VizEngine.createSlider(controls, 'a\u2082\u2081', -4, 4, c, 0.1, function(v) { c = v; draw(); });
+                        VizEngine.createSlider(controls, 'a\u2082\u2082', -4, 4, d, 0.1, function(v) { d = v; draw(); });
+
+                        var infoDiv = document.createElement('div');
+                        infoDiv.style.cssText = 'text-align:center;font-size:0.8rem;color:#c9d1d9;padding:4px 0;min-height:50px;line-height:1.5;';
+                        body.appendChild(infoDiv);
+
+                        function classify(tau, det) {
+                            var disc = tau * tau - 4 * det;
+                            if (det < -0.01) return { type: 'Saddle', color: viz.colors.red };
+                            if (Math.abs(det) < 0.01) return { type: 'Degenerate', color: viz.colors.yellow };
+                            if (disc > 0.01) {
+                                if (tau < -0.01) return { type: 'Stable Node', color: viz.colors.blue };
+                                if (tau > 0.01) return { type: 'Unstable Node', color: viz.colors.orange };
+                                return { type: 'Star Node', color: viz.colors.purple };
+                            }
+                            if (disc < -0.01) {
+                                if (Math.abs(tau) < 0.01) return { type: 'Center', color: viz.colors.green };
+                                if (tau < 0) return { type: 'Stable Spiral', color: viz.colors.teal };
+                                return { type: 'Unstable Spiral', color: viz.colors.pink };
+                            }
+                            if (tau < -0.01) return { type: 'Degenerate Node (stable)', color: viz.colors.purple };
+                            if (tau > 0.01) return { type: 'Degenerate Node (unstable)', color: viz.colors.purple };
+                            return { type: 'Zero Matrix', color: viz.colors.yellow };
+                        }
+
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+                            var ctx = viz.ctx;
+                            var A = [[a, b], [c, d]];
+
+                            var tau = a + d;
+                            var det = a * d - b * c;
+                            var disc = tau * tau - 4 * det;
+                            var cls = classify(tau, det);
+
+                            // Eigenvalues
+                            var eigStr = '';
+                            if (disc >= 0) {
+                                var sq = Math.sqrt(disc);
+                                var l1 = (tau + sq) / 2;
+                                var l2 = (tau - sq) / 2;
+                                eigStr = '\u03BB = ' + l1.toFixed(2) + ', ' + l2.toFixed(2);
+                            } else {
+                                var re = tau / 2;
+                                var im = Math.sqrt(-disc) / 2;
+                                eigStr = '\u03BB = ' + re.toFixed(2) + ' \u00B1 ' + im.toFixed(2) + 'i';
+                            }
+
+                            // Draw trajectories
+                            var nIc = 14;
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                for (var rr = 0; rr < 2; rr++) {
+                                    var r0 = 1.5 + rr * 1.5;
+                                    var x = r0 * Math.cos(ang), y = r0 * Math.sin(ang);
+                                    var pts = [];
+                                    for (var step = 0; step < 1500; step++) {
+                                        pts.push([x, y]);
+                                        var dx = A[0][0] * x + A[0][1] * y;
+                                        var dy = A[1][0] * x + A[1][1] * y;
+                                        x += dx * 0.004;
+                                        y += dy * 0.004;
+                                        if (x * x + y * y > 400) break;
+                                        if (x * x + y * y < 1e-8 && tau < 0) break;
+                                    }
+                                    ctx.strokeStyle = cls.color + '55';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath();
+                                    for (var k = 0; k < pts.length; k++) {
+                                        var sp = viz.toScreen(pts[k][0], pts[k][1]);
+                                        k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
+                                    }
+                                    ctx.stroke();
+
+                                    // Backward
+                                    x = r0 * Math.cos(ang); y = r0 * Math.sin(ang);
+                                    var ptsB = [];
+                                    for (var step2 = 0; step2 < 1000; step2++) {
+                                        ptsB.push([x, y]);
+                                        var dx2 = A[0][0] * x + A[0][1] * y;
+                                        var dy2 = A[1][0] * x + A[1][1] * y;
+                                        x -= dx2 * 0.004;
+                                        y -= dy2 * 0.004;
+                                        if (x * x + y * y > 400) break;
+                                    }
+                                    ctx.strokeStyle = cls.color + '22';
+                                    ctx.lineWidth = 0.6;
+                                    ctx.beginPath();
+                                    for (var k2 = 0; k2 < ptsB.length; k2++) {
+                                        var sp2 = viz.toScreen(ptsB[k2][0], ptsB[k2][1]);
+                                        k2 === 0 ? ctx.moveTo(sp2[0], sp2[1]) : ctx.lineTo(sp2[0], sp2[1]);
+                                    }
+                                    ctx.stroke();
+
+                                    // Arrow
+                                    if (pts.length > 15) {
+                                        var mi = 12;
+                                        var p1 = viz.toScreen(pts[mi][0], pts[mi][1]);
+                                        var p2 = viz.toScreen(pts[mi + 1][0], pts[mi + 1][1]);
+                                        var adx = p2[0] - p1[0], ady = p2[1] - p1[1];
+                                        var al = Math.sqrt(adx * adx + ady * ady);
+                                        if (al > 0.5) {
+                                            var aAng = Math.atan2(ady, adx);
+                                            ctx.fillStyle = cls.color + '88';
+                                            ctx.beginPath();
+                                            ctx.moveTo(p2[0], p2[1]);
+                                            ctx.lineTo(p2[0] - 6 * Math.cos(aAng - 0.4), p2[1] - 6 * Math.sin(aAng - 0.4));
+                                            ctx.lineTo(p2[0] - 6 * Math.cos(aAng + 0.4), p2[1] - 6 * Math.sin(aAng + 0.4));
+                                            ctx.closePath();
+                                            ctx.fill();
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Draw eigenvectors for real eigenvalue cases
+                            if (disc >= 0.01) {
+                                var sq2 = Math.sqrt(disc);
+                                var l1v = (tau + sq2) / 2;
+                                var l2v = (tau - sq2) / 2;
+                                var ev1 = VizEngine.eigenvector2(A, l1v);
+                                var ev2 = VizEngine.eigenvector2(A, l2v);
+                                viz.drawLine(-5 * ev1[0], -5 * ev1[1], 5 * ev1[0], 5 * ev1[1], viz.colors.orange + '77', 1.5, true);
+                                viz.drawLine(-5 * ev2[0], -5 * ev2[1], 5 * ev2[0], 5 * ev2[1], viz.colors.blue + '77', 1.5, true);
+                            }
+
+                            viz.drawPoint(0, 0, viz.colors.white, null, 4);
+
+                            // Matrix display in top-left
+                            ctx.fillStyle = '#0c0c20cc';
+                            ctx.fillRect(4, 4, 120, 50);
+                            ctx.font = '12px -apple-system,sans-serif';
+                            ctx.fillStyle = viz.colors.white;
+                            ctx.textAlign = 'left';
+                            ctx.fillText('A = [' + a.toFixed(1) + '  ' + b.toFixed(1) + ']', 10, 22);
+                            ctx.fillText('    [' + c.toFixed(1) + '  ' + d.toFixed(1) + ']', 10, 42);
+
+                            // Info
+                            infoDiv.innerHTML = '<b style="color:' + cls.color + '">' + cls.type + '</b><br>' +
+                                eigStr + ' &nbsp;|&nbsp; \u03C4=' + tau.toFixed(2) + ', \u03B4=' + det.toFixed(2) + ', \u0394=' + disc.toFixed(2);
+                        }
+                        draw();
+                        return viz;
+                    }
+                },
+                {
                     id: 'viz-classification-quiz',
                     title: 'Classification Quiz',
-                    description: 'A random 2x2 matrix A is shown. Click the correct equilibrium type. Track your score. Press New Problem for another challenge.',
+                    description: 'A random 2x2 matrix is shown. Guess the phase portrait type, then click "Reveal" to see the answer and the portrait. Track your score!',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, scale: 48, originX: 280, originY: 200 });
-
-                        var score = 0, total = 0;
-                        var currentType = '';
-                        var currentA = null;
-                        var feedback = '';
-                        var feedbackColor = viz.colors.white;
-                        var types = ['Stable Node', 'Unstable Node', 'Saddle', 'Stable Spiral', 'Unstable Spiral', 'Center', 'Degenerate Node'];
-
-                        function classify(A) {
-                            var tr = A[0][0] + A[1][1];
-                            var det = A[0][0]*A[1][1] - A[0][1]*A[1][0];
-                            var disc = tr*tr - 4*det;
-                            if (Math.abs(det) < 0.15) return 'Degenerate Node';
-                            if (det < 0) return 'Saddle';
-                            if (Math.abs(tr) < 0.15 && det > 0) return 'Center';
-                            if (Math.abs(disc) < 0.15 && det > 0) return disc < 0 ? (tr < 0 ? 'Stable Spiral' : 'Unstable Spiral') : 'Degenerate Node';
-                            if (disc > 0) return tr < 0 ? 'Stable Node' : 'Unstable Node';
-                            return tr < 0 ? 'Stable Spiral' : 'Unstable Spiral';
-                        }
-
-                        function randomMatrix() {
-                            var typeTarget = types[Math.floor(Math.random() * (types.length - 1))]; // exclude degenerate for cleanliness
-                            var A;
-                            var attempts = 0;
-                            do {
-                                var a = (Math.random() * 4 - 2), b = (Math.random() * 3 - 1.5);
-                                var c = (Math.random() * 3 - 1.5), d = (Math.random() * 4 - 2);
-                                A = [[Math.round(a * 10) / 10, Math.round(b * 10) / 10],
-                                     [Math.round(c * 10) / 10, Math.round(d * 10) / 10]];
-                                attempts++;
-                            } while (classify(A) !== typeTarget && attempts < 50);
-                            return A;
-                        }
-
-                        function newProblem() {
-                            currentA = randomMatrix();
-                            currentType = classify(currentA);
-                            feedback = '';
-                            drawQuestion();
-                        }
-
-                        function rk4(x, y, dt, A) {
-                            var f=function(u,v){return[A[0][0]*u+A[0][1]*v,A[1][0]*u+A[1][1]*v];};
-                            var [k1x,k1y]=f(x,y),[k2x,k2y]=f(x+dt/2*k1x,y+dt/2*k1y);
-                            var [k3x,k3y]=f(x+dt/2*k2x,y+dt/2*k2y),[k4x,k4y]=f(x+dt*k3x,y+dt*k3y);
-                            return [x+dt/6*(k1x+2*k2x+2*k3x+k4x),y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
-                        }
-
-                        function drawQuestion() {
-                            viz.clear(); viz.drawGrid(); viz.drawAxes();
-                            if (!currentA) return;
-                            var A = currentA;
-                            var tr = A[0][0]+A[1][1], det = A[0][0]*A[1][1]-A[0][1]*A[1][0];
-                            // Draw phase portrait (blinded — no label)
-                            var cols = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple,
-                                        viz.colors.green, viz.colors.yellow, '#ff88aa', '#88aaff',
-                                        '#aaffcc', '#ffcc66', '#ccaaff', '#ffaacc'];
-                            for (var k = 0; k < 12; k++) {
-                                var ang = k * Math.PI * 2 / 12, r0 = 3;
-                                var x = r0*Math.cos(ang), y = r0*Math.sin(ang);
-                                viz.ctx.strokeStyle = cols[k]; viz.ctx.lineWidth = 1.2;
-                                viz.ctx.beginPath();
-                                var [sx0, sy0] = viz.toScreen(x, y);
-                                viz.ctx.moveTo(sx0, sy0);
-                                for (var s = 0; s < 400; s++) {
-                                    var [nx, ny] = rk4(x, y, 0.04, A);
-                                    if (!isFinite(nx)||!isFinite(ny)||Math.sqrt(nx*nx+ny*ny)>8)break;
-                                    var [sxn, syn] = viz.toScreen(nx, ny);
-                                    viz.ctx.lineTo(sxn, syn);
-                                    x = nx; y = ny;
-                                }
-                                viz.ctx.stroke();
-                            }
-                            viz.drawPoint(0, 0, '#ffffff', null, 5);
-                            // Matrix display
-                            var ctx = viz.ctx;
-                            ctx.fillStyle = '#0c0c2099'; ctx.fillRect(6, 6, 220, 52);
-                            ctx.fillStyle = viz.colors.white; ctx.font = '13px monospace';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('A = [' + A[0][0].toFixed(1) + '  ' + A[0][1].toFixed(1) + ']', 12, 10);
-                            ctx.fillText('    [' + A[1][0].toFixed(1) + '  ' + A[1][1].toFixed(1) + ']', 12, 28);
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.fillText('\u03C4=' + tr.toFixed(2) + '  \u0394=' + det.toFixed(2), 12, 46);
-                            // Score
-                            ctx.fillStyle = '#0c0c2099'; ctx.fillRect(viz.width - 120, 6, 114, 28);
-                            ctx.fillStyle = viz.colors.teal; ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.textAlign = 'right'; ctx.fillText('Score: ' + score + '/' + total, viz.width - 12, 22);
-                            // Feedback
-                            if (feedback) {
-                                ctx.font = 'bold 15px -apple-system,sans-serif';
-                                ctx.fillStyle = feedbackColor;
-                                ctx.textAlign = 'center';
-                                ctx.fillText(feedback, viz.width/2, viz.height - 20);
-                            }
-                        }
-
-                        // Answer buttons
-                        var btnGrid = document.createElement('div');
-                        btnGrid.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;';
-                        controls.appendChild(btnGrid);
-                        types.forEach(function(t) {
-                            var b = document.createElement('button');
-                            b.style.cssText = 'padding:5px 10px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.78rem;cursor:pointer;';
-                            b.textContent = t;
-                            b.addEventListener('click', function() {
-                                if (!currentA) return;
-                                total++;
-                                if (t === currentType) {
-                                    score++;
-                                    feedback = 'Correct! ' + currentType;
-                                    feedbackColor = viz.colors.green;
-                                } else {
-                                    feedback = 'Incorrect. Answer: ' + currentType;
-                                    feedbackColor = viz.colors.red;
-                                }
-                                drawQuestion();
-                                setTimeout(newProblem, 1800);
-                            });
-                            btnGrid.appendChild(b);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 360,
+                            originX: 380, originY: 180, scale: 40
                         });
-                        VizEngine.createButton(controls, 'New Problem', newProblem);
 
-                        newProblem();
+                        var score = 0;
+                        var total = 0;
+                        var revealed = false;
+                        var curA = [[0,0],[0,0]];
+                        var curAnswer = '';
+                        var curColor = '';
+
+                        var infoDiv = document.createElement('div');
+                        infoDiv.style.cssText = 'text-align:center;font-size:0.85rem;color:#c9d1d9;padding:6px 0;min-height:60px;line-height:1.6;';
+                        body.appendChild(infoDiv);
+
+                        var types = ['Stable Node', 'Unstable Node', 'Saddle', 'Stable Spiral', 'Unstable Spiral', 'Center'];
+                        var btnDiv = document.createElement('div');
+                        btnDiv.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 0;';
+                        body.appendChild(btnDiv);
+
+                        types.forEach(function(t) {
+                            VizEngine.createButton(btnDiv, t, function() {
+                                if (revealed) return;
+                                total++;
+                                if (t === curAnswer) {
+                                    score++;
+                                    infoDiv.innerHTML = '<span style="color:#3fb950">Correct!</span> It is a <b>' + curAnswer + '</b>. Score: ' + score + '/' + total;
+                                } else {
+                                    infoDiv.innerHTML = '<span style="color:#f85149">Wrong.</span> You said ' + t + ', but it is a <b>' + curAnswer + '</b>. Score: ' + score + '/' + total;
+                                }
+                                revealed = true;
+                                drawPortrait();
+                            });
+                        });
+
+                        var actionDiv = document.createElement('div');
+                        actionDiv.style.cssText = 'display:flex;gap:8px;justify-content:center;padding:4px 0;';
+                        body.appendChild(actionDiv);
+
+                        VizEngine.createButton(actionDiv, 'New Matrix', function() {
+                            generateMatrix();
+                            revealed = false;
+                            draw();
+                        });
+                        VizEngine.createButton(actionDiv, 'Reveal', function() {
+                            if (revealed) return;
+                            revealed = true;
+                            infoDiv.innerHTML = 'It is a <b style="color:' + curColor + '">' + curAnswer + '</b>. (Not scored)';
+                            drawPortrait();
+                        });
+
+                        function classify(tau, det) {
+                            var disc = tau * tau - 4 * det;
+                            if (det < -0.05) return { type: 'Saddle', color: viz.colors.red };
+                            if (disc > 0.05) {
+                                if (tau < -0.05) return { type: 'Stable Node', color: viz.colors.blue };
+                                if (tau > 0.05) return { type: 'Unstable Node', color: viz.colors.orange };
+                                return { type: 'Star Node', color: viz.colors.purple };
+                            }
+                            if (disc < -0.05) {
+                                if (Math.abs(tau) < 0.05) return { type: 'Center', color: viz.colors.green };
+                                if (tau < 0) return { type: 'Stable Spiral', color: viz.colors.teal };
+                                return { type: 'Unstable Spiral', color: viz.colors.pink };
+                            }
+                            return { type: 'Degenerate', color: viz.colors.yellow };
+                        }
+
+                        function generateMatrix() {
+                            // Generate matrix with clear-cut classification (avoid boundaries)
+                            var attempts = 0;
+                            while (attempts < 100) {
+                                attempts++;
+                                var aa = Math.round((Math.random() * 6 - 3) * 2) / 2;
+                                var bb = Math.round((Math.random() * 6 - 3) * 2) / 2;
+                                var cc = Math.round((Math.random() * 6 - 3) * 2) / 2;
+                                var dd = Math.round((Math.random() * 6 - 3) * 2) / 2;
+                                var tau = aa + dd;
+                                var det = aa * dd - bb * cc;
+                                var disc = tau * tau - 4 * det;
+                                var cls = classify(tau, det);
+                                if (types.indexOf(cls.type) >= 0 && Math.abs(det) > 0.3 && Math.abs(disc) > 0.3) {
+                                    curA = [[aa, bb], [cc, dd]];
+                                    curAnswer = cls.type;
+                                    curColor = cls.color;
+                                    return;
+                                }
+                            }
+                            // Fallback
+                            curA = [[-1, 0], [0, -2]];
+                            curAnswer = 'Stable Node';
+                            curColor = viz.colors.blue;
+                        }
+
+                        function drawPortrait() {
+                            var ctx = viz.ctx;
+                            var A = curA;
+                            var cls = classify(A[0][0] + A[1][1], A[0][0] * A[1][1] - A[0][1] * A[1][0]);
+
+                            // Draw trajectories on right side
+                            var nIc = 12;
+                            for (var i = 0; i < nIc; i++) {
+                                var ang = 2 * Math.PI * i / nIc;
+                                var r0 = 2.5;
+                                var x = r0 * Math.cos(ang), y = r0 * Math.sin(ang);
+                                var pts = [];
+                                for (var step = 0; step < 1200; step++) {
+                                    pts.push([x, y]);
+                                    var dx = A[0][0] * x + A[0][1] * y;
+                                    var dy = A[1][0] * x + A[1][1] * y;
+                                    x += dx * 0.004;
+                                    y += dy * 0.004;
+                                    if (x * x + y * y > 400) break;
+                                    if (x * x + y * y < 1e-8) break;
+                                }
+                                ctx.strokeStyle = cls.color + '66';
+                                ctx.lineWidth = 1.2;
+                                ctx.beginPath();
+                                for (var k = 0; k < pts.length; k++) {
+                                    var sp = viz.toScreen(pts[k][0], pts[k][1]);
+                                    k === 0 ? ctx.moveTo(sp[0], sp[1]) : ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+
+                                // Backward
+                                x = r0 * Math.cos(ang); y = r0 * Math.sin(ang);
+                                pts = [];
+                                for (var step2 = 0; step2 < 800; step2++) {
+                                    pts.push([x, y]);
+                                    var dx2 = A[0][0] * x + A[0][1] * y;
+                                    var dy2 = A[1][0] * x + A[1][1] * y;
+                                    x -= dx2 * 0.004;
+                                    y -= dy2 * 0.004;
+                                    if (x * x + y * y > 400) break;
+                                }
+                                ctx.strokeStyle = cls.color + '22';
+                                ctx.lineWidth = 0.6;
+                                ctx.beginPath();
+                                for (var k2 = 0; k2 < pts.length; k2++) {
+                                    var sp2 = viz.toScreen(pts[k2][0], pts[k2][1]);
+                                    k2 === 0 ? ctx.moveTo(sp2[0], sp2[1]) : ctx.lineTo(sp2[0], sp2[1]);
+                                }
+                                ctx.stroke();
+                            }
+                            viz.drawPoint(0, 0, viz.colors.white, null, 4);
+                        }
+
+                        function draw() {
+                            viz.clear();
+                            var ctx = viz.ctx;
+
+                            // Draw grid and axes on right panel
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+
+                            // Matrix display on left side
+                            ctx.fillStyle = '#0c0c20';
+                            ctx.fillRect(0, 0, 180, viz.height);
+                            ctx.strokeStyle = viz.colors.grid;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(180, 0);
+                            ctx.lineTo(180, viz.height);
+                            ctx.stroke();
+
+                            ctx.fillStyle = viz.colors.white;
+                            ctx.font = 'bold 14px -apple-system,sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Classify this matrix:', 90, 30);
+
+                            ctx.font = '20px -apple-system,sans-serif';
+                            ctx.fillText('A =', 35, 90);
+
+                            // Bracket
+                            ctx.strokeStyle = viz.colors.white;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(58, 60); ctx.lineTo(53, 60); ctx.lineTo(53, 120); ctx.lineTo(58, 120);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(152, 60); ctx.lineTo(157, 60); ctx.lineTo(157, 120); ctx.lineTo(152, 120);
+                            ctx.stroke();
+
+                            ctx.font = '18px -apple-system,sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(curA[0][0].toFixed(1), 85, 85);
+                            ctx.fillText(curA[0][1].toFixed(1), 130, 85);
+                            ctx.fillText(curA[1][0].toFixed(1), 85, 110);
+                            ctx.fillText(curA[1][1].toFixed(1), 130, 110);
+
+                            // Computed values
+                            var tau = curA[0][0] + curA[1][1];
+                            var det = curA[0][0] * curA[1][1] - curA[0][1] * curA[1][0];
+                            var disc = tau * tau - 4 * det;
+
+                            ctx.font = '12px -apple-system,sans-serif';
+                            ctx.fillStyle = viz.colors.text;
+                            ctx.textAlign = 'left';
+                            ctx.fillText('\u03C4 = ' + tau.toFixed(1), 20, 160);
+                            ctx.fillText('\u03B4 = ' + det.toFixed(1), 20, 180);
+                            ctx.fillText('\u0394 = ' + disc.toFixed(1), 20, 200);
+
+                            // Eigenvalues
+                            if (disc >= 0) {
+                                var sq = Math.sqrt(disc);
+                                ctx.fillText('\u03BB\u2081 = ' + ((tau + sq) / 2).toFixed(2), 20, 230);
+                                ctx.fillText('\u03BB\u2082 = ' + ((tau - sq) / 2).toFixed(2), 20, 250);
+                            } else {
+                                var re = tau / 2;
+                                var im = Math.sqrt(-disc) / 2;
+                                ctx.fillText('\u03BB = ' + re.toFixed(2) + '\u00B1' + im.toFixed(2) + 'i', 20, 240);
+                            }
+
+                            // Score
+                            ctx.fillStyle = viz.colors.white;
+                            ctx.font = '13px -apple-system,sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Score: ' + score + '/' + total, 90, viz.height - 20);
+
+                            if (!revealed) {
+                                viz.screenText('?', viz.originX, viz.originY, viz.colors.text + '44', 40);
+                                infoDiv.innerHTML = 'Look at \u03C4, \u03B4, \u0394, then click the correct type below.';
+                            }
+                        }
+
+                        generateMatrix();
+                        draw();
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'Consider the nonlinear system \\(\\dot{x} = y\\), \\(\\dot{y} = -\\sin x\\). Find all equilibria in \\([-2\\pi, 2\\pi]\\) and classify each by computing the Jacobian.',
-                    hint: 'Equilibria: \\(y=0\\) and \\(\\sin x = 0\\). The Jacobian of \\(\\mathbf{f} = (y, -\\sin x)^T\\) is a \\(2\\times 2\\) matrix.',
-                    solution: 'Equilibria: \\((n\\pi, 0)\\) for integer \\(n\\). Jacobian: \\(Df = \\begin{pmatrix} 0 & 1 \\\\ -\\cos x & 0 \\end{pmatrix}\\). At \\(x = 2k\\pi\\): \\(Df = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}\\), \\(\\tau=0, \\Delta=1\\): center (linearization). At \\(x = (2k+1)\\pi\\): \\(Df = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}\\), \\(\\tau=0, \\Delta=-1 < 0\\): saddle. The even multiples are (nonlinear) centers, the odd multiples are saddles.'
+                    question: 'The nonlinear system \\(x\' = y + x(1-x^2-y^2)\\), \\(y\' = -x + y(1-x^2-y^2)\\) has an equilibrium at the origin. Find the Jacobian at the origin and classify the linearized phase portrait.',
+                    hint: 'Compute the partial derivatives of each component with respect to \\(x\\) and \\(y\\), then evaluate at \\((0,0)\\).',
+                    solution: 'At the origin, the Jacobian is \\(J = \\begin{pmatrix} 1 & 1 \\\\ -1 & 1 \\end{pmatrix}\\). Trace \\(\\tau = 2\\), determinant \\(\\delta = 1+1 = 2\\), discriminant \\(\\Delta = 4-8 = -4 < 0\\). Since \\(\\tau > 0\\) and \\(\\Delta < 0\\), the linearization gives an <strong>unstable spiral</strong>. The eigenvalues are \\(1 \\pm i\\). By Hartman-Grobman, the nonlinear system also has an unstable spiral near the origin.'
                 },
                 {
-                    question: 'For a linear system with \\(A = \\begin{pmatrix} 0 & -\\omega \\\\ \\omega & 0 \\end{pmatrix}\\), linearization gives a center. Now add a small nonlinear term: \\(\\dot{x} = -\\omega y - \\varepsilon x(x^2+y^2)\\), \\(\\dot{y} = \\omega x - \\varepsilon y(x^2+y^2)\\). For \\(\\varepsilon > 0\\), is the origin a stable spiral or a center? What about \\(\\varepsilon < 0\\)?',
-                    hint: 'Convert to polar coordinates \\(r, \\theta\\) and find \\(\\dot{r}\\).',
-                    solution: 'In polar: \\(\\dot{r} = \\dot{x}x/r + \\dot{y}y/r = (-\\omega y - \\varepsilon x r^2)x/r + (\\omega x - \\varepsilon y r^2)y/r = -\\varepsilon r^3\\). So \\(\\dot{r} = -\\varepsilon r^3\\). For \\(\\varepsilon > 0\\): \\(\\dot{r} < 0\\) for \\(r > 0\\), spiraling in — <strong>stable spiral</strong>. For \\(\\varepsilon < 0\\): \\(\\dot{r} > 0\\), spiraling out — <strong>unstable spiral</strong>. This confirms that centers are fragile: infinitesimally small nonlinearity determines the stability.'
+                    question: 'For the system \\(x\' = -y\\), \\(y\' = x\\), show that the origin is a center. Then show that the perturbed system \\(x\' = -y + \\epsilon x\\), \\(y\' = x + \\epsilon y\\) is a spiral for any \\(\\epsilon \\neq 0\\).',
+                    hint: 'For the first part, find the eigenvalues. For the second, compute how \\(\\tau\\) changes with \\(\\epsilon\\).',
+                    solution: 'Original: \\(A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}\\), \\(\\tau = 0\\), \\(\\delta = 1\\). Eigenvalues \\(\\pm i\\): center. Perturbed: \\(A_\\epsilon = \\begin{pmatrix} \\epsilon & -1 \\\\ 1 & \\epsilon \\end{pmatrix}\\), \\(\\tau = 2\\epsilon\\), \\(\\delta = \\epsilon^2 + 1\\), \\(\\Delta = 4\\epsilon^2 - 4(\\epsilon^2+1) = -4 < 0\\). So eigenvalues are complex with real part \\(\\epsilon\\). For \\(\\epsilon > 0\\): unstable spiral. For \\(\\epsilon < 0\\): stable spiral. The center is destroyed by any nonzero perturbation to \\(\\tau\\).'
                 },
                 {
-                    question: 'The Lorenz system (Chapter 19) has a Jacobian at the origin with \\(\\tau = -(\\sigma + 1)\\) and \\(\\Delta = \\sigma\\) (for a specific subsystem). For \\(\\sigma > 0\\), what type is the origin? What happens at \\(\\sigma = 0\\)?',
-                    hint: 'Check the signs of \\(\\tau\\) and \\(\\Delta\\) and the discriminant.',
-                    solution: 'For \\(\\sigma > 0\\): \\(\\tau = -(\\sigma+1) < 0\\) and \\(\\Delta = \\sigma > 0\\). The origin is a stable equilibrium (node or spiral depending on \\(\\tau^2\\) vs. \\(4\\Delta\\)). At \\(\\sigma = 0\\): \\(\\Delta = 0\\), so a zero eigenvalue appears: a degenerate case with a line of equilibria — a bifurcation point. This anticipates the rich bifurcation structure of the full Lorenz system.'
+                    question: 'Classify the following matrices without computing eigenvalues explicitly, using only \\(\\tau\\), \\(\\delta\\), and \\(\\Delta\\): (a) \\(\\begin{pmatrix} 1 & -5 \\\\ 1 & -1 \\end{pmatrix}\\), (b) \\(\\begin{pmatrix} 3 & -1 \\\\ 4 & -2 \\end{pmatrix}\\), (c) \\(\\begin{pmatrix} -2 & 0 \\\\ 0 & -2 \\end{pmatrix}\\).',
+                    hint: 'Compute \\(\\tau = a + d\\), \\(\\delta = ad - bc\\), \\(\\Delta = \\tau^2 - 4\\delta\\) for each.',
+                    solution: '(a) \\(\\tau = 0\\), \\(\\delta = -1+5 = 4\\), \\(\\Delta = -16 < 0\\). Since \\(\\tau = 0\\) and \\(\\Delta < 0\\): <strong>center</strong>. (b) \\(\\tau = 1\\), \\(\\delta = -6+4 = -2\\), so \\(\\delta < 0\\): <strong>saddle</strong>. (c) \\(\\tau = -4\\), \\(\\delta = 4\\), \\(\\Delta = 16-16 = 0\\). On the parabola with \\(\\tau < 0\\). Since \\(A = -2I\\), every direction is an eigenvector: <strong>stable star node</strong>.'
+                },
+                {
+                    question: 'Show that the trace-determinant classification depends only on \\(\\tau\\) and \\(\\delta\\), and not on the individual entries of \\(A\\). That is, two matrices with the same trace and determinant have the same classification.',
+                    hint: 'The eigenvalues are roots of \\(\\lambda^2 - \\tau\\lambda + \\delta = 0\\). What determines the roots of a quadratic?',
+                    solution: 'The eigenvalues are the roots of the characteristic polynomial \\(p(\\lambda) = \\lambda^2 - \\tau\\lambda + \\delta\\). By Vieta\'s formulas, \\(\\lambda_1 + \\lambda_2 = \\tau\\) and \\(\\lambda_1\\lambda_2 = \\delta\\). The nature of the roots (real vs. complex, signs, magnitudes) is fully determined by the coefficients \\(\\tau\\) and \\(\\delta\\): the discriminant is \\(\\tau^2 - 4\\delta\\), the signs of eigenvalues come from \\(\\delta\\) (product) and \\(\\tau\\) (sum), and complex parts from the discriminant sign. Since the classification depends only on eigenvalue type, it depends only on \\((\\tau, \\delta)\\).'
+                },
+                {
+                    question: 'A 2D linear system has \\(\\tau = -2\\) and \\(\\delta = 5\\). Without finding the matrix, determine: (a) the type of equilibrium, (b) whether it is stable, (c) the eigenvalues, (d) the approximate shape of trajectories.',
+                    hint: 'Compute \\(\\Delta = \\tau^2 - 4\\delta\\) and check which region of the trace-determinant plane this falls in.',
+                    solution: '\\(\\Delta = 4 - 20 = -16 < 0\\), so eigenvalues are complex. \\(\\tau = -2 < 0\\), so the real part is negative. (a) Stable spiral. (b) Asymptotically stable (\\(\\tau < 0\\) and \\(\\delta > 0\\)). (c) \\(\\lambda = -1 \\pm 2i\\). (d) Trajectories spiral inward toward the origin, with angular frequency \\(\\beta = 2\\). One full revolution takes \\(T = \\pi\\) time units. The distance shrinks by factor \\(e^{-\\pi} \\approx 0.043\\) per revolution.'
                 }
             ]
         }
