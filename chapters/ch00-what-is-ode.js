@@ -15,90 +15,107 @@ window.CHAPTERS.push({
 <h2>The Language of Change</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">Why Differential Equations?</div>
+    <div class="env-title">A Question to Start</div>
     <div class="env-body">
-        <p>Most equations in algebra describe a <em>state</em>: "\\(x = 3\\)" or "\\(y = 2x + 1\\)." But the world is not static. Populations grow. Objects fall. Radioactive atoms decay. Heat dissipates. The mathematical language for describing <em>how things change</em> is the differential equation.</p>
+        <p>A population of bacteria doubles every hour. If you start with 1000 bacteria, how many will there be after 3 hours? After 10 hours? That question is easy: \\(1000 \\cdot 2^3 = 8000\\) and \\(1000 \\cdot 2^{10} = 1{,}024{,}000\\).</p>
+        <p>But here is the deeper question: <strong>what rule governs the growth?</strong> The rate at which the population grows is proportional to how large it currently is. If \\(P(t)\\) is the population at time \\(t\\), then</p>
+        \\[\\frac{dP}{dt} = rP\\]
+        <p>for some constant \\(r > 0\\). This is a <em>differential equation</em>: an equation relating a function to its own derivatives. The entire subject of ordinary differential equations (ODEs) begins here.</p>
     </div>
 </div>
 
-<p>A <strong>differential equation</strong> is an equation that involves an unknown function together with one or more of its derivatives. Instead of asking "what is the value of \\(y\\)?", we ask "what function \\(y(t)\\) satisfies this relationship between \\(y\\) and its own rate of change?"</p>
+<p>Classical physics, biology, chemistry, economics, and engineering are all, at their core, sciences of <strong>change</strong>. The language of change is the derivative, and the equations that describe change are differential equations.</p>
 
-<h3>Three Motivating Examples</h3>
+<h3>Three Foundational Examples</h3>
 
-<h4>1. Population Growth</h4>
-<p>Suppose a bacterial colony grows at a rate proportional to its current size. If \\(P(t)\\) is the population at time \\(t\\), then</p>
-\\[\\frac{dP}{dt} = rP,\\]
-<p>where \\(r > 0\\) is the growth rate constant. This says: the rate of change of population is proportional to the population itself. The solution is exponential: \\(P(t) = P_0 e^{rt}\\).</p>
+<p><strong>1. Population growth.</strong> If a population grows at a rate proportional to its size:</p>
+\\[\\frac{dP}{dt} = rP.\\]
+<p>Solution: \\(P(t) = P_0 e^{rt}\\), where \\(P_0 = P(0)\\) is the initial population. This is <em>exponential growth</em> (or decay, if \\(r < 0\\)).</p>
 
-<h4>2. Newton's Law of Cooling</h4>
-<p>A hot object placed in a cooler environment loses heat at a rate proportional to the temperature difference between object and surroundings. If \\(T(t)\\) is the object's temperature and \\(T_a\\) is the ambient temperature:</p>
-\\[\\frac{dT}{dt} = -k(T - T_a), \\quad k > 0.\\]
-<p>The negative sign ensures cooling: when \\(T > T_a\\), the derivative is negative, so \\(T\\) decreases.</p>
+<p><strong>2. Newton's second law.</strong> Force equals mass times acceleration:</p>
+\\[F = ma = m\\frac{d^2 x}{dt^2}.\\]
+<p>If the force depends on position (e.g., a spring: \\(F = -kx\\)), we get</p>
+\\[m\\frac{d^2 x}{dt^2} = -kx,\\]
+<p>a second-order ODE whose solutions are sinusoidal oscillations.</p>
 
-<h4>3. Radioactive Decay</h4>
-<p>Radioactive atoms decay spontaneously. The decay rate is proportional to the number of atoms present:</p>
+<p><strong>3. Radioactive decay.</strong> A radioactive substance decays at a rate proportional to the amount remaining:</p>
 \\[\\frac{dN}{dt} = -\\lambda N,\\]
-<p>where \\(\\lambda > 0\\) is the decay constant. The half-life \\(t_{1/2} = \\ln(2)/\\lambda\\) is the time for half the atoms to decay.</p>
+<p>where \\(\\lambda > 0\\) is the decay constant. The solution \\(N(t) = N_0 e^{-\\lambda t}\\) gives exponential decay and the concept of <em>half-life</em>: the time \\(t_{1/2} = \\ln 2 / \\lambda\\) for half the substance to decay.</p>
 
 <div class="env-block remark">
-    <div class="env-title">What Makes These Equations Powerful?</div>
+    <div class="env-title">Historical Note</div>
     <div class="env-body">
-        <p>In each example, we described a <em>local</em> rule — what happens at each instant — and the differential equation encodes that rule. Solving the equation reveals the <em>global</em> behavior over all time. This local-to-global passage is the central miracle of calculus applied to dynamics.</p>
+        <p>Differential equations arose alongside calculus itself. Newton and Leibniz developed calculus in the late 17th century, and the study of ODEs was immediately central. The Bernoulli brothers, Euler, Lagrange, and Cauchy all made foundational contributions. For three centuries, differential equations have been the primary mathematical language of the natural sciences.</p>
     </div>
 </div>
 
-<div class="viz-placeholder" data-viz="viz-population-growth"></div>
+<div class="env-block definition">
+    <div class="env-title">Definition (Ordinary Differential Equation)</div>
+    <div class="env-body">
+        <p>An <strong>ordinary differential equation (ODE)</strong> is an equation involving an unknown function \\(y(t)\\) of a single independent variable \\(t\\) and one or more of its derivatives \\(y', y'', \\ldots, y^{(n)}\\). In general form:</p>
+        \\[F\\bigl(t, y, y', y'', \\ldots, y^{(n)}\\bigr) = 0.\\]
+        <p>The word "ordinary" distinguishes these from <em>partial</em> differential equations (PDEs), which involve functions of several independent variables and their partial derivatives.</p>
+    </div>
+</div>
 `,
             visualizations: [
                 {
                     id: 'viz-population-growth',
-                    title: 'Exponential Growth and Decay: dP/dt = rP',
-                    description: 'Adjust the growth rate r and initial population P\u2080. Positive r gives exponential growth; negative r gives exponential decay. This is the simplest first-order ODE.',
+                    title: 'Exponential Growth: dP/dt = rP',
+                    description: 'Watch exponential growth or decay unfold. The growth rate r controls how fast the population changes. Positive r gives growth; negative r gives decay. Drag the slider to see the effect.',
                     setup: function(body, controls) {
                         var viz = new VizEngine(body, {
-                            width: 560, height: 360,
-                            originX: 60, originY: 300, scale: 50
+                            width: 560, height: 380,
+                            originX: 60, originY: 330, scale: 50
                         });
 
-                        var r = 0.5;
-                        var P0 = 1.0;
+                        var rVal = 0.5;
+                        var P0 = 1;
 
-                        VizEngine.createSlider(controls, 'r (growth rate)', -2.0, 2.0, r, 0.1, function(v) {
-                            r = v; draw();
-                        });
-                        VizEngine.createSlider(controls, 'P\u2080 (initial)', 0.1, 3.0, P0, 0.1, function(v) {
-                            P0 = v; draw();
+                        VizEngine.createSlider(controls, 'r', -2, 2, rVal, 0.1, function(v) {
+                            rVal = v;
+                            draw();
                         });
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid(1);
                             viz.drawAxes();
-
                             var ctx = viz.ctx;
+
+                            // Axis labels
+                            viz.screenText('t', viz.width - 15, viz.originY - 10, viz.colors.text, 12);
+                            viz.screenText('P(t)', viz.originX + 25, 15, viz.colors.text, 12);
+
+                            // Draw the exponential curve P(t) = P0 * e^(rt)
+                            var tMin = -0.5;
                             var tMax = (viz.width - viz.originX) / viz.scale;
-
-                            // Draw exact solution P(t) = P0 * e^(r*t)
-                            var col = r >= 0 ? viz.colors.teal : viz.colors.orange;
                             viz.drawFunction(function(t) {
-                                return P0 * Math.exp(r * t);
-                            }, 0, tMax, col, 2.5, 400);
+                                return P0 * Math.exp(rVal * t);
+                            }, tMin, tMax, viz.colors.blue, 2.5);
 
-                            // Label axes
-                            viz.screenText('t', viz.width - 18, viz.originY - 4, viz.colors.text, 12);
-                            viz.screenText('P', viz.originX + 6, 14, viz.colors.text, 12);
+                            // Title and info
+                            viz.screenText("dP/dt = rP,  P(0) = " + P0, viz.width / 2, 18, viz.colors.white, 14);
 
-                            // Equation label
-                            var eqLabel = 'dP/dt = ' + r.toFixed(1) + 'P,  P(0) = ' + P0.toFixed(1);
-                            viz.screenText(eqLabel, viz.width / 2 + 40, 22, viz.colors.white, 13);
+                            var label = rVal > 0 ? 'Exponential Growth' : (rVal < 0 ? 'Exponential Decay' : 'Constant (r = 0)');
+                            var col = rVal > 0 ? viz.colors.green : (rVal < 0 ? viz.colors.red : viz.colors.yellow);
+                            viz.screenText(label, viz.width / 2, 38, col, 12);
 
-                            var solLabel = r >= 0
-                                ? 'P(t) = ' + P0.toFixed(1) + ' e^(' + r.toFixed(1) + 't)  [growth]'
-                                : 'P(t) = ' + P0.toFixed(1) + ' e^(' + r.toFixed(1) + 't)  [decay]';
-                            viz.screenText(solLabel, viz.width / 2 + 40, 40, col, 12);
+                            // Show solution formula
+                            viz.screenText('P(t) = e^(' + rVal.toFixed(1) + 't)', viz.width / 2, viz.height - 15, viz.colors.teal, 12);
 
-                            // Mark initial condition
-                            viz.drawPoint(0, P0, viz.colors.white, null, 5);
+                            // If decay, show half-life
+                            if (rVal < 0) {
+                                var halfLife = Math.log(2) / (-rVal);
+                                viz.screenText('Half-life: ' + halfLife.toFixed(2), viz.width / 2, viz.height - 35, viz.colors.orange, 11);
+                                // Draw half-life marker
+                                if (halfLife < tMax) {
+                                    var yHalf = P0 * Math.exp(rVal * halfLife);
+                                    viz.drawPoint(halfLife, yHalf, viz.colors.orange, 't\u2081/\u2082', 4);
+                                    viz.drawSegment(halfLife, 0, halfLife, yHalf, viz.colors.orange, 1, true);
+                                    viz.drawSegment(0, yHalf, halfLife, yHalf, viz.colors.orange, 1, true);
+                                }
+                            }
                         }
                         draw();
                         return viz;
@@ -107,14 +124,9 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'A bacterial culture has 1000 cells at \\(t = 0\\) and doubles every 2 hours. Write an ODE for \\(P(t)\\) and find the growth rate \\(r\\).',
-                    hint: 'If the population doubles every \\(T\\) hours, then \\(P(T) = 2P_0\\). Use \\(P(t) = P_0 e^{rt}\\) to find \\(r\\).',
-                    solution: 'The ODE is \\(dP/dt = rP\\). Since \\(P(2) = 2P_0 = P_0 e^{2r}\\), we get \\(e^{2r} = 2\\), so \\(r = \\ln(2)/2 \\approx 0.347\\) per hour.'
-                },
-                {
-                    question: 'Newton\'s law of cooling: a cup of coffee at \\(90^\\circ\\text{C}\\) sits in a \\(20^\\circ\\text{C}\\) room. Write the ODE. If \\(k = 0.1\\) per minute, what is \\(T(10)\\)?',
-                    hint: 'Substitute into \\(T(t) = T_a + (T_0 - T_a)e^{-kt}\\) with \\(T_0 = 90\\), \\(T_a = 20\\).',
-                    solution: 'The ODE is \\(dT/dt = -0.1(T - 20)\\). The solution is \\(T(t) = 20 + 70e^{-0.1t}\\). At \\(t = 10\\): \\(T(10) = 20 + 70e^{-1} \\approx 20 + 25.75 \\approx 45.75^\\circ\\text{C}\\).'
+                    question: 'A radioactive isotope has a half-life of 5 years. Write the differential equation governing the amount \\(N(t)\\), find the decay constant \\(\\lambda\\), and determine what fraction remains after 15 years.',
+                    hint: 'The half-life satisfies \\(e^{-\\lambda t_{1/2}} = 1/2\\), so \\(\\lambda = \\ln 2 / t_{1/2}\\). After 15 years, 3 half-lives have passed.',
+                    solution: 'The ODE is \\(dN/dt = -\\lambda N\\) with \\(\\lambda = \\ln 2 / 5 \\approx 0.1386\\). After 15 years (3 half-lives): \\(N(15) = N_0 e^{-\\lambda \\cdot 15} = N_0 (e^{-\\lambda \\cdot 5})^3 = N_0 (1/2)^3 = N_0/8\\). One-eighth remains.'
                 }
             ]
         },
@@ -131,62 +143,75 @@ window.CHAPTERS.push({
 <div class="env-block intuition">
     <div class="env-title">Why Classify?</div>
     <div class="env-body">
-        <p>Not all differential equations are equally tractable. Some have closed-form solutions; others require numerical methods. Classification tells us which tools apply. An ODE's <em>order</em> tells us how high the derivatives go; its <em>linearity</em> tells us whether superposition holds; its <em>autonomy</em> tells us whether time enters explicitly.</p>
+        <p>Not all differential equations are alike. Some have known solution formulas; others require numerical approximation. Knowing what <em>type</em> of equation you are dealing with tells you which tools to reach for. Classification is the first step of every ODE problem.</p>
     </div>
 </div>
 
 <h3>Order</h3>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Order)</div>
+    <div class="env-title">Definition (Order of an ODE)</div>
     <div class="env-body">
-        <p>The <strong>order</strong> of a differential equation is the order of the highest derivative appearing in the equation.</p>
+        <p>The <strong>order</strong> of an ODE is the highest derivative that appears. For example:</p>
+        <ul>
+            <li>\\(y' = 2y\\) is first-order.</li>
+            <li>\\(y'' + 3y' + 2y = 0\\) is second-order.</li>
+            <li>\\(y''' - y = \\sin t\\) is third-order.</li>
+        </ul>
     </div>
 </div>
-
-<p>Examples:</p>
-<ul>
-    <li>\\(y' = ky\\) — first order (highest derivative: \\(y'\\))</li>
-    <li>\\(y'' + 4y = 0\\) — second order (highest derivative: \\(y''\\))</li>
-    <li>\\(y''' - y'' + y' = e^t\\) — third order</li>
-</ul>
-
-<p>Most equations arising in applications are first or second order. Second-order equations govern oscillations, springs, circuits, and orbital mechanics.</p>
 
 <h3>Linearity</h3>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Linear ODE)</div>
     <div class="env-body">
-        <p>An \\(n\\)-th order ODE is <strong>linear</strong> if it has the form</p>
-        \\[a_n(t)y^{(n)} + a_{n-1}(t)y^{(n-1)} + \\cdots + a_1(t)y' + a_0(t)y = g(t),\\]
-        <p>where the coefficients \\(a_k(t)\\) and forcing \\(g(t)\\) depend only on \\(t\\), not on \\(y\\) or its derivatives. If \\(g(t) = 0\\), the equation is <strong>homogeneous</strong>; otherwise it is <strong>nonhomogeneous</strong>.</p>
+        <p>An ODE is <strong>linear</strong> if it can be written in the form</p>
+        \\[a_n(t) y^{(n)} + a_{n-1}(t) y^{(n-1)} + \\cdots + a_1(t) y' + a_0(t) y = g(t),\\]
+        <p>where the coefficients \\(a_i(t)\\) and forcing function \\(g(t)\\) depend only on \\(t\\), not on \\(y\\) or its derivatives. The unknown \\(y\\) and all its derivatives appear to the first power only, with no products like \\(yy'\\) or \\((y')^2\\).</p>
+        <p>An ODE that is not linear is called <strong>nonlinear</strong>.</p>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Linear vs. Nonlinear</div>
+    <div class="env-title">Examples</div>
     <div class="env-body">
-        <table style="width:100%;border-collapse:collapse;">
-            <tr><th style="text-align:left;padding:4px 8px;color:#58a6ff;">Equation</th><th style="text-align:left;padding:4px 8px;color:#58a6ff;">Classification</th><th style="text-align:left;padding:4px 8px;color:#58a6ff;">Reason</th></tr>
-            <tr><td style="padding:4px 8px;">\\(y' + 3y = e^t\\)</td><td style="padding:4px 8px;color:#3fb9a0;">Linear</td><td style="padding:4px 8px;">\\(y\\) appears to power 1</td></tr>
-            <tr><td style="padding:4px 8px;">\\(y' = y^2\\)</td><td style="padding:4px 8px;color:#f0883e;">Nonlinear</td><td style="padding:4px 8px;">\\(y^2\\) term</td></tr>
-            <tr><td style="padding:4px 8px;">\\(y'' + \\sin(y) = 0\\)</td><td style="padding:4px 8px;color:#f0883e;">Nonlinear</td><td style="padding:4px 8px;">\\(\\sin(y)\\) is nonlinear in \\(y\\)</td></tr>
-            <tr><td style="padding:4px 8px;">\\(t^2 y'' - ty' + y = 0\\)</td><td style="padding:4px 8px;color:#3fb9a0;">Linear</td><td style="padding:4px 8px;">Coefficients depend on \\(t\\), not \\(y\\)</td></tr>
-        </table>
+        <ul>
+            <li>\\(y' + 2ty = t^3\\) is linear (first-order).</li>
+            <li>\\(y'' + \\sin(t)\\,y = 0\\) is linear (second-order).</li>
+            <li>\\(y' = y^2\\) is nonlinear (because of \\(y^2\\)).</li>
+            <li>\\(yy' = 1\\) is nonlinear (because of the product \\(yy'\\)).</li>
+            <li>\\((y')^2 + y = t\\) is nonlinear (because \\(y'\\) is squared).</li>
+        </ul>
     </div>
 </div>
 
-<h3>Autonomy</h3>
+<h3>Autonomous vs. Non-Autonomous</h3>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Autonomous ODE)</div>
     <div class="env-body">
-        <p>A first-order ODE \\(y' = f(x, y)\\) is <strong>autonomous</strong> if \\(f\\) does not explicitly depend on \\(x\\): that is, \\(y' = f(y)\\). Autonomous systems are translation-invariant in time — shifting a solution left or right in \\(x\\) gives another solution.</p>
+        <p>An ODE is <strong>autonomous</strong> if the independent variable \\(t\\) does not appear explicitly. That is, \\(y' = f(y)\\) rather than \\(y' = f(t, y)\\). Autonomous equations have the special property that their direction fields are "horizontally invariant": the slope depends only on \\(y\\), not on where you are along the \\(t\\)-axis.</p>
     </div>
 </div>
 
-<p>Examples: \\(y' = r y(1 - y/K)\\) (logistic) is autonomous. \\(y' = ty\\) is not autonomous because \\(t\\) appears explicitly.</p>
+<div class="env-block example">
+    <div class="env-title">Examples</div>
+    <div class="env-body">
+        <ul>
+            <li>\\(y' = y(1 - y)\\) is autonomous: the right side depends only on \\(y\\).</li>
+            <li>\\(y' = ty\\) is non-autonomous: the right side depends on \\(t\\).</li>
+        </ul>
+    </div>
+</div>
+
+<h3>Homogeneous vs. Nonhomogeneous</h3>
+
+<p>For a linear ODE \\(a_n y^{(n)} + \\cdots + a_0 y = g(t)\\):</p>
+<ul>
+    <li>If \\(g(t) = 0\\), the equation is <strong>homogeneous</strong>.</li>
+    <li>If \\(g(t) \\neq 0\\), it is <strong>nonhomogeneous</strong> (or <em>inhomogeneous</em>).</li>
+</ul>
 
 <div class="viz-placeholder" data-viz="viz-classification-gallery"></div>
 `,
@@ -194,98 +219,160 @@ window.CHAPTERS.push({
                 {
                     id: 'viz-classification-gallery',
                     title: 'ODE Classification Gallery',
-                    description: 'Browse common ODEs and see their classification. Select an equation to highlight its order, linearity, and autonomy.',
+                    description: 'Browse 8 different ODEs and see their classifications. Each ODE is shown with its type (order, linear/nonlinear, autonomous/non-autonomous) and a representative solution curve.',
                     setup: function(body, controls) {
                         var viz = new VizEngine(body, {
-                            width: 560, height: 340,
+                            width: 560, height: 420,
                             originX: 0, originY: 0, scale: 1
                         });
 
-                        var equations = [
-                            { eq: "y' = ky", order: 1, linear: true, auto: true, name: 'Exponential growth' },
-                            { eq: "y' = ky(1-y/K)", order: 1, linear: false, auto: true, name: 'Logistic growth' },
-                            { eq: "y'' + \u03c9\u00b2y = 0", order: 2, linear: true, auto: true, name: 'Simple harmonic oscillator' },
-                            { eq: "y'' + \u03b3y' + \u03c9\u00b2y = F\u2080cos(\u03c9t)", order: 2, linear: true, auto: false, name: 'Forced damped oscillator' },
-                            { eq: "y'' + sin(y) = 0", order: 2, linear: false, auto: true, name: 'Nonlinear pendulum' },
-                            { eq: "y' = y\u00b2 - t", order: 1, linear: false, auto: false, name: 'Riccati equation' },
-                            { eq: "y' + p(t)y = q(t)", order: 1, linear: true, auto: false, name: 'First-order linear' },
-                            { eq: "y''' - y'' + y' = e\u1d57", order: 3, linear: true, auto: false, name: 'Third-order linear' }
+                        var odes = [
+                            { eq: "y' = 2y", order: 1, linear: true, auto: true, homo: true,
+                              f: function(t, y) { return Math.exp(2*t); }, label: "y = e^(2t)", tRange: [-0.5, 2] },
+                            { eq: "y' + y = sin(t)", order: 1, linear: true, auto: false, homo: false,
+                              f: function(t) { return 0.5*(Math.sin(t) - Math.cos(t)) + 1.5*Math.exp(-t); }, label: "particular + transient", tRange: [-1, 8] },
+                            { eq: "y'' + y = 0", order: 2, linear: true, auto: true, homo: true,
+                              f: function(t) { return Math.cos(t); }, label: "y = cos(t)", tRange: [-1, 8] },
+                            { eq: "y'' + 0.3y' + y = 0", order: 2, linear: true, auto: true, homo: true,
+                              f: function(t) { return Math.exp(-0.15*t)*Math.cos(0.989*t); }, label: "damped oscillation", tRange: [-0.5, 15] },
+                            { eq: "y' = y\u00B2", order: 1, linear: false, auto: true, homo: false,
+                              f: function(t) { return t < 0.95 ? 1/(1-t) : NaN; }, label: "y = 1/(1-t), blowup!", tRange: [-2, 0.95] },
+                            { eq: "y' = y(1 - y)", order: 1, linear: false, auto: true, homo: false,
+                              f: function(t) { var e = Math.exp(t); return e/(1+e); }, label: "logistic (S-curve)", tRange: [-6, 6] },
+                            { eq: "y' = t\u00B2 - y", order: 1, linear: true, auto: false, homo: false,
+                              f: function(t) { return t*t - 2*t + 2 - Math.exp(-t); }, label: "y = t\u00B2 - 2t + 2 - e^(-t)", tRange: [-1, 4] },
+                            { eq: "y'' = -sin(y)", order: 2, linear: false, auto: true, homo: false,
+                              f: function(t) { // pendulum approx
+                                  var y = 0.5; var v = 0; var dt = 0.01;
+                                  for (var i = 0; i < Math.round(t/dt); i++) { var a = -Math.sin(y); v += a*dt; y += v*dt; }
+                                  return y;
+                              }, label: "nonlinear pendulum", tRange: [0, 15] }
                         ];
 
                         var selected = 0;
 
-                        // Build button row
-                        var btnWrap = document.createElement('div');
-                        btnWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;';
-                        equations.forEach(function(eq, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = 'Eq ' + (i + 1);
-                            btn.title = eq.name;
-                            btn.style.cssText = 'padding:3px 9px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.75rem;cursor:pointer;';
-                            btn.addEventListener('click', function() { selected = i; draw(); });
-                            btnWrap.appendChild(btn);
+                        // Create dropdown
+                        var sel = document.createElement('select');
+                        sel.style.cssText = 'padding:4px 8px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.8rem;';
+                        odes.forEach(function(ode, i) {
+                            var opt = document.createElement('option');
+                            opt.value = i;
+                            opt.textContent = ode.eq;
+                            sel.appendChild(opt);
                         });
-                        controls.appendChild(btnWrap);
-
-                        function badge(label, color) {
-                            return { label: label, color: color };
-                        }
+                        sel.addEventListener('change', function() { selected = parseInt(sel.value); draw(); });
+                        controls.appendChild(sel);
 
                         function draw() {
                             viz.clear();
                             var ctx = viz.ctx;
-                            var eq = equations[selected];
+                            var ode = odes[selected];
 
-                            // Large equation display
-                            viz.screenText(eq.eq, viz.width / 2, 55, viz.colors.white, 22);
-                            viz.screenText(eq.name, viz.width / 2, 88, viz.colors.text, 13);
+                            // Title
+                            viz.screenText(ode.eq, viz.width / 2, 25, viz.colors.white, 18);
 
                             // Classification badges
+                            var badgeY = 55;
                             var badges = [
-                                badge('Order ' + eq.order, viz.colors.blue),
-                                badge(eq.linear ? 'Linear' : 'Nonlinear', eq.linear ? viz.colors.teal : viz.colors.orange),
-                                badge(eq.auto ? 'Autonomous' : 'Non-autonomous', eq.auto ? viz.colors.green : viz.colors.purple)
+                                { text: 'Order ' + ode.order, color: viz.colors.blue },
+                                { text: ode.linear ? 'Linear' : 'Nonlinear', color: ode.linear ? viz.colors.green : viz.colors.red },
+                                { text: ode.auto ? 'Autonomous' : 'Non-autonomous', color: ode.auto ? viz.colors.teal : viz.colors.orange },
                             ];
-
-                            var bx = 60;
-                            badges.forEach(function(b) {
+                            var totalBW = badges.length * 130;
+                            var bStartX = (viz.width - totalBW) / 2;
+                            badges.forEach(function(b, i) {
+                                var bx = bStartX + i * 140 + 65;
                                 ctx.fillStyle = b.color + '33';
+                                ctx.beginPath();
+                                ctx.roundRect(bx - 55, badgeY - 12, 110, 24, 6);
+                                ctx.fill();
                                 ctx.strokeStyle = b.color;
                                 ctx.lineWidth = 1;
                                 ctx.beginPath();
-                                ctx.roundRect(bx, 112, 140, 30, 6);
-                                ctx.fill();
+                                ctx.roundRect(bx - 55, badgeY - 12, 110, 24, 6);
                                 ctx.stroke();
                                 ctx.fillStyle = b.color;
-                                ctx.font = 'bold 13px -apple-system,sans-serif';
+                                ctx.font = '11px -apple-system,sans-serif';
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
-                                ctx.fillText(b.label, bx + 70, 127);
-                                bx += 150;
+                                ctx.fillText(b.text, bx, badgeY);
                             });
 
-                            // Description rows
-                            var descs = [
-                                ['Order', 'Highest derivative is ' + eq.order + (eq.order === 1 ? 'st' : eq.order === 2 ? 'nd' : eq.order === 3 ? 'rd' : 'th') + ' order'],
-                                ['Linear?', eq.linear ? 'Yes: no products or nonlinear functions of y' : 'No: y appears nonlinearly'],
-                                ['Autonomous?', eq.auto ? 'Yes: t does not appear explicitly' : 'No: t appears explicitly']
-                            ];
+                            // Plot area
+                            var plotL = 60, plotR = viz.width - 30;
+                            var plotT = 90, plotB = viz.height - 50;
+                            var plotW = plotR - plotL, plotH = plotB - plotT;
 
-                            var ty = 164;
-                            descs.forEach(function(d) {
-                                ctx.fillStyle = viz.colors.text;
-                                ctx.font = 'bold 12px -apple-system,sans-serif';
-                                ctx.textAlign = 'left';
-                                ctx.textBaseline = 'top';
-                                ctx.fillText(d[0] + ':', 40, ty);
-                                ctx.font = '12px -apple-system,sans-serif';
-                                ctx.fillStyle = viz.colors.white;
-                                ctx.fillText(d[1], 130, ty);
-                                ty += 22;
+                            // Compute values
+                            var tRange = ode.tRange;
+                            var vals = [];
+                            var yMin = Infinity, yMax = -Infinity;
+                            var steps = 400;
+                            for (var i = 0; i <= steps; i++) {
+                                var t = tRange[0] + (tRange[1] - tRange[0]) * i / steps;
+                                var y = ode.f(t);
+                                if (isFinite(y) && Math.abs(y) < 100) {
+                                    vals.push([t, y]);
+                                    yMin = Math.min(yMin, y);
+                                    yMax = Math.max(yMax, y);
+                                } else {
+                                    vals.push(null);
+                                }
+                            }
+                            if (yMin === yMax) { yMin -= 1; yMax += 1; }
+                            var yPad = (yMax - yMin) * 0.1;
+                            yMin -= yPad; yMax += yPad;
+
+                            // Grid
+                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.5;
+                            for (var g = 0; g <= 4; g++) {
+                                var gy = plotT + g * plotH / 4;
+                                ctx.beginPath(); ctx.moveTo(plotL, gy); ctx.lineTo(plotR, gy); ctx.stroke();
+                                var gv = yMax - (yMax - yMin) * g / 4;
+                                ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                                ctx.fillText(gv.toFixed(1), plotL - 5, gy);
+                            }
+                            for (var g = 0; g <= 5; g++) {
+                                var gx = plotL + g * plotW / 5;
+                                ctx.beginPath(); ctx.moveTo(gx, plotT); ctx.lineTo(gx, plotB); ctx.stroke();
+                                var gt = tRange[0] + (tRange[1] - tRange[0]) * g / 5;
+                                ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                                ctx.fillText(gt.toFixed(1), gx, plotB + 3);
+                            }
+
+                            // Axes
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(plotL, plotB); ctx.lineTo(plotR, plotB); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(plotL, plotT); ctx.lineTo(plotL, plotB); ctx.stroke();
+
+                            // Zero line if visible
+                            if (yMin < 0 && yMax > 0) {
+                                var zeroY = plotT + (yMax / (yMax - yMin)) * plotH;
+                                ctx.strokeStyle = viz.colors.axis + '88'; ctx.lineWidth = 1;
+                                ctx.setLineDash([4, 4]);
+                                ctx.beginPath(); ctx.moveTo(plotL, zeroY); ctx.lineTo(plotR, zeroY); ctx.stroke();
+                                ctx.setLineDash([]);
+                            }
+
+                            // Plot curve
+                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2.5;
+                            ctx.beginPath();
+                            var started = false;
+                            vals.forEach(function(v) {
+                                if (!v) { started = false; return; }
+                                var sx = plotL + (v[0] - tRange[0]) / (tRange[1] - tRange[0]) * plotW;
+                                var sy = plotT + (yMax - v[1]) / (yMax - yMin) * plotH;
+                                if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                else { ctx.lineTo(sx, sy); }
                             });
+                            ctx.stroke();
 
-                            // Equation index
-                            viz.screenText('Equation ' + (selected + 1) + ' of ' + equations.length + '  \u2014  click buttons to explore', viz.width / 2, viz.height - 16, viz.colors.text, 11);
+                            // Label
+                            viz.screenText(ode.label, viz.width / 2, viz.height - 15, viz.colors.teal, 12);
+                            viz.screenText('t', plotR + 10, plotB, viz.colors.text, 11);
+                            viz.screenText('y', plotL, plotT - 10, viz.colors.text, 11);
                         }
                         draw();
                         return viz;
@@ -294,14 +381,9 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Classify each ODE by order, linearity, and autonomy: (a) \\(y\' = e^y\\),  (b) \\(t y\'\' + y = 0\\),  (c) \\((y\')^2 + y = 0\\).',
-                    hint: 'Nonlinearity: does \\(y\\) or its derivatives appear to a power other than 1, inside a nonlinear function, or multiplied together?',
-                    solution: '(a) First-order, nonlinear (\\(e^y\\) is nonlinear in \\(y\\)), autonomous. (b) Second-order, linear (coefficients depend on \\(t\\) but not \\(y\\)), non-autonomous. (c) First-order, nonlinear (\\((y\')^2\\) is a nonlinear function of the derivative), autonomous.'
-                },
-                {
-                    question: 'Why is \\(y\' = f(y)\\) called autonomous? Give a geometric explanation using direction fields.',
-                    hint: 'In a direction field, the slope at each point depends on what information?',
-                    solution: 'Autonomous means the slope \\(f(y)\\) depends only on \\(y\\), not on \\(t\\). In a direction field, this means all points on the horizontal line \\(y = c\\) have the same slope \\(f(c)\\). The direction field has a repeating horizontal structure: translate any solution curve horizontally and it remains a valid solution.'
+                    question: 'Classify each ODE by order, linearity, and whether it is autonomous: (a) \\(y\' = t^2 + y\\); (b) \\(y\'\' + yy\' = 0\\); (c) \\(y\' = 3y - 7\\); (d) \\(y^{(4)} + y = \\cos t\\).',
+                    hint: 'Check: does \\(t\\) appear explicitly? Are \\(y\\) and its derivatives multiplied together or raised to powers other than 1?',
+                    solution: '(a) First-order, linear, non-autonomous (\\(t^2\\) appears). (b) Second-order, nonlinear (\\(yy\'\\) is a product), autonomous. (c) First-order, linear, autonomous (no \\(t\\)). (d) Fourth-order, linear, non-autonomous (\\(\\cos t\\) forces it).'
                 }
             ]
         },
@@ -316,27 +398,32 @@ window.CHAPTERS.push({
 <h2>Solutions and Initial Conditions</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">What Does "Solving" Mean?</div>
+    <div class="env-title">What Does It Mean to "Solve" an ODE?</div>
     <div class="env-body">
-        <p>Solving an ODE means finding a function — not a number — that makes the equation true. The equation \\(y' = y\\) has infinitely many solutions: \\(Ce^t\\) for any constant \\(C\\). To pin down a unique solution, we need an <em>initial condition</em> specifying the value of the solution at a particular point.</p>
+        <p>In algebra, you solve for a number. In differential equations, you solve for a <em>function</em>. A solution to \\(y' = 2y\\) is not a number but a function \\(y(t) = Ce^{2t}\\), for any constant \\(C\\). This is a whole <em>family</em> of solutions: one curve for each value of \\(C\\). An initial condition picks out a single curve from this family.</p>
     </div>
 </div>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Solution)</div>
     <div class="env-body">
-        <p>A function \\(y = \\phi(t)\\) is a <strong>solution</strong> of the ODE \\(F(t, y, y', \\ldots, y^{(n)}) = 0\\) on an interval \\(I\\) if \\(\\phi\\) is \\(n\\)-times differentiable on \\(I\\) and substituting \\(\\phi\\) and its derivatives makes the equation an identity for all \\(t \\in I\\).</p>
+        <p>A <strong>solution</strong> to the ODE \\(F(t, y, y', \\ldots, y^{(n)}) = 0\\) on an interval \\(I\\) is a function \\(y = \\phi(t)\\) defined on \\(I\\) such that substituting \\(\\phi\\) and its derivatives into the equation yields an identity for all \\(t \\in I\\).</p>
     </div>
 </div>
 
-<h3>General and Particular Solutions</h3>
+<h3>General Solutions and Particular Solutions</h3>
 
-<p>The <strong>general solution</strong> of an \\(n\\)-th order ODE contains \\(n\\) arbitrary constants. A <strong>particular solution</strong> is obtained by specifying all \\(n\\) constants — typically by imposing initial or boundary conditions.</p>
+<div class="env-block definition">
+    <div class="env-title">Definition (General and Particular Solutions)</div>
+    <div class="env-body">
+        <p>The <strong>general solution</strong> of an \\(n\\)-th order ODE is a family of solutions containing \\(n\\) arbitrary constants \\(C_1, C_2, \\ldots, C_n\\). A <strong>particular solution</strong> is obtained by specifying values for all these constants.</p>
+    </div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example: General vs. Particular Solution</div>
+    <div class="env-title">Example</div>
     <div class="env-body">
-        <p>For \\(y'' + y = 0\\), the general solution is \\(y = C_1 \\cos t + C_2 \\sin t\\) (two constants for a second-order ODE). With initial conditions \\(y(0) = 1\\), \\(y'(0) = 0\\), we get \\(C_1 = 1\\) and \\(C_2 = 0\\), giving the particular solution \\(y = \\cos t\\).</p>
+        <p>The ODE \\(y'' + y = 0\\) has general solution \\(y(t) = C_1 \\cos t + C_2 \\sin t\\). Every choice of \\(C_1\\) and \\(C_2\\) gives a particular solution. For instance, \\(C_1 = 1, C_2 = 0\\) gives \\(y = \\cos t\\); \\(C_1 = 0, C_2 = 3\\) gives \\(y = 3\\sin t\\).</p>
     </div>
 </div>
 
@@ -345,16 +432,25 @@ window.CHAPTERS.push({
 <div class="env-block definition">
     <div class="env-title">Definition (Initial Value Problem)</div>
     <div class="env-body">
-        <p>An <strong>initial value problem (IVP)</strong> for a first-order ODE consists of the ODE together with an initial condition:
-        \\[y' = f(t, y), \\quad y(t_0) = y_0.\\]
-        For an \\(n\\)-th order ODE, we need \\(n\\) initial conditions: \\(y(t_0) = y_0,\\; y'(t_0) = y_1,\\; \\ldots,\\; y^{(n-1)}(t_0) = y_{n-1}\\).</p>
+        <p>An <strong>initial value problem (IVP)</strong> consists of an ODE together with initial conditions specifying the value of \\(y\\) (and its derivatives, if the ODE is higher-order) at a single point \\(t_0\\):</p>
+        \\[y^{(n)} = f(t, y, y', \\ldots, y^{(n-1)}), \\qquad y(t_0) = y_0,\\; y'(t_0) = y_1,\\; \\ldots,\\; y^{(n-1)}(t_0) = y_{n-1}.\\]
+        <p>The initial conditions "pin down" the arbitrary constants and select a unique solution from the general solution family.</p>
+    </div>
+</div>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 0.1 (Existence and Uniqueness, Picard-Lindel&ouml;f)</div>
+    <div class="env-body">
+        <p>If \\(f(t,y)\\) and \\(\\partial f / \\partial y\\) are continuous in a rectangle around \\((t_0, y_0)\\), then the IVP</p>
+        \\[y' = f(t, y), \\quad y(t_0) = y_0\\]
+        <p>has a <strong>unique</strong> solution in some interval around \\(t_0\\).</p>
     </div>
 </div>
 
 <div class="env-block remark">
-    <div class="env-title">Existence and Uniqueness (Preview)</div>
+    <div class="env-title">When Uniqueness Fails</div>
     <div class="env-body">
-        <p>Not every IVP has a solution, and not every solution is unique. The Picard-Lindelof theorem (Chapter 3) gives sufficient conditions: if \\(f\\) and \\(\\partial f/\\partial y\\) are continuous near \\((t_0, y_0)\\), then a unique solution exists in some interval around \\(t_0\\). This is a deep result — for now, we will assume the conditions hold and focus on finding solutions.</p>
+        <p>The ODE \\(y' = \\sqrt{|y|}\\) with \\(y(0) = 0\\) has the trivial solution \\(y(t) = 0\\) and also \\(y(t) = t^2/4\\) (for \\(t \\geq 0\\)). Here \\(\\partial f / \\partial y = 1/(2\\sqrt{|y|})\\) is not continuous at \\(y = 0\\), so the Picard-Lindel&ouml;f conditions fail and uniqueness is lost.</p>
     </div>
 </div>
 
@@ -363,108 +459,64 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-solution-family',
-                    title: 'Family of Solution Curves',
-                    description: 'Choose an ODE from the dropdown to see its general solution (a family of curves parameterized by C). Click anywhere on the canvas to impose an initial condition and single out a particular solution.',
+                    title: 'Family of Solutions: y\' = 2y',
+                    description: 'The general solution y = Ce^(2t) is a one-parameter family of curves. Each value of C gives one curve. Click on the canvas to select an initial condition (t\u2080, y\u2080) and see the unique solution through that point.',
                     setup: function(body, controls) {
                         var viz = new VizEngine(body, {
-                            width: 560, height: 360,
-                            originX: 280, originY: 180, scale: 45
+                            width: 560, height: 380,
+                            originX: 200, originY: 190, scale: 40
                         });
 
-                        var odes = [
-                            {
-                                name: "y' = y  (general: Ce\u1d57)",
-                                family: function(C, t) { return C * Math.exp(t); },
-                                Cvals: [-2, -1, -0.5, 0.5, 1, 2]
-                            },
-                            {
-                                name: "y' = -y  (general: Ce\u207b\u1d57)",
-                                family: function(C, t) { return C * Math.exp(-t); },
-                                Cvals: [-2, -1, -0.5, 0.5, 1, 2]
-                            },
-                            {
-                                name: "y' = x  (general: x\u00b2/2 + C)",
-                                family: function(C, t) { return t * t / 2 + C; },
-                                Cvals: [-3, -2, -1, 0, 1, 2, 3]
-                            },
-                            {
-                                name: "y' = 2y/x  (general: Cx\u00b2)",
-                                family: function(C, t) { return C * t * t; },
-                                Cvals: [-1, -0.5, -0.25, 0.25, 0.5, 1]
-                            }
-                        ];
-
-                        var selectedOde = 0;
-                        var clickedPoint = null;
-
-                        // Dropdown
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'padding:4px 8px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.78rem;';
-                        odes.forEach(function(o, i) {
-                            var opt = document.createElement('option');
-                            opt.value = i;
-                            opt.textContent = o.name;
-                            sel.appendChild(opt);
-                        });
-                        sel.addEventListener('change', function() {
-                            selectedOde = parseInt(sel.value);
-                            clickedPoint = null;
-                            draw();
-                        });
-                        controls.appendChild(sel);
+                        var selectedC = null;
+                        var clickT = null, clickY = null;
 
                         viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var cx = e.clientX - r.left;
-                            var cy = e.clientY - r.top;
-                            var pt = viz.toMath(cx, cy);
-                            clickedPoint = pt;
+                            var rect = viz.canvas.getBoundingClientRect();
+                            var mx = e.clientX - rect.left;
+                            var my = e.clientY - rect.top;
+                            var pt = viz.toMath(mx, my);
+                            clickT = pt[0]; clickY = pt[1];
+                            // y(t0) = y0 => C e^(2 t0) = y0 => C = y0 e^(-2 t0)
+                            if (Math.abs(clickY) > 0.001) {
+                                selectedC = clickY * Math.exp(-2 * clickT);
+                            } else {
+                                selectedC = 0;
+                            }
                             draw();
                         });
-
-                        var tMin = -viz.originX / viz.scale;
-                        var tMax = (viz.width - viz.originX) / viz.scale;
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid(1);
                             viz.drawAxes();
+                            var ctx = viz.ctx;
 
-                            var ode = odes[selectedOde];
+                            var tMin = -viz.originX / viz.scale;
+                            var tMax = (viz.width - viz.originX) / viz.scale;
 
-                            // Draw family of solutions (gray)
-                            ode.Cvals.forEach(function(C) {
+                            // Draw family of curves for various C values
+                            var cValues = [-3, -2, -1.5, -1, -0.5, -0.2, 0.2, 0.5, 1, 1.5, 2, 3];
+                            cValues.forEach(function(C) {
                                 viz.drawFunction(function(t) {
-                                    return ode.family(C, t);
-                                }, tMin, tMax, viz.colors.blue + '55', 1.5, 300);
+                                    var y = C * Math.exp(2 * t);
+                                    return Math.abs(y) < 20 ? y : NaN;
+                                }, tMin, tMax, viz.colors.blue + '44', 1);
                             });
 
-                            // If a point was clicked, show particular solution
-                            if (clickedPoint) {
-                                var t0 = clickedPoint[0], y0 = clickedPoint[1];
-                                // Solve for C such that family(C, t0) = y0
-                                // For the given families this is straightforward
-                                var C;
-                                if (selectedOde === 0) C = y0 / Math.exp(t0);
-                                else if (selectedOde === 1) C = y0 / Math.exp(-t0);
-                                else if (selectedOde === 2) C = y0 - t0 * t0 / 2;
-                                else if (selectedOde === 3) C = (Math.abs(t0) < 0.01) ? 0 : y0 / (t0 * t0);
-
+                            // Draw selected solution
+                            if (selectedC !== null) {
                                 viz.drawFunction(function(t) {
-                                    return ode.family(C, t);
-                                }, tMin, tMax, viz.colors.teal, 2.5, 400);
-
-                                viz.drawPoint(t0, y0, viz.colors.orange, null, 6);
-
-                                var CLabel = 'C = ' + C.toFixed(3);
-                                viz.screenText('Initial condition: y(' + t0.toFixed(2) + ') = ' + y0.toFixed(2), viz.width / 2, viz.height - 30, viz.colors.white, 12);
-                                viz.screenText(CLabel, viz.width / 2, viz.height - 14, viz.colors.teal, 12);
-                            } else {
-                                viz.screenText('Click the canvas to set an initial condition', viz.width / 2, viz.height - 18, viz.colors.text, 12);
+                                    var y = selectedC * Math.exp(2 * t);
+                                    return Math.abs(y) < 20 ? y : NaN;
+                                }, tMin, tMax, viz.colors.teal, 3);
+                                viz.drawPoint(clickT, clickY, viz.colors.orange, '(' + clickT.toFixed(1) + ', ' + clickY.toFixed(1) + ')', 5);
+                                viz.screenText('C = ' + selectedC.toFixed(3), viz.width / 2, viz.height - 15, viz.colors.teal, 12);
                             }
 
-                            viz.screenText('x', viz.width - 14, viz.originY - 4, viz.colors.text, 12);
-                            viz.screenText('y', viz.originX + 6, 12, viz.colors.text, 12);
+                            viz.screenText("y' = 2y:  general solution y = Ce^(2t)", viz.width / 2, 18, viz.colors.white, 13);
+                            if (selectedC === null) {
+                                viz.screenText('Click to choose an initial condition', viz.width / 2, viz.height - 15, viz.colors.text, 11);
+                            }
                         }
                         draw();
                         return viz;
@@ -473,19 +525,9 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Verify that \\(y = Ce^{-3t}\\) is the general solution of \\(y\' + 3y = 0\\). Then find the particular solution satisfying \\(y(0) = 5\\).',
-                    hint: 'Differentiate \\(Ce^{-3t}\\) and substitute into the ODE. For the IVP, set \\(t = 0\\).',
-                    solution: 'Differentiating: \\(y\' = -3Ce^{-3t}\\). Substituting: \\(y\' + 3y = -3Ce^{-3t} + 3Ce^{-3t} = 0\\). ✓ For the IVP: \\(y(0) = Ce^0 = C = 5\\), so \\(y = 5e^{-3t}\\).'
-                },
-                {
-                    question: 'How many initial conditions are needed to determine a unique solution of a 3rd-order ODE? Why?',
-                    hint: 'Think about how many arbitrary constants appear in the general solution.',
-                    solution: 'Three initial conditions are needed. A 3rd-order ODE has a general solution with 3 arbitrary constants \\(C_1, C_2, C_3\\). Three conditions \\(y(t_0) = y_0, y\'(t_0) = y_1, y\'\'(t_0) = y_2\\) give three equations to determine the three constants uniquely.'
-                },
-                {
-                    question: 'Find the particular solution of \\(y\' = 2y\\) with \\(y(1) = 3\\). Express your answer in terms of \\(t\\).',
-                    hint: 'The general solution is \\(y = Ce^{2t}\\). Use the initial condition to find \\(C\\).',
-                    solution: 'General solution: \\(y = Ce^{2t}\\). At \\(t = 1\\): \\(3 = Ce^2\\), so \\(C = 3e^{-2}\\). Particular solution: \\(y = 3e^{-2}e^{2t} = 3e^{2(t-1)}\\).'
+                    question: 'Verify that \\(y(t) = 3e^{-t} + t - 1\\) is a solution to \\(y\' + y = t\\). Then find the value of the constant \\(C\\) in the general solution \\(y = Ce^{-t} + t - 1\\) that satisfies \\(y(0) = 5\\).',
+                    hint: 'Compute \\(y\'\\) and substitute into \\(y\' + y\\) to check. For the IVP, set \\(t = 0\\) and \\(y = 5\\).',
+                    solution: '\\(y\' = -3e^{-t} + 1\\). Then \\(y\' + y = (-3e^{-t} + 1) + (3e^{-t} + t - 1) = t\\). Verified. For \\(y(0) = 5\\): \\(C \\cdot 1 + 0 - 1 = 5\\), so \\(C = 6\\). The particular solution is \\(y = 6e^{-t} + t - 1\\).'
                 }
             ]
         },
@@ -500,197 +542,181 @@ window.CHAPTERS.push({
 <h2>Direction Fields</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">Geometry Before Algebra</div>
+    <div class="env-title">Seeing the ODE</div>
     <div class="env-body">
-        <p>For the ODE \\(y' = f(x, y)\\), the function \\(f\\) assigns a slope to every point \\((x, y)\\) in the plane. We can draw a tiny line segment with that slope at each point. The resulting picture — the <strong>direction field</strong> (or slope field) — reveals the qualitative behavior of all solutions without solving the equation analytically.</p>
+        <p>A first-order ODE \\(y' = f(t, y)\\) tells you the <em>slope</em> of the solution at every point \\((t, y)\\) in the plane. If you draw a tiny line segment with that slope at each point, you get a <strong>direction field</strong> (also called a <em>slope field</em>). The solution curves are the paths that are tangent to these segments everywhere. You can "read off" the qualitative behavior of solutions without solving the equation.</p>
     </div>
 </div>
 
-<p>The direction field makes the ODE visible. A solution curve \\(y = \\phi(x)\\) must be tangent to the slope arrows everywhere it passes. This gives us a way to sketch solutions, identify equilibria, and understand long-term behavior — all before touching a single integral.</p>
-
-<h3>Equilibrium Solutions</h3>
-
-<p>A constant function \\(y = c\\) is a solution of \\(y' = f(x, y)\\) if and only if \\(f(x, c) = 0\\) for all \\(x\\). Such solutions are called <strong>equilibrium solutions</strong> (or fixed points for autonomous equations). In the direction field, they appear as horizontal lines where all arrows are horizontal.</p>
-
-<div class="env-block example">
-    <div class="env-title">Example: Logistic Equation</div>
+<div class="env-block definition">
+    <div class="env-title">Definition (Direction Field)</div>
     <div class="env-body">
-        <p>For \\(y' = y(1 - y)\\), equilibria occur at \\(y = 0\\) and \\(y = 1\\). The direction field shows arrows pointing away from \\(y = 0\\) (unstable) and toward \\(y = 1\\) (stable). Any initial condition with \\(y_0 > 0\\) produces a solution that approaches 1 as \\(x \\to \\infty\\).</p>
+        <p>Given \\(y' = f(t, y)\\), the <strong>direction field</strong> is the collection of short line segments at each point \\((t, y)\\) with slope \\(f(t, y)\\). A solution curve is a curve that is tangent to the direction field at every point.</p>
     </div>
 </div>
+
+<p>Direction fields are especially useful when:</p>
+<ul>
+    <li>The ODE has no closed-form solution.</li>
+    <li>You want qualitative understanding (does the solution grow? oscillate? approach an equilibrium?).</li>
+    <li>You need to check whether a numerical or analytical solution looks right.</li>
+</ul>
+
+<h3>How to Read a Direction Field</h3>
+
+<p>Look for:</p>
+<ul>
+    <li><strong>Equilibrium solutions</strong>: horizontal segments (\\(y' = 0\\)) indicate constant solutions. For autonomous ODEs \\(y' = f(y)\\), these are the values of \\(y\\) where \\(f(y) = 0\\).</li>
+    <li><strong>Funneling</strong>: segments that converge suggest a <em>stable</em> equilibrium (nearby solutions approach it). Diverging segments suggest an <em>unstable</em> equilibrium.</li>
+    <li><strong>Isoclines</strong>: curves along which the slope is constant. For \\(y' = f(t,y)\\), the isocline for slope \\(m\\) is the curve \\(f(t,y) = m\\).</li>
+</ul>
 
 <div class="viz-placeholder" data-viz="viz-direction-field"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-direction-field',
-                    title: 'Direction Field Explorer',
-                    description: "Select a common ODE from the dropdown. The slope field is drawn automatically. Click anywhere on the canvas to trace a solution curve through that initial condition. Watch how the curve threads through the arrows.",
+                    title: 'Interactive Direction Field',
+                    description: 'Choose an ODE from the dropdown. The direction field shows the slope at each grid point. Click anywhere to trace a solution curve forward and backward using the RK4 method.',
                     setup: function(body, controls) {
                         var viz = new VizEngine(body, {
-                            width: 560, height: 380,
-                            originX: 280, originY: 190, scale: 40
+                            width: 560, height: 420,
+                            originX: 280, originY: 210, scale: 35
                         });
 
-                        var odes = [
-                            { name: "y' = y", f: function(x, y) { return y; } },
-                            { name: "y' = -y", f: function(x, y) { return -y; } },
-                            { name: "y' = y(1-y)  [logistic]", f: function(x, y) { return y * (1 - y); } },
-                            { name: "y' = x - y", f: function(x, y) { return x - y; } },
-                            { name: "y' = sin(y)", f: function(x, y) { return Math.sin(y); } },
-                            { name: "y' = x + y", f: function(x, y) { return x + y; } },
-                            { name: "y' = -x/y  [circles]", f: function(x, y) { return Math.abs(y) < 0.05 ? 0 : -x / y; } },
-                            { name: "y' = y\u00b2 - 1", f: function(x, y) { return y * y - 1; } }
+                        var odeList = [
+                            { name: "y' = y", f: function(t, y) { return y; } },
+                            { name: "y' = -y", f: function(t, y) { return -y; } },
+                            { name: "y' = t - y", f: function(t, y) { return t - y; } },
+                            { name: "y' = y(1-y)", f: function(t, y) { return y*(1-y); } },
+                            { name: "y' = sin(y)", f: function(t, y) { return Math.sin(y); } },
+                            { name: "y' = y\u00B2 - t", f: function(t, y) { return y*y - t; } },
+                            { name: "y' = t\u00B2 + y\u00B2", f: function(t, y) { return t*t + y*y; } },
+                            { name: "y' = y/t", f: function(t, y) { return Math.abs(t) < 0.01 ? NaN : y/t; } }
                         ];
-
-                        var selectedOde = 0;
-                        var tracedCurves = [];
+                        var selIdx = 0;
+                        var traces = [];
 
                         var sel = document.createElement('select');
-                        sel.style.cssText = 'padding:4px 8px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.78rem;';
-                        odes.forEach(function(o, i) {
+                        sel.style.cssText = 'padding:4px 8px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.8rem;margin-right:8px;';
+                        odeList.forEach(function(ode, i) {
                             var opt = document.createElement('option');
                             opt.value = i;
-                            opt.textContent = o.name;
+                            opt.textContent = ode.name;
                             sel.appendChild(opt);
                         });
                         sel.addEventListener('change', function() {
-                            selectedOde = parseInt(sel.value);
-                            tracedCurves = [];
+                            selIdx = parseInt(sel.value);
+                            traces = [];
                             draw();
                         });
                         controls.appendChild(sel);
 
-                        VizEngine.createButton(controls, 'Clear curves', function() {
-                            tracedCurves = [];
+                        VizEngine.createButton(controls, 'Clear traces', function() {
+                            traces = [];
                             draw();
                         });
+
+                        // RK4 solver
+                        function rk4Step(f, t, y, h) {
+                            var k1 = f(t, y);
+                            var k2 = f(t + h/2, y + h*k1/2);
+                            var k3 = f(t + h/2, y + h*k2/2);
+                            var k4 = f(t + h, y + h*k3);
+                            if (!isFinite(k1) || !isFinite(k2) || !isFinite(k3) || !isFinite(k4)) return NaN;
+                            return y + h*(k1 + 2*k2 + 2*k3 + k4)/6;
+                        }
+
+                        function traceSolution(f, t0, y0) {
+                            var pts = [[t0, y0]];
+                            var h = 0.02;
+                            // Forward
+                            var t = t0, y = y0;
+                            for (var i = 0; i < 500; i++) {
+                                y = rk4Step(f, t, y, h);
+                                t += h;
+                                if (!isFinite(y) || Math.abs(y) > 50) break;
+                                pts.push([t, y]);
+                            }
+                            // Backward
+                            t = t0; y = y0;
+                            var backPts = [];
+                            for (var i = 0; i < 500; i++) {
+                                y = rk4Step(f, t, y, -h);
+                                t -= h;
+                                if (!isFinite(y) || Math.abs(y) > 50) break;
+                                backPts.unshift([t, y]);
+                            }
+                            return backPts.concat(pts);
+                        }
 
                         viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var cx = e.clientX - r.left;
-                            var cy = e.clientY - r.top;
-                            var pt = viz.toMath(cx, cy);
-                            tracedCurves.push(pt);
+                            var rect = viz.canvas.getBoundingClientRect();
+                            var mx = e.clientX - rect.left;
+                            var my = e.clientY - rect.top;
+                            var pt = viz.toMath(mx, my);
+                            var curve = traceSolution(odeList[selIdx].f, pt[0], pt[1]);
+                            var colors = [viz.colors.teal, viz.colors.orange, viz.colors.green, viz.colors.purple, viz.colors.pink, viz.colors.yellow];
+                            traces.push({ pts: curve, color: colors[traces.length % colors.length], origin: pt });
                             draw();
                         });
-
-                        var arrowColors = [
-                            viz.colors.blue, viz.colors.teal, viz.colors.orange,
-                            viz.colors.purple, viz.colors.green, viz.colors.pink
-                        ];
-
-                        function rk4Step(f, x, y, h) {
-                            var k1 = f(x, y);
-                            var k2 = f(x + h / 2, y + h / 2 * k1);
-                            var k3 = f(x + h / 2, y + h / 2 * k2);
-                            var k4 = f(x + h, y + h * k3);
-                            return y + h * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
-                        }
-
-                        function traceRK4(f, x0, y0, xMin, xMax, h) {
-                            var pts = [[x0, y0]];
-                            // forward
-                            var x = x0, y = y0;
-                            while (x < xMax && isFinite(y) && Math.abs(y) < 20) {
-                                y = rk4Step(f, x, y, h);
-                                x += h;
-                                pts.push([x, y]);
-                            }
-                            // backward
-                            x = x0; y = y0;
-                            while (x > xMin && isFinite(y) && Math.abs(y) < 20) {
-                                y = rk4Step(f, x, y, -h);
-                                x -= h;
-                                pts.unshift([x, y]);
-                            }
-                            return pts;
-                        }
-
-                        function drawField() {
-                            var f = odes[selectedOde].f;
-                            var gridN = 18;
-                            var xMin = -viz.originX / viz.scale;
-                            var xMax = (viz.width - viz.originX) / viz.scale;
-                            var yMin = -(viz.height - viz.originY) / viz.scale;
-                            var yMax = viz.originY / viz.scale;
-                            var dx = (xMax - xMin) / gridN;
-                            var dy = (yMax - yMin) / gridN;
-                            var arrowLen = Math.min(dx, dy) * 0.7;
-
-                            var ctx = viz.ctx;
-                            for (var i = 0; i <= gridN; i++) {
-                                for (var j = 0; j <= gridN; j++) {
-                                    var x = xMin + i * dx;
-                                    var y = yMin + j * dy;
-                                    var slope = f(x, y);
-                                    if (!isFinite(slope)) continue;
-
-                                    var angle = Math.atan(slope);
-                                    var ax = Math.cos(angle) * arrowLen / 2;
-                                    var ay = Math.sin(angle) * arrowLen / 2;
-
-                                    var mag = Math.min(1, Math.abs(slope) / 3);
-                                    var alpha = Math.round((0.35 + 0.5 * mag) * 255).toString(16).padStart(2, '0');
-
-                                    var [sx1, sy1] = viz.toScreen(x - ax, y - ay);
-                                    var [sx2, sy2] = viz.toScreen(x + ax, y + ay);
-
-                                    ctx.strokeStyle = viz.colors.blue + alpha;
-                                    ctx.lineWidth = 1.2;
-                                    ctx.beginPath();
-                                    ctx.moveTo(sx1, sy1);
-                                    ctx.lineTo(sx2, sy2);
-                                    ctx.stroke();
-
-                                    // arrowhead
-                                    var alen = Math.sqrt((sx2 - sx1) ** 2 + (sy2 - sy1) ** 2);
-                                    if (alen > 3) {
-                                        var ux = (sx2 - sx1) / alen, uy = (sy2 - sy1) / alen;
-                                        ctx.fillStyle = viz.colors.blue + alpha;
-                                        ctx.beginPath();
-                                        ctx.moveTo(sx2, sy2);
-                                        ctx.lineTo(sx2 - 6 * ux + 3 * uy, sy2 - 6 * uy - 3 * ux);
-                                        ctx.lineTo(sx2 - 6 * ux - 3 * uy, sy2 - 6 * uy + 3 * ux);
-                                        ctx.closePath();
-                                        ctx.fill();
-                                    }
-                                }
-                            }
-                        }
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid(1);
                             viz.drawAxes();
+                            var ctx = viz.ctx;
+                            var f = odeList[selIdx].f;
 
-                            var f = odes[selectedOde].f;
-                            var xMin = -viz.originX / viz.scale;
-                            var xMax = (viz.width - viz.originX) / viz.scale;
+                            // Direction field
+                            var tMin = -viz.originX / viz.scale;
+                            var tMax = (viz.width - viz.originX) / viz.scale;
+                            var yMin = -(viz.height - viz.originY) / viz.scale;
+                            var yMax = viz.originY / viz.scale;
+                            var spacing = 0.5;
+                            var segLen = 10;
 
-                            drawField();
+                            for (var t = Math.ceil(tMin / spacing) * spacing; t <= tMax; t += spacing) {
+                                for (var y = Math.ceil(yMin / spacing) * spacing; y <= yMax; y += spacing) {
+                                    var slope = f(t, y);
+                                    if (!isFinite(slope)) continue;
+                                    var angle = Math.atan(slope);
+                                    var dx = Math.cos(angle) * segLen;
+                                    var dy = Math.sin(angle) * segLen;
+                                    var sc = viz.toScreen(t, y);
 
-                            tracedCurves.forEach(function(pt, idx) {
-                                var pts = traceRK4(f, pt[0], pt[1], xMin, xMax, 0.04);
-                                if (pts.length < 2) return;
-                                var col = arrowColors[idx % arrowColors.length];
-                                viz.ctx.strokeStyle = col;
-                                viz.ctx.lineWidth = 2;
-                                viz.ctx.beginPath();
+                                    // Color by slope magnitude
+                                    var mag = Math.abs(slope);
+                                    var alpha = Math.min(1, 0.3 + mag * 0.15);
+                                    ctx.strokeStyle = 'rgba(88, 166, 255, ' + alpha + ')';
+                                    ctx.lineWidth = 1.2;
+                                    ctx.beginPath();
+                                    ctx.moveTo(sc[0] - dx, sc[1] + dy);
+                                    ctx.lineTo(sc[0] + dx, sc[1] - dy);
+                                    ctx.stroke();
+                                }
+                            }
+
+                            // Draw traces
+                            traces.forEach(function(trace) {
+                                ctx.strokeStyle = trace.color;
+                                ctx.lineWidth = 2.5;
+                                ctx.beginPath();
                                 var started = false;
-                                pts.forEach(function(p) {
-                                    if (!isFinite(p[1]) || Math.abs(p[1]) > 20) { started = false; return; }
-                                    var [sx, sy] = viz.toScreen(p[0], p[1]);
-                                    if (!started) { viz.ctx.moveTo(sx, sy); started = true; }
-                                    else viz.ctx.lineTo(sx, sy);
+                                trace.pts.forEach(function(p) {
+                                    var sc = viz.toScreen(p[0], p[1]);
+                                    if (!started) { ctx.moveTo(sc[0], sc[1]); started = true; }
+                                    else ctx.lineTo(sc[0], sc[1]);
                                 });
-                                viz.ctx.stroke();
-                                viz.drawPoint(pt[0], pt[1], col, null, 5);
+                                ctx.stroke();
+                                // Draw initial point
+                                viz.drawPoint(trace.origin[0], trace.origin[1], trace.color, null, 4);
                             });
 
-                            viz.screenText('Click to trace a solution curve', viz.width / 2, viz.height - 14, viz.colors.text, 11);
-                            viz.screenText('x', viz.width - 14, viz.originY - 4, viz.colors.text, 12);
-                            viz.screenText('y', viz.originX + 6, 12, viz.colors.text, 12);
+                            viz.screenText(odeList[selIdx].name, viz.width / 2, 15, viz.colors.white, 14);
+                            if (traces.length === 0) {
+                                viz.screenText('Click to trace a solution curve', viz.width / 2, viz.height - 12, viz.colors.text, 11);
+                            }
                         }
                         draw();
                         return viz;
@@ -699,14 +725,14 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'For \\(y\' = y^2 - 1\\), identify the equilibrium solutions. Are they stable or unstable? Explain using the direction field.',
-                    hint: 'Set \\(y\' = 0\\). Check whether nearby solutions move toward or away from each equilibrium.',
-                    solution: 'Equilibria at \\(y = \\pm 1\\). For \\(y > 1\\): \\(y\' = y^2 - 1 > 0\\) (increasing, moving away from \\(y=1\\)). For \\(0 < y < 1\\): \\(y\' < 0\\) (decreasing, moving toward \\(y=1\\) from above). So \\(y = 1\\) is stable. For \\(y < -1\\): \\(y\' > 0\\) (increasing, moving toward \\(y=-1\\)). For \\(-1 < y < 0\\): \\(y\' < 0\\) (decreasing, moving away). So \\(y = -1\\) is unstable.'
+                    question: 'For the ODE \\(y\' = y(1 - y)\\), find all equilibrium solutions. For each, determine by inspecting the direction field (or the sign of \\(f(y)\\)) whether it is stable or unstable.',
+                    hint: 'Set \\(y\' = 0\\) to find equilibria. Then check: if \\(y\\) is slightly above the equilibrium, is \\(y\'\\) positive or negative? If \\(y\'\\) pushes \\(y\\) back toward the equilibrium, it is stable.',
+                    solution: 'Equilibria: \\(y = 0\\) and \\(y = 1\\). For \\(0 < y < 1\\): \\(y\' > 0\\) (solutions increase toward 1). For \\(y > 1\\): \\(y\' < 0\\) (solutions decrease toward 1). For \\(y < 0\\): \\(y\' < 0\\) (solutions move away from 0). So \\(y = 1\\) is stable and \\(y = 0\\) is unstable.'
                 },
                 {
-                    question: 'Sketch (by hand or describe) the direction field of \\(y\' = x\\). What family of curves are the solution curves?',
-                    hint: 'On the \\(x\\)-axis (where \\(y\\) is any value), what is the slope? On the line \\(x = 2\\)?',
-                    solution: 'The slope \\(y\' = x\\) depends only on \\(x\\), not \\(y\\). So all arrows in a vertical strip have the same slope. At \\(x = 0\\): horizontal. At \\(x = 1\\): slope 1. At \\(x = -2\\): slope \\(-2\\). Integrating: \\(y = x^2/2 + C\\). Solution curves are upward parabolas shifted vertically.'
+                    question: 'Sketch the direction field for \\(y\' = t - y\\). What happens to all solutions as \\(t \\to \\infty\\)? Identify the isocline of slope 0.',
+                    hint: 'The isocline of slope \\(m\\) is \\(t - y = m\\), i.e., \\(y = t - m\\). For slope 0, this is the line \\(y = t\\).',
+                    solution: 'The isocline of slope 0 is \\(y = t\\). Above this line (\\(y > t\\)), \\(y\' < 0\\) (solutions decrease). Below it (\\(y < t\\)), \\(y\' > 0\\) (solutions increase). All solutions are funneled toward the line \\(y = t - 1\\). Indeed, the general solution is \\(y = t - 1 + Ce^{-t}\\), and as \\(t \\to \\infty\\), \\(y \\to t - 1\\).'
                 }
             ]
         },
@@ -721,42 +747,38 @@ window.CHAPTERS.push({
 <h2>Euler's Method</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">Following the Arrows</div>
+    <div class="env-title">Walking Along the Slope Field</div>
     <div class="env-body">
-        <p>The direction field gives us arrows to follow. Euler's method does exactly this: starting at the initial condition, take a small step in the direction the arrow points, land at a new point, look at the new arrow, take another step, and repeat. Each step uses the slope at the <em>current</em> point to approximate the next point on the solution curve.</p>
+        <p>Imagine you are standing at the initial point \\((t_0, y_0)\\). The ODE \\(y' = f(t, y)\\) tells you the slope at your current position. Take a small step in that direction: this is Euler's method. It is the simplest numerical method for ODEs and the starting point for understanding all others.</p>
     </div>
 </div>
-
-<h3>The Algorithm</h3>
 
 <div class="env-block definition">
-    <div class="env-title">Euler's Method</div>
+    <div class="env-title">Definition (Euler's Method)</div>
     <div class="env-body">
-        <p>Given the IVP \\(y' = f(t, y)\\), \\(y(t_0) = y_0\\), and a step size \\(h > 0\\), compute:</p>
-        \\[t_{n+1} = t_n + h, \\quad y_{n+1} = y_n + h \\cdot f(t_n, y_n), \\quad n = 0, 1, 2, \\ldots\\]
-        <p>The sequence \\((t_n, y_n)\\) approximates the true solution \\(y(t_n)\\).</p>
+        <p>Given \\(y' = f(t, y)\\), \\(y(t_0) = y_0\\), and a step size \\(h > 0\\), Euler's method generates a sequence of approximations:</p>
+        \\[t_{n+1} = t_n + h, \\qquad y_{n+1} = y_n + h \\, f(t_n, y_n).\\]
+        <p>At each step, we follow the tangent line for a distance \\(h\\), then re-evaluate the slope at the new point.</p>
     </div>
 </div>
 
-<p>The key insight: the ODE tells us the slope at every point. The slope at \\((t_n, y_n)\\) is \\(f(t_n, y_n)\\). We use that slope to step forward by \\(h\\): the change in \\(y\\) is approximately \\(h \\cdot f(t_n, y_n)\\).</p>
+<p>Euler's method is a <strong>first-order method</strong>: the global error is \\(O(h)\\). Halving the step size roughly halves the error. This is adequate for understanding but too crude for serious computation. Higher-order methods like the classical Runge-Kutta (RK4) method achieve \\(O(h^4)\\) accuracy at modest extra cost.</p>
 
 <h3>Error Analysis</h3>
 
-<p>Euler's method is a first-order method. The <em>local truncation error</em> per step is \\(O(h^2)\\); the <em>global error</em> after \\(N = T/h\\) steps is \\(O(h)\\). Halving the step size roughly halves the total error but doubles the number of steps.</p>
-
-<div class="env-block example">
-    <div class="env-title">Example: Applying Euler's Method</div>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 0.2 (Euler's Method Error Bound)</div>
     <div class="env-body">
-        <p>Solve \\(y' = y\\), \\(y(0) = 1\\), on \\([0, 1]\\) using Euler's method with \\(h = 0.25\\).</p>
-        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
-            <tr style="color:#58a6ff;"><th style="padding:4px 8px;">n</th><th>t_n</th><th>y_n</th><th>f(t_n, y_n) = y_n</th><th>y_{n+1} = y_n + 0.25y_n</th></tr>
-            <tr><td style="padding:3px 8px;">0</td><td>0</td><td>1</td><td>1</td><td>1.25</td></tr>
-            <tr><td style="padding:3px 8px;">1</td><td>0.25</td><td>1.25</td><td>1.25</td><td>1.5625</td></tr>
-            <tr><td style="padding:3px 8px;">2</td><td>0.5</td><td>1.5625</td><td>1.5625</td><td>1.9531</td></tr>
-            <tr><td style="padding:3px 8px;">3</td><td>0.75</td><td>1.9531</td><td>1.9531</td><td>2.4414</td></tr>
-            <tr><td style="padding:3px 8px;">4</td><td>1.0</td><td>2.4414</td><td>-</td><td>-</td></tr>
-        </table>
-        <p>Exact value: \\(e^1 \\approx 2.7183\\). Euler gives \\(2.4414\\) — an error of about 10%. Smaller \\(h\\) reduces this.</p>
+        <p>If \\(f\\) is Lipschitz in \\(y\\) with constant \\(L\\) and \\(|f_{tt}|, |f_{ty}|, |f_{yy}|\\) are bounded, then the global error of Euler's method on \\([t_0, T]\\) satisfies</p>
+        \\[\\max_n |y(t_n) - y_n| \\leq C h\\]
+        <p>for a constant \\(C\\) depending on \\(f\\), \\(L\\), and \\(T - t_0\\), but not on \\(h\\).</p>
+    </div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">Why Step Size Matters</div>
+    <div class="env-body">
+        <p>A large step size makes Euler's method fast but inaccurate. A small step size is more accurate but requires more computation. The visualization below lets you see this tradeoff directly.</p>
     </div>
 </div>
 
@@ -765,125 +787,125 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-euler-method',
-                    title: "Euler's Method Step by Step",
-                    description: "Animate Euler's method for y' = y with y(0) = 1. Adjust the step size h to see how accuracy changes. The orange dots are the Euler approximation; the teal curve is the exact solution y = e\u1d57.",
+                    title: "Euler's Method: Step by Step",
+                    description: "Watch Euler's method approximate the solution to y' = -y, y(0) = 1 (exact solution: y = e^(-t)). Adjust the step size h to see how accuracy changes. The method is animated step by step.",
                     setup: function(body, controls) {
                         var viz = new VizEngine(body, {
-                            width: 560, height: 360,
-                            originX: 50, originY: 300, scale: 70
+                            width: 560, height: 400,
+                            originX: 60, originY: 340, scale: 55
                         });
 
-                        var h = 0.25;
-                        var animStep = -1;
-                        var animId = null;
-                        var maxT = (viz.width - viz.originX) / viz.scale;
+                        var hVal = 0.5;
+                        var animating = false;
+                        var animStep = 0;
+                        var maxT = 5;
 
-                        VizEngine.createSlider(controls, 'Step size h', 0.05, 0.5, h, 0.05, function(v) {
-                            h = v;
-                            animStep = -1;
-                            if (animId) { clearInterval(animId); animId = null; }
+                        VizEngine.createSlider(controls, 'h (step size)', 0.05, 1.0, hVal, 0.05, function(v) {
+                            hVal = v;
+                            animStep = 0;
                             draw();
                         });
 
-                        VizEngine.createButton(controls, 'Animate steps', function() {
+                        var animBtn = VizEngine.createButton(controls, 'Animate', function() {
+                            if (animating) return;
+                            animating = true;
                             animStep = 0;
-                            if (animId) clearInterval(animId);
-                            animId = setInterval(function() {
-                                animStep++;
-                                var steps = Math.floor(maxT / h);
-                                if (animStep > steps) {
-                                    clearInterval(animId);
-                                    animId = null;
-                                    animStep = steps;
-                                }
+                            function step() {
+                                var nSteps = Math.ceil(maxT / hVal);
+                                if (animStep > nSteps) { animating = false; return; }
                                 draw();
-                            }, 350);
+                                animStep++;
+                                setTimeout(step, Math.max(100, 800 * hVal));
+                            }
+                            step();
                         });
 
                         VizEngine.createButton(controls, 'Reset', function() {
-                            animStep = -1;
-                            if (animId) { clearInterval(animId); animId = null; }
+                            animating = false;
+                            animStep = 0;
                             draw();
                         });
 
-                        function eulerSteps(h) {
-                            var steps = [];
-                            var t = 0, y = 1;
-                            while (t <= maxT + h / 2) {
-                                steps.push([t, y]);
-                                y = y + h * y; // f(t, y) = y
-                                t += h;
-                            }
-                            return steps;
-                        }
+                        // The ODE: y' = -y, y(0) = 1, exact: y = e^(-t)
+                        var f = function(t, y) { return -y; };
+                        var exact = function(t) { return Math.exp(-t); };
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid(1);
                             viz.drawAxes();
+                            var ctx = viz.ctx;
 
-                            // Exact solution
-                            viz.drawFunction(function(t) { return Math.exp(t); }, 0, maxT, viz.colors.teal, 2, 300);
+                            var tMin = -0.5;
+                            var tMax = (viz.width - viz.originX) / viz.scale;
 
-                            var steps = eulerSteps(h);
-                            var showN = animStep < 0 ? steps.length : Math.min(animStep + 1, steps.length);
+                            // Draw exact solution
+                            viz.drawFunction(exact, tMin, tMax, viz.colors.green, 2);
+
+                            // Euler steps
+                            var nSteps = Math.ceil(maxT / hVal);
+                            var showSteps = animating ? Math.min(animStep, nSteps) : nSteps;
+
+                            var t = 0, y = 1;
+                            var eulerPts = [[t, y]];
+                            for (var i = 0; i < showSteps; i++) {
+                                var slope = f(t, y);
+                                var yNew = y + hVal * slope;
+                                var tNew = t + hVal;
+                                eulerPts.push([tNew, yNew]);
+                                t = tNew; y = yNew;
+                                if (Math.abs(y) > 20) break;
+                            }
 
                             // Draw Euler path
-                            if (showN > 1) {
-                                var ctx = viz.ctx;
-                                ctx.strokeStyle = viz.colors.orange;
-                                ctx.lineWidth = 2;
-                                ctx.setLineDash([5, 3]);
-                                ctx.beginPath();
-                                for (var i = 0; i < showN; i++) {
-                                    var [sx, sy] = viz.toScreen(steps[i][0], steps[i][1]);
-                                    i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
-                                }
-                                ctx.stroke();
-                                ctx.setLineDash([]);
+                            ctx.strokeStyle = viz.colors.orange;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            for (var i = 0; i < eulerPts.length; i++) {
+                                var sc = viz.toScreen(eulerPts[i][0], eulerPts[i][1]);
+                                if (i === 0) ctx.moveTo(sc[0], sc[1]);
+                                else ctx.lineTo(sc[0], sc[1]);
                             }
+                            ctx.stroke();
 
-                            // Draw Euler points and step arrows
-                            for (var i = 0; i < showN; i++) {
-                                var t0 = steps[i][0], y0 = steps[i][1];
-                                viz.drawPoint(t0, y0, viz.colors.orange, null, 4);
+                            // Draw points
+                            eulerPts.forEach(function(p, i) {
+                                viz.drawPoint(p[0], p[1], viz.colors.orange, null, 3);
+                            });
 
-                                // Draw slope arrow for current step
-                                if (i === showN - 1 && animStep >= 0 && i < steps.length - 1) {
-                                    var slope = y0; // f(t, y) = y
-                                    var t1 = t0 + h;
-                                    var y1 = y0 + h * slope;
-                                    viz.ctx.strokeStyle = viz.colors.yellow;
-                                    viz.ctx.lineWidth = 1.5;
-                                    viz.ctx.setLineDash([3, 3]);
-                                    var [sx0, sy0] = viz.toScreen(t0, y0);
-                                    var [sx1, sy1] = viz.toScreen(t1, y1);
-                                    viz.ctx.beginPath();
-                                    viz.ctx.moveTo(sx0, sy0);
-                                    viz.ctx.lineTo(sx1, sy1);
-                                    viz.ctx.stroke();
-                                    viz.ctx.setLineDash([]);
+                            // Draw tangent lines at each step (faint)
+                            if (showSteps <= 15) {
+                                for (var i = 0; i < eulerPts.length - 1; i++) {
+                                    var pt = eulerPts[i];
+                                    var slope = f(pt[0], pt[1]);
+                                    ctx.strokeStyle = viz.colors.orange + '33';
+                                    ctx.lineWidth = 1;
+                                    ctx.setLineDash([3, 3]);
+                                    var sc1 = viz.toScreen(pt[0] - 0.2, pt[1] - 0.2 * slope);
+                                    var sc2 = viz.toScreen(pt[0] + hVal + 0.2, pt[1] + (hVal + 0.2) * slope);
+                                    ctx.beginPath(); ctx.moveTo(sc1[0], sc1[1]); ctx.lineTo(sc2[0], sc2[1]); ctx.stroke();
+                                    ctx.setLineDash([]);
                                 }
                             }
 
-                            // Error display
-                            if (showN > 1) {
-                                var lastStep = steps[showN - 1];
-                                var tN = lastStep[0];
-                                var yEuler = lastStep[1];
-                                var yExact = Math.exp(tN);
-                                var err = Math.abs(yEuler - yExact);
-                                viz.screenText(
-                                    'At t=' + tN.toFixed(2) + ':  Euler=' + yEuler.toFixed(4) + '  Exact=' + yExact.toFixed(4) + '  Error=' + err.toFixed(4),
-                                    viz.originX + (viz.width - viz.originX) / 2, 20, viz.colors.white, 11
-                                );
-                            }
+                            // Error at last point
+                            var lastEuler = eulerPts[eulerPts.length - 1];
+                            var exactAtLast = exact(lastEuler[0]);
+                            var error = Math.abs(lastEuler[1] - exactAtLast);
 
                             // Legend
-                            viz.screenText('-- Exact: y = e\u1d57', viz.width - 110, viz.height - 30, viz.colors.teal, 11);
-                            viz.screenText('-- Euler: h = ' + h.toFixed(2), viz.width - 110, viz.height - 16, viz.colors.orange, 11);
-                            viz.screenText('t', viz.width - 14, viz.originY - 4, viz.colors.text, 12);
-                            viz.screenText('y', viz.originX + 6, 12, viz.colors.text, 12);
+                            viz.screenText("y' = -y,  y(0) = 1", viz.width / 2, 15, viz.colors.white, 14);
+
+                            ctx.fillStyle = viz.colors.green;
+                            ctx.fillRect(viz.width - 180, 32, 12, 12);
+                            ctx.font = '11px -apple-system,sans-serif'; ctx.textAlign = 'left';
+                            ctx.fillText('Exact: y = e^(-t)', viz.width - 164, 42);
+
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillRect(viz.width - 180, 50, 12, 12);
+                            ctx.fillText('Euler (h = ' + hVal.toFixed(2) + ')', viz.width - 164, 60);
+
+                            viz.screenText('Error at t = ' + lastEuler[0].toFixed(1) + ': ' + error.toFixed(4), viz.width / 2, viz.height - 12, viz.colors.text, 11);
                         }
                         draw();
                         return viz;
@@ -892,14 +914,14 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: "Apply Euler's method to \\(y' = -2y\\), \\(y(0) = 1\\) with \\(h = 0.1\\) for two steps. Compare with the exact solution \\(y = e^{-2t}\\).",
-                    hint: 'At each step: \\(y_{n+1} = y_n + 0.1 \\cdot (-2y_n) = 0.8 y_n\\).',
-                    solution: '\\(y_0 = 1\\). Step 1: \\(y_1 = 1 + 0.1(-2)(1) = 0.8\\). Step 2: \\(y_2 = 0.8 + 0.1(-2)(0.8) = 0.64\\). Exact at \\(t=0.2\\): \\(e^{-0.4} \\approx 0.6703\\). Euler gives 0.64, error \\(\\approx 0.030\\).'
+                    question: "Use Euler's method with \\(h = 0.5\\) to approximate \\(y(2)\\) for the IVP \\(y' = t + y\\), \\(y(0) = 1\\). Show your work for each step.",
+                    hint: 'At each step, compute \\(y_{n+1} = y_n + h(t_n + y_n)\\). You need 4 steps to reach \\(t = 2\\).',
+                    solution: 'Step 0: \\(t_0 = 0, y_0 = 1\\). Step 1: \\(y_1 = 1 + 0.5(0 + 1) = 1.5\\). Step 2: \\(y_2 = 1.5 + 0.5(0.5 + 1.5) = 2.5\\). Step 3: \\(y_3 = 2.5 + 0.5(1 + 2.5) = 4.25\\). Step 4: \\(y_4 = 4.25 + 0.5(1.5 + 4.25) = 7.125\\). So \\(y(2) \\approx 7.125\\). (The exact solution is \\(y = 2e^t - t - 1\\), giving \\(y(2) \\approx 11.78\\). The large error reflects the exponentially growing solution.)'
                 },
                 {
-                    question: "If Euler's method with \\(h = 0.1\\) has global error \\(\\approx 0.05\\) at \\(t = 1\\), what global error would you expect with \\(h = 0.025\\)?",
-                    hint: "Euler's method has \\(O(h)\\) global error.",
-                    solution: "Since global error is \\(O(h)\\), halving \\(h\\) roughly halves the error. Going from \\(h = 0.1\\) to \\(h = 0.025\\) is a factor of 4 reduction. Expected error: \\(0.05/4 \\approx 0.0125\\)."
+                    question: "If you halve the step size in Euler's method from \\(h\\) to \\(h/2\\), by approximately what factor does the global error decrease? What if you use the classical RK4 method instead?",
+                    hint: "Euler's method is first-order (error \\(\\sim h\\)). RK4 is fourth-order (error \\(\\sim h^4\\)).",
+                    solution: "Euler: global error is \\(O(h)\\), so halving \\(h\\) halves the error (factor 2). RK4: global error is \\(O(h^4)\\), so halving \\(h\\) reduces error by a factor of \\(2^4 = 16\\). This is why RK4 is vastly more practical despite requiring 4 function evaluations per step vs. Euler's 1."
                 }
             ]
         },
@@ -911,108 +933,261 @@ window.CHAPTERS.push({
             id: 'sec-modeling',
             title: 'Mathematical Modeling',
             content: `
-<h2>Mathematical Modeling</h2>
+<h2>Mathematical Modeling with ODEs</h2>
 
 <div class="env-block intuition">
     <div class="env-title">From Words to Equations</div>
     <div class="env-body">
-        <p>The power of differential equations lies in their ability to translate verbal descriptions of physical, biological, or economic processes into precise mathematics. The modeling process: (1) identify the key variables, (2) write a rate equation expressing how they change, (3) solve the equation, (4) interpret the solution.</p>
+        <p>The power of differential equations lies not in solving them (though that matters) but in <em>formulating</em> them. A mathematical model translates a verbal description of a process into a differential equation. The key skill: identify what quantity is changing and express the rate of change in terms of the current state.</p>
     </div>
 </div>
 
-<h3>Population Models</h3>
+<h3>1. Population Models</h3>
 
-<p><strong>Malthusian growth:</strong> \\(P' = rP\\). Unlimited exponential growth — unrealistic for large populations but valid for short time horizons or cell cultures.</p>
+<p><strong>Exponential growth</strong> (Malthus, 1798): \\(dP/dt = rP\\). Unrealistic for large populations, since resources are finite.</p>
 
-<p><strong>Logistic growth:</strong> A more realistic model incorporates a carrying capacity \\(K\\):</p>
-\\[\\frac{dP}{dt} = rP\\left(1 - \\frac{P}{K}\\right).\\]
-<p>When \\(P \\ll K\\): growth is approximately exponential. As \\(P \\to K\\): growth slows to zero. The solution is the S-shaped logistic curve:</p>
-\\[P(t) = \\frac{K}{1 + \\left(\\frac{K - P_0}{P_0}\\right)e^{-rt}}.\\]
+<p><strong>Logistic growth</strong> (Verhulst, 1838): \\(dP/dt = rP(1 - P/K)\\), where \\(K\\) is the <em>carrying capacity</em>. When \\(P \\ll K\\), growth is approximately exponential. As \\(P \\to K\\), the growth rate slows to zero. The solution is the <em>logistic curve</em> (S-shaped):</p>
+\\[P(t) = \\frac{K}{1 + \\left(\\frac{K - P_0}{P_0}\\right) e^{-rt}}.\\]
 
-<h3>Newton's Law of Cooling</h3>
+<h3>2. Newton's Law of Cooling</h3>
 
-<p>\\(T' = -k(T - T_a)\\). Let \\(u = T - T_a\\) (temperature excess). Then \\(u' = -ku\\), giving \\(u(t) = u_0 e^{-kt}\\), so \\(T(t) = T_a + (T_0 - T_a)e^{-kt}\\).</p>
+<p>The rate of change of an object's temperature is proportional to the difference between its temperature and the ambient temperature:</p>
+\\[\\frac{dT}{dt} = -k(T - T_{\\text{env}}),\\]
+<p>where \\(k > 0\\) is a constant. Solution: \\(T(t) = T_{\\text{env}} + (T_0 - T_{\\text{env}})e^{-kt}\\). The temperature exponentially approaches the environment.</p>
 
-<h3>Mixing Problems</h3>
+<h3>3. Mixing Problems</h3>
 
-<p>A tank contains a solution. Fluid flows in (carrying a solute) and flows out. Let \\(Q(t)\\) be the amount of solute at time \\(t\\). The governing equation follows from:</p>
-\\[\\frac{dQ}{dt} = \\underbrace{(\\text{rate in})}_\\text{inflow concentration} \\times \\underbrace{(\\text{volume rate in})}_\\text{flow rate} - \\underbrace{(\\text{rate out})}_\\text{current concentration} \\times \\underbrace{(\\text{volume rate out})}_\\text{flow rate}.\\]
+<p>A tank contains \\(V\\) liters of water with \\(A(t)\\) grams of salt at time \\(t\\). Saltwater flows in at rate \\(r_{\\text{in}}\\) liters/min with concentration \\(c_{\\text{in}}\\) g/L, and well-mixed solution flows out at rate \\(r_{\\text{out}}\\) liters/min. Then:</p>
+\\[\\frac{dA}{dt} = \\underbrace{r_{\\text{in}} \\cdot c_{\\text{in}}}_{\\text{rate in}} - \\underbrace{r_{\\text{out}} \\cdot \\frac{A(t)}{V(t)}}_{\\text{rate out}}.\\]
 
-<div class="env-block example">
-    <div class="env-title">Example: Salt Tank</div>
+<div class="env-block remark">
+    <div class="env-title">The Modeling Recipe</div>
     <div class="env-body">
-        <p>A 100-liter tank holds 50 g of salt. Brine (2 g/L) flows in at 3 L/min; well-mixed solution drains at 3 L/min. Find \\(Q(t)\\).</p>
-        <p>Rate in: \\(2 \\times 3 = 6\\) g/min. Rate out: \\(\\frac{Q}{100} \\times 3 = \\frac{3Q}{100}\\) g/min.</p>
-        \\[Q' = 6 - \\frac{3Q}{100}, \\quad Q(0) = 50.\\]
-        <p>Equilibrium: \\(Q^* = 200\\) g. Solution: \\(Q(t) = 200 - 150e^{-0.03t}\\).</p>
+        <ol>
+            <li>Identify the quantity that changes (\\(P, T, A, \\ldots\\)).</li>
+            <li>Write down what makes it increase and what makes it decrease.</li>
+            <li>Express these rates in terms of the current state.</li>
+            <li>Combine: \\(\\frac{d(\\text{quantity})}{dt} = \\text{rate in} - \\text{rate out}\\).</li>
+        </ol>
     </div>
 </div>
 
 <div class="viz-placeholder" data-viz="viz-logistic"></div>
+<div class="viz-placeholder" data-viz="viz-newtons-cooling"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-logistic',
                     title: 'Logistic Growth: dP/dt = rP(1 - P/K)',
-                    description: 'Adjust the growth rate r, carrying capacity K, and initial population P\u2080. Watch the S-curve emerge. The dashed horizontal line marks K; the inflection point occurs at P = K/2.',
+                    description: 'The logistic equation produces an S-shaped growth curve. Adjust the growth rate r and carrying capacity K. Watch how the population approaches but never exceeds K.',
                     setup: function(body, controls) {
                         var viz = new VizEngine(body, {
-                            width: 560, height: 360,
-                            originX: 50, originY: 300, scale: 45
+                            width: 560, height: 380,
+                            originX: 60, originY: 340, scale: 1
                         });
 
-                        var r = 1.0, K = 4.0, P0 = 0.5;
+                        var rVal = 0.5;
+                        var kVal = 100;
+                        var p0 = 5;
 
-                        VizEngine.createSlider(controls, 'r (rate)', 0.2, 3.0, r, 0.1, function(v) { r = v; draw(); });
-                        VizEngine.createSlider(controls, 'K (capacity)', 1.0, 6.0, K, 0.5, function(v) { K = v; draw(); });
-                        VizEngine.createSlider(controls, 'P\u2080 (initial)', 0.1, 5.5, P0, 0.1, function(v) { P0 = v; draw(); });
+                        VizEngine.createSlider(controls, 'r', 0.1, 2.0, rVal, 0.1, function(v) { rVal = v; draw(); });
+                        VizEngine.createSlider(controls, 'K', 20, 200, kVal, 10, function(v) { kVal = v; draw(); });
 
-                        var tMax = (viz.width - viz.originX) / viz.scale;
-
-                        function logisticSol(t) {
-                            return K / (1 + ((K - P0) / P0) * Math.exp(-r * t));
+                        function logistic(t) {
+                            return kVal / (1 + ((kVal - p0) / p0) * Math.exp(-rVal * t));
                         }
 
                         function draw() {
                             viz.clear();
-                            viz.drawGrid(1);
-                            viz.drawAxes();
-
-                            // Carrying capacity dashed line
                             var ctx = viz.ctx;
-                            ctx.strokeStyle = viz.colors.yellow;
-                            ctx.lineWidth = 1;
+
+                            var plotL = 60, plotR = viz.width - 30;
+                            var plotT = 50, plotB = viz.height - 40;
+                            var plotW = plotR - plotL, plotH = plotB - plotT;
+
+                            var tMax = 20;
+                            var yMax = kVal * 1.2;
+
+                            // Grid
+                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.5;
+                            for (var g = 0; g <= 5; g++) {
+                                var gy = plotT + g * plotH / 5;
+                                ctx.beginPath(); ctx.moveTo(plotL, gy); ctx.lineTo(plotR, gy); ctx.stroke();
+                                var gv = yMax * (1 - g/5);
+                                ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                                ctx.fillText(gv.toFixed(0), plotL - 5, gy);
+                            }
+                            for (var g = 0; g <= 5; g++) {
+                                var gx = plotL + g * plotW / 5;
+                                ctx.beginPath(); ctx.moveTo(gx, plotT); ctx.lineTo(gx, plotB); ctx.stroke();
+                                ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                                ctx.fillText((tMax * g / 5).toFixed(0), gx, plotB + 3);
+                            }
+
+                            // Axes
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(plotL, plotB); ctx.lineTo(plotR, plotB); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(plotL, plotT); ctx.lineTo(plotL, plotB); ctx.stroke();
+
+                            // Carrying capacity line
+                            var kY = plotT + (1 - kVal / yMax) * plotH;
+                            ctx.strokeStyle = viz.colors.red + '88'; ctx.lineWidth = 1;
                             ctx.setLineDash([6, 4]);
-                            var [, syK] = viz.toScreen(0, K);
-                            ctx.beginPath();
-                            ctx.moveTo(viz.originX, syK);
-                            ctx.lineTo(viz.width, syK);
-                            ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(plotL, kY); ctx.lineTo(plotR, kY); ctx.stroke();
                             ctx.setLineDash([]);
-                            viz.screenText('K = ' + K.toFixed(1), viz.width - 40, syK - 8, viz.colors.yellow, 11);
+                            ctx.fillStyle = viz.colors.red; ctx.font = '11px -apple-system,sans-serif';
+                            ctx.textAlign = 'left'; ctx.fillText('K = ' + kVal, plotR + 3, kY);
 
-                            // Inflection at K/2
-                            var [, syHalf] = viz.toScreen(0, K / 2);
-                            ctx.strokeStyle = viz.colors.text + '55';
-                            ctx.lineWidth = 1;
-                            ctx.setLineDash([3, 4]);
+                            // Logistic curve
+                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2.5;
                             ctx.beginPath();
-                            ctx.moveTo(viz.originX, syHalf);
-                            ctx.lineTo(viz.width, syHalf);
+                            for (var i = 0; i <= 400; i++) {
+                                var t = tMax * i / 400;
+                                var p = logistic(t);
+                                var sx = plotL + (t / tMax) * plotW;
+                                var sy = plotT + (1 - p / yMax) * plotH;
+                                if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                            }
                             ctx.stroke();
+
+                            // Inflection point at P = K/2
+                            var tInflection = Math.log((kVal - p0) / p0) / rVal;
+                            if (tInflection > 0 && tInflection < tMax) {
+                                var pInflection = kVal / 2;
+                                var sx = plotL + (tInflection / tMax) * plotW;
+                                var sy = plotT + (1 - pInflection / yMax) * plotH;
+                                ctx.fillStyle = viz.colors.orange;
+                                ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+                                ctx.fillStyle = viz.colors.orange; ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'left'; ctx.fillText('Inflection (P = K/2)', sx + 8, sy - 5);
+                            }
+
+                            // Labels
+                            viz.screenText('Logistic Growth: dP/dt = rP(1 - P/K)', viz.width / 2, 20, viz.colors.white, 14);
+                            viz.screenText('t', plotR + 10, plotB, viz.colors.text, 11);
+                            viz.screenText('P(t)', plotL, plotT - 12, viz.colors.text, 11);
+                            viz.screenText('P\u2080 = ' + p0 + ',  r = ' + rVal.toFixed(1) + ',  K = ' + kVal, viz.width / 2, viz.height - 8, viz.colors.teal, 11);
+                        }
+                        draw();
+                        return viz;
+                    }
+                },
+                {
+                    id: 'viz-newtons-cooling',
+                    title: "Newton's Law of Cooling",
+                    description: "An object cools (or warms) toward ambient temperature. Adjust the cooling constant k and ambient temperature T_env. The animation shows the temperature approaching equilibrium exponentially.",
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 60, originY: 340, scale: 1
+                        });
+
+                        var kVal = 0.3;
+                        var Tenv = 20;
+                        var T0 = 90;
+                        var animTime = 0;
+                        var animating = false;
+
+                        VizEngine.createSlider(controls, 'k', 0.05, 1.0, kVal, 0.05, function(v) { kVal = v; draw(); });
+                        VizEngine.createSlider(controls, 'T_env', 0, 40, Tenv, 5, function(v) { Tenv = v; draw(); });
+
+                        VizEngine.createButton(controls, 'Animate', function() {
+                            if (animating) return;
+                            animating = true;
+                            animTime = 0;
+                            function step() {
+                                if (animTime > 15) { animating = false; draw(); return; }
+                                animTime += 0.1;
+                                draw();
+                                requestAnimationFrame(step);
+                            }
+                            step();
+                        });
+
+                        function temp(t) {
+                            return Tenv + (T0 - Tenv) * Math.exp(-kVal * t);
+                        }
+
+                        function draw() {
+                            viz.clear();
+                            var ctx = viz.ctx;
+
+                            var plotL = 60, plotR = viz.width - 30;
+                            var plotT = 50, plotB = viz.height - 40;
+                            var plotW = plotR - plotL, plotH = plotB - plotT;
+
+                            var tMax = 15;
+                            var yMin = Math.min(Tenv - 10, 0);
+                            var yMax = T0 + 10;
+
+                            // Grid
+                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.5;
+                            for (var g = 0; g <= 4; g++) {
+                                var gy = plotT + g * plotH / 4;
+                                ctx.beginPath(); ctx.moveTo(plotL, gy); ctx.lineTo(plotR, gy); ctx.stroke();
+                                var gv = yMax - (yMax - yMin) * g / 4;
+                                ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
+                                ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                                ctx.fillText(gv.toFixed(0) + '\u00B0', plotL - 5, gy);
+                            }
+
+                            // Axes
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(plotL, plotB); ctx.lineTo(plotR, plotB); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(plotL, plotT); ctx.lineTo(plotL, plotB); ctx.stroke();
+
+                            // Ambient temperature line
+                            var envY = plotT + (yMax - Tenv) / (yMax - yMin) * plotH;
+                            ctx.strokeStyle = viz.colors.teal + '88'; ctx.lineWidth = 1;
+                            ctx.setLineDash([6, 4]);
+                            ctx.beginPath(); ctx.moveTo(plotL, envY); ctx.lineTo(plotR, envY); ctx.stroke();
                             ctx.setLineDash([]);
-                            viz.screenText('K/2', viz.width - 30, syHalf - 8, viz.colors.text, 10);
+                            ctx.fillStyle = viz.colors.teal; ctx.font = '11px -apple-system,sans-serif';
+                            ctx.textAlign = 'left'; ctx.fillText('T_env = ' + Tenv + '\u00B0', plotR + 3, envY);
 
-                            // Solution curve
-                            viz.drawFunction(logisticSol, 0, tMax, viz.colors.teal, 2.5, 400);
+                            // Temperature curve
+                            var endT = animating ? animTime : tMax;
+                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 2.5;
+                            ctx.beginPath();
+                            for (var i = 0; i <= 400; i++) {
+                                var t = endT * i / 400;
+                                var T = temp(t);
+                                var sx = plotL + (t / tMax) * plotW;
+                                var sy = plotT + (yMax - T) / (yMax - yMin) * plotH;
+                                if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                            }
+                            ctx.stroke();
 
-                            // Initial point
-                            viz.drawPoint(0, P0, viz.colors.orange, null, 5);
+                            // Current point during animation
+                            if (animating) {
+                                var curT = temp(animTime);
+                                var sx = plotL + (animTime / tMax) * plotW;
+                                var sy = plotT + (yMax - curT) / (yMax - yMin) * plotH;
+                                ctx.fillStyle = viz.colors.orange;
+                                ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+                                ctx.fillStyle = viz.colors.white; ctx.font = '11px -apple-system,sans-serif';
+                                ctx.textAlign = 'left'; ctx.fillText(curT.toFixed(1) + '\u00B0', sx + 8, sy - 5);
+                            }
 
-                            // Info
-                            viz.screenText('P(t) = K / (1 + ((K-P\u2080)/P\u2080)e\u207b\u02b3\u1d57)', viz.originX + 30, 20, viz.colors.white, 12);
-                            viz.screenText('t', viz.width - 14, viz.originY - 4, viz.colors.text, 12);
-                            viz.screenText('P', viz.originX + 6, 12, viz.colors.text, 12);
+                            // Thermometer icon
+                            var thermoX = plotL + 30;
+                            var thermoTop = plotT + 10;
+                            var thermoH = 80;
+                            var currentT = animating ? temp(animTime) : T0;
+                            var fillFrac = (currentT - yMin) / (yMax - yMin);
+                            ctx.fillStyle = viz.colors.red + '33';
+                            ctx.fillRect(thermoX - 6, thermoTop, 12, thermoH);
+                            ctx.fillStyle = viz.colors.red;
+                            ctx.fillRect(thermoX - 6, thermoTop + thermoH * (1 - fillFrac), 12, thermoH * fillFrac);
+                            ctx.strokeStyle = viz.colors.text; ctx.lineWidth = 1;
+                            ctx.strokeRect(thermoX - 6, thermoTop, 12, thermoH);
+
+                            // Labels
+                            viz.screenText("Newton's Cooling: dT/dt = -k(T - T_env)", viz.width / 2, 20, viz.colors.white, 14);
+                            viz.screenText('t (min)', plotR + 10, plotB, viz.colors.text, 10);
+                            viz.screenText('T\u2080 = ' + T0 + '\u00B0,  k = ' + kVal.toFixed(2), viz.width / 2, viz.height - 8, viz.colors.teal, 11);
                         }
                         draw();
                         return viz;
@@ -1021,245 +1196,88 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'A population follows logistic growth with \\(r = 0.5\\), \\(K = 1000\\), \\(P(0) = 100\\). At what time does \\(P = K/2 = 500\\)?',
-                    hint: 'Set \\(P(t) = K/2\\) in the logistic formula and solve for \\(t\\). Use \\(\\ln((K - P_0)/P_0)\\).',
-                    solution: 'Setting \\(P(t) = K/2\\): \\(1 + 9e^{-0.5t} = 2\\), so \\(e^{-0.5t} = 1/9\\), giving \\(t = 2\\ln(9)/1 = 2\\ln 9 \\approx 4.39\\). The population reaches its inflection point (maximum growth rate) at \\(t \\approx 4.39\\).'
+                    question: 'A cup of coffee at 90\u00B0C is placed in a room at 20\u00B0C. After 5 minutes, the coffee is at 60\u00B0C. Find the cooling constant \\(k\\) and predict the temperature after 10 minutes.',
+                    hint: 'Use \\(T(t) = T_{\\text{env}} + (T_0 - T_{\\text{env}})e^{-kt}\\). Plug in \\(T(5) = 60\\) to solve for \\(k\\).',
+                    solution: '\\(60 = 20 + 70e^{-5k}\\), so \\(e^{-5k} = 40/70 = 4/7\\), giving \\(k = -\\ln(4/7)/5 \\approx 0.1120\\). At \\(t = 10\\): \\(T(10) = 20 + 70e^{-10k} = 20 + 70(4/7)^2 = 20 + 70 \\cdot 16/49 \\approx 42.9\\)\u00B0C.'
                 },
                 {
-                    question: 'A 200-liter tank initially holds pure water. Brine (5 g/L) flows in at 4 L/min; solution drains at 4 L/min. Write and solve the IVP for \\(Q(t)\\).',
-                    hint: 'The volume stays constant at 200 L. Rate out = \\((Q/200) \\times 4\\).',
-                    solution: '\\(Q\' = 4 \\cdot 5 - 4 \\cdot (Q/200) = 20 - Q/50\\), \\(Q(0) = 0\\). Equilibrium \\(Q^* = 1000\\) g. General solution: \\(Q = 1000(1 - e^{-t/50})\\). The tank asymptotically reaches 5 g/L (same as inflow).'
+                    question: 'A tank initially contains 100 liters of pure water. Brine with 3 g/L of salt flows in at 5 L/min, and well-mixed solution drains out at 5 L/min. Write the ODE for the amount of salt \\(A(t)\\) and find \\(A(t)\\).',
+                    hint: 'Since inflow rate = outflow rate, the volume stays at 100 L. Rate in = 5 \\(\\cdot\\) 3 = 15 g/min. Rate out = 5 \\(\\cdot\\) \\(A/100\\) g/min.',
+                    solution: '\\(dA/dt = 15 - A/20\\). This is a linear first-order ODE. Equilibrium: \\(A = 300\\) g. General solution: \\(A(t) = 300 + Ce^{-t/20}\\). With \\(A(0) = 0\\): \\(C = -300\\). So \\(A(t) = 300(1 - e^{-t/20})\\). The salt level exponentially approaches 300 g (= 3 g/L \\(\\times\\) 100 L).'
+                },
+                {
+                    question: 'The logistic equation \\(dP/dt = rP(1 - P/K)\\) has an inflection point (maximum growth rate) at \\(P = K/2\\). Prove this by computing \\(d^2P/dt^2\\) and setting it to zero.',
+                    hint: 'Differentiate \\(dP/dt = rP - rP^2/K\\) with respect to \\(t\\), using the chain rule: \\(d^2P/dt^2 = (dP/dt) \\cdot d/dP[rP(1-P/K)]\\).',
+                    solution: 'Let \\(f(P) = rP(1 - P/K)\\). Then \\(d^2P/dt^2 = f\'(P) \\cdot f(P)\\). We have \\(f\'(P) = r(1 - 2P/K)\\). Setting \\(d^2P/dt^2 = 0\\) requires \\(f\'(P) = 0\\) or \\(f(P) = 0\\). The non-trivial root of \\(f\'(P) = 0\\) gives \\(P = K/2\\). At this point, the growth rate \\(dP/dt = r(K/2)(1/2) = rK/4\\) is at its maximum.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 7: Bridge to First-Order Methods
+        // SECTION 7: Bridge to Chapter 1
         // ================================================================
         {
             id: 'sec-bridge',
-            title: 'First-Order Methods',
+            title: 'Looking Ahead',
             content: `
-<h2>Bridge to First-Order Methods</h2>
+<h2>Looking Ahead</h2>
 
-<div class="env-block intuition">
-    <div class="env-title">What Comes Next</div>
-    <div class="env-body">
-        <p>We have seen what differential equations are, how to classify them, and how to visualize them geometrically. Now the question is: given a first-order ODE, how do we find the solution explicitly? The answer depends on the structure of the equation. The next three chapters develop systematic techniques for the main solvable classes.</p>
-    </div>
-</div>
+<p>This chapter introduced differential equations as the mathematical language of change. We saw how they arise naturally in population dynamics, physics, and engineering. We classified ODEs by order, linearity, and autonomy, and we saw how direction fields and Euler's method let us understand and approximate solutions even when closed-form answers are unavailable.</p>
 
-<h3>The Landscape of First-Order Methods</h3>
+<h3>Summary of Key Concepts</h3>
 
-<p>For the first-order ODE \\(y' = f(x, y)\\), three structural properties each unlock a solution method:</p>
-
-<div class="env-block theorem">
-    <div class="env-title">Three Structural Classes</div>
-    <div class="env-body">
-        <ol>
-            <li><strong>Linear:</strong> \\(y' + P(x)y = Q(x)\\). Method: integrating factor \\(\\mu = e^{\\int P\\,dx}\\). (Chapter 1)</li>
-            <li><strong>Separable:</strong> \\(y' = g(x)h(y)\\). Method: separate variables and integrate both sides. (Chapter 2)</li>
-            <li><strong>Exact:</strong> \\(M\\,dx + N\\,dy = 0\\) with \\(M_y = N_x\\). Method: find potential function \\(F\\) with \\(dF = 0\\). (Chapter 2)</li>
-        </ol>
-    </div>
-</div>
-
-<p>Many first-order ODEs that appear nonlinear can be transformed into one of these three forms by a clever substitution. For example:</p>
-<ul>
-    <li><strong>Bernoulli equations:</strong> \\(y' + P(x)y = Q(x)y^n\\). Substitution \\(v = y^{1-n}\\) linearizes.</li>
-    <li><strong>Homogeneous equations:</strong> \\(y' = F(y/x)\\). Substitution \\(v = y/x\\) separates variables.</li>
-</ul>
-
-<h3>When Analytical Methods Fail</h3>
-
-<p>Not every ODE admits a closed-form solution. When analytical methods fail, we turn to numerical methods. Euler's method (Chapter 0) is the simplest; higher-order Runge-Kutta methods (Chapter 3) achieve better accuracy at the same cost. Understanding when and why analytical solutions exist is as important as knowing how to find them.</p>
+<table style="width:100%;border-collapse:collapse;margin:1em 0;">
+    <tr style="border-bottom:2px solid #30363d;">
+        <td style="padding:8px;font-weight:bold;">Concept</td>
+        <td style="padding:8px;font-weight:bold;">Description</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">ODE</td>
+        <td style="padding:8px;">Equation relating a function and its derivatives (one independent variable)</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">Order</td>
+        <td style="padding:8px;">Highest derivative present</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">Linear vs. Nonlinear</td>
+        <td style="padding:8px;">Whether \\(y\\) and its derivatives appear linearly</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">Autonomous</td>
+        <td style="padding:8px;">Independent variable \\(t\\) does not appear explicitly</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">Direction field</td>
+        <td style="padding:8px;">Visual map of slopes; solution curves follow the field</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">Euler's method</td>
+        <td style="padding:8px;">Simplest numerical solver; \\(y_{n+1} = y_n + h f(t_n, y_n)\\)</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">IVP</td>
+        <td style="padding:8px;">ODE + initial conditions; determines a unique solution</td>
+    </tr>
+    <tr style="border-bottom:1px solid #21262d;">
+        <td style="padding:8px;">Modeling</td>
+        <td style="padding:8px;">rate of change = rate in - rate out</td>
+    </tr>
+</table>
 
 <div class="env-block remark">
-    <div class="env-title">The Bigger Picture</div>
+    <div class="env-title">What Comes Next</div>
     <div class="env-body">
-        <p>The techniques of Chapters 1-3 solve individual first-order equations. Starting in Chapter 4, we extend to higher-order linear equations, where the algebraic structure of the characteristic equation replaces brute-force integration. In Part C, systems of ODEs reveal the phase portrait geometry that governs everything from predator-prey dynamics to the stability of equilibria in nonlinear systems.</p>
+        <p>In <strong>Chapter 1</strong>, we develop systematic methods for solving first-order ODEs: separable equations, integrating factors for linear equations, and exact equations. These techniques turn the qualitative understanding from direction fields into precise analytical solutions.</p>
     </div>
 </div>
-
-<div class="viz-placeholder" data-viz="viz-newtons-cooling"></div>
 `,
-            visualizations: [
-                {
-                    id: 'viz-newtons-cooling',
-                    title: "Newton's Law of Cooling: Animated",
-                    description: 'An object cools toward ambient temperature. Adjust the cooling constant k and initial temperature T\u2080. The temperature exponentially approaches T_a = 20\u00b0C.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, {
-                            width: 560, height: 360,
-                            originX: 50, originY: 20, scale: 1
-                        });
-
-                        var k = 0.1, T0 = 90, Ta = 20;
-                        var animT = 0;
-                        var animId = null;
-                        var tMax = 60;
-
-                        VizEngine.createSlider(controls, 'k (cooling rate)', 0.02, 0.3, k, 0.01, function(v) {
-                            k = v; animT = 0; draw();
-                        });
-                        VizEngine.createSlider(controls, 'T\u2080 (initial \u00b0C)', 30, 120, T0, 5, function(v) {
-                            T0 = v; animT = 0; draw();
-                        });
-
-                        VizEngine.createButton(controls, 'Animate cooling', function() {
-                            animT = 0;
-                            if (animId) clearInterval(animId);
-                            animId = setInterval(function() {
-                                animT += 0.5;
-                                if (animT >= tMax) { clearInterval(animId); animId = null; animT = tMax; }
-                                draw();
-                            }, 30);
-                        });
-
-                        function T(t) { return Ta + (T0 - Ta) * Math.exp(-k * t); }
-
-                        var chartL = 55, chartR = viz.width - 20;
-                        var chartT = 30, chartB = viz.height - 40;
-                        var chartW = chartR - chartL;
-                        var chartH = chartB - chartT;
-                        var yMin = 15, yMax = 125;
-
-                        function toSx(t) { return chartL + t / tMax * chartW; }
-                        function toSy(temp) { return chartT + (1 - (temp - yMin) / (yMax - yMin)) * chartH; }
-
-                        function draw() {
-                            viz.clear();
-                            var ctx = viz.ctx;
-
-                            // Background
-                            ctx.fillStyle = viz.colors.bg;
-                            ctx.fillRect(0, 0, viz.width, viz.height);
-
-                            // Grid lines for temperature
-                            ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'right';
-                            ctx.textBaseline = 'middle';
-                            [20, 40, 60, 80, 100, 120].forEach(function(temp) {
-                                var sy = toSy(temp);
-                                ctx.strokeStyle = viz.colors.grid;
-                                ctx.lineWidth = 0.5;
-                                ctx.beginPath();
-                                ctx.moveTo(chartL, sy);
-                                ctx.lineTo(chartR, sy);
-                                ctx.stroke();
-                                ctx.fillStyle = viz.colors.text;
-                                ctx.fillText(temp + '\u00b0', chartL - 5, sy);
-                            });
-
-                            // Time axis ticks
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'top';
-                            [0, 10, 20, 30, 40, 50, 60].forEach(function(t) {
-                                var sx = toSx(t);
-                                ctx.strokeStyle = viz.colors.grid;
-                                ctx.lineWidth = 0.5;
-                                ctx.beginPath();
-                                ctx.moveTo(sx, chartT);
-                                ctx.lineTo(sx, chartB);
-                                ctx.stroke();
-                                ctx.fillStyle = viz.colors.text;
-                                ctx.fillText(t + 's', sx, chartB + 5);
-                            });
-
-                            // Ambient temperature line
-                            ctx.strokeStyle = viz.colors.yellow;
-                            ctx.lineWidth = 1;
-                            ctx.setLineDash([6, 4]);
-                            var syTa = toSy(Ta);
-                            ctx.beginPath();
-                            ctx.moveTo(chartL, syTa);
-                            ctx.lineTo(chartR, syTa);
-                            ctx.stroke();
-                            ctx.setLineDash([]);
-                            ctx.fillStyle = viz.colors.yellow;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'left';
-                            ctx.fillText('T\u2090 = ' + Ta + '\u00b0C', chartR + 2, syTa);
-
-                            // Full solution curve (faint)
-                            ctx.strokeStyle = viz.colors.teal + '44';
-                            ctx.lineWidth = 1.5;
-                            ctx.beginPath();
-                            for (var t = 0; t <= tMax; t += 0.5) {
-                                var sx = toSx(t), sy = toSy(T(t));
-                                t === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
-                            }
-                            ctx.stroke();
-
-                            // Animated portion
-                            if (animT > 0) {
-                                ctx.strokeStyle = viz.colors.teal;
-                                ctx.lineWidth = 2.5;
-                                ctx.beginPath();
-                                for (var t2 = 0; t2 <= animT; t2 += 0.5) {
-                                    var sx2 = toSx(t2), sy2 = toSy(T(t2));
-                                    t2 === 0 ? ctx.moveTo(sx2, sy2) : ctx.lineTo(sx2, sy2);
-                                }
-                                ctx.stroke();
-
-                                // Current point
-                                var curSx = toSx(animT), curSy = toSy(T(animT));
-                                ctx.fillStyle = viz.colors.orange;
-                                ctx.beginPath();
-                                ctx.arc(curSx, curSy, 5, 0, Math.PI * 2);
-                                ctx.fill();
-
-                                ctx.fillStyle = viz.colors.white;
-                                ctx.font = '12px -apple-system,sans-serif';
-                                ctx.textAlign = 'left';
-                                ctx.fillText('t = ' + animT.toFixed(1) + 's,  T = ' + T(animT).toFixed(1) + '\u00b0C', curSx + 8, curSy - 6);
-                            }
-
-                            // Axes
-                            ctx.strokeStyle = viz.colors.axis;
-                            ctx.lineWidth = 1.5;
-                            ctx.beginPath();
-                            ctx.moveTo(chartL, chartT);
-                            ctx.lineTo(chartL, chartB);
-                            ctx.lineTo(chartR, chartB);
-                            ctx.stroke();
-
-                            // Labels
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('Time (s)', (chartL + chartR) / 2, viz.height - 5);
-                            ctx.save();
-                            ctx.translate(14, (chartT + chartB) / 2);
-                            ctx.rotate(-Math.PI / 2);
-                            ctx.fillText('Temperature (\u00b0C)', 0, 0);
-                            ctx.restore();
-
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'left';
-                            ctx.fillText('T(t) = ' + Ta + ' + (' + T0 + '-' + Ta + ')e^(-' + k.toFixed(2) + 't)', chartL + 10, chartT + 14);
-                        }
-                        draw();
-                        return viz;
-                    }
-                }
-            ],
+            visualizations: [],
             exercises: [
                 {
-                    question: 'Which method would you use to solve each ODE? (a) \\(y\' = x/y\\), (b) \\(y\' + 2xy = 4x\\), (c) \\((2xy)\\,dx + (x^2 - y^2)\\,dy = 0\\).',
-                    hint: 'Check: Is it separable? Is it linear in \\(y\\)? Is \\(M_y = N_x\\)?',
-                    solution: '(a) Separable: \\(y\\,dy = x\\,dx\\), integrating gives \\(y^2 = x^2 + C\\). (b) Linear first-order: integrating factor \\(\\mu = e^{x^2}\\), solution \\(y = 2 + Ce^{-x^2}\\). (c) Check exactness: \\(M = 2xy\\), \\(M_y = 2x\\); \\(N = x^2 - y^2\\), \\(N_x = 2x\\). Equal, so exact. Potential function \\(F = x^2 y - y^3/3 = C\\).'
-                },
-                {
-                    question: 'A thermometer reads \\(20^\\circ\\text{C}\\) (room temperature). It is moved outside where the temperature is \\(-5^\\circ\\text{C}\\). After 3 minutes it reads \\(10^\\circ\\text{C}\\). Find \\(k\\) and predict the reading after 5 minutes.',
-                    hint: 'Use \\(T(t) = T_a + (T_0 - T_a)e^{-kt}\\) with \\(T_a = -5\\), \\(T_0 = 20\\). Substitute \\(T(3) = 10\\) to find \\(k\\).',
-                    solution: '\\(T(t) = -5 + 25e^{-kt}\\). At \\(t=3\\): \\(10 = -5 + 25e^{-3k}\\), so \\(e^{-3k} = 0.6\\), giving \\(k = -\\ln(0.6)/3 \\approx 0.1703\\). At \\(t=5\\): \\(T = -5 + 25 \\cdot 0.6^{5/3} \\approx -5 + 25 \\cdot 0.4648 \\approx 6.6^\\circ\\text{C}\\).'
-                },
-                {
-                    question: 'Identify a real-world phenomenon not mentioned in this chapter that could be modeled by an ODE. Write the ODE and classify it.',
-                    hint: 'Think about anything that changes at a rate depending on its current state: voltage in a circuit, velocity of a falling object with air resistance, spread of a rumor...',
-                    solution: 'Many valid answers. Example: a falling object with air resistance proportional to velocity, \\(mv\' = mg - kv\\). This is a first-order linear (\\(v\' + (k/m)v = g\\)), non-autonomous (though right-hand side happens to be constant here), ordinary differential equation. Solution: \\(v(t) = (mg/k)(1 - e^{-(k/m)t})\\), approaching terminal velocity \\(mg/k\\).'
+                    question: 'Match each ODE with its physical context: (a) \\(y\' = -0.1y\\); (b) \\(my\'\' = -ky\\); (c) \\(y\' = ry(1 - y/K)\\); (d) \\(y\' = -k(y - 20)\\).',
+                    hint: 'Think about what quantity each equation is modeling and what the terms represent.',
+                    solution: '(a) Radioactive decay or any exponential decay process. (b) A mass-spring system (simple harmonic oscillator). (c) Population growth with a carrying capacity (logistic growth). (d) Newton\'s law of cooling with ambient temperature 20.'
                 }
             ]
         }
