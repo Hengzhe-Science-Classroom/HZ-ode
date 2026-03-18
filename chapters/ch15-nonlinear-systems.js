@@ -2,7 +2,7 @@ window.CHAPTERS = window.CHAPTERS || [];
 window.CHAPTERS.push({
     id: 'ch15',
     number: 15,
-    title: 'Nonlinear Systems',
+    title: 'Nonlinear Systems & Linearization',
     subtitle: 'Equilibria, linearization, and the Hartman-Grobman theorem',
     sections: [
         // ================================================================
@@ -10,37 +10,46 @@ window.CHAPTERS.push({
         // ================================================================
         {
             id: 'sec-motivation',
-            title: 'Why Nonlinear Systems?',
+            title: 'Motivation',
             content: `
 <h2>Why Nonlinear Systems?</h2>
 
 <div class="env-block intuition">
     <div class="env-title">The World Is Nonlinear</div>
     <div class="env-body">
-        <p>Every system you have studied so far obeys the superposition principle: if \\(x_1(t)\\) and \\(x_2(t)\\) are solutions, so is any linear combination. Real systems rarely work this way. A swinging pendulum slows not because friction wins, but because the restoring force is \\(\\sin\\theta\\), not \\(\\theta\\). Predator populations collapse not because of a constant death rate, but because prey grow to finite carrying capacity. These phenomena are fundamentally nonlinear.</p>
+        <p>Every linear system we have studied so far is an idealization. Real pendulums swing through large angles where \\(\\sin\\theta \\neq \\theta\\). Real populations compete and saturate. Real chemical reactions have rate laws that are products of concentrations. The moment we write down a faithful model of almost any physical, biological, or economic process, we leave the world of linear ODEs.</p>
     </div>
 </div>
 
-<p>A <strong>nonlinear autonomous system</strong> in the plane takes the form</p>
+<p>A <strong>nonlinear autonomous system</strong> in \\(\\mathbb{R}^2\\) takes the form</p>
+
 \\[
-\\frac{dx}{dt} = f(x, y), \\qquad \\frac{dy}{dt} = g(x, y),
+\\begin{cases}
+x' = f(x, y), \\\\
+y' = g(x, y),
+\\end{cases}
 \\]
-<p>where \\(f\\) and \\(g\\) are smooth functions. Unlike their linear cousins, such systems can exhibit a rich zoo of behaviors: multiple equilibria, limit cycles, bifurcations, and chaos.</p>
 
-<p>The central challenge is that explicit solutions rarely exist. Instead we rely on qualitative analysis: where does the system "rest," and what does it do near those resting points? The tools developed in this chapter give us precise answers.</p>
+<p>where \\(f\\) and \\(g\\) are (generally nonlinear) smooth functions. We write this compactly as \\(\\mathbf{x}' = \\mathbf{F}(\\mathbf{x})\\) with \\(\\mathbf{x} = (x,y)^T\\) and \\(\\mathbf{F} = (f,g)^T\\).</p>
 
-<h3>Four Qualitative Questions</h3>
-<ol>
-    <li><strong>Equilibria.</strong> Where does the system stop moving? (Set \\(f = g = 0\\).)</li>
-    <li><strong>Linearization.</strong> What does the system look like, locally, near each equilibrium? (Compute the Jacobian.)</li>
-    <li><strong>Classification.</strong> Is the equilibrium stable, unstable, a saddle, a center? (Eigenvalues of the Jacobian.)</li>
-    <li><strong>Global behavior.</strong> Are there closed orbits, separatrices, heteroclinic connections? (Phase portrait.)</li>
-</ol>
+<p>The key difficulty: <strong>superposition fails</strong>. If \\(\\mathbf{x}_1(t)\\) and \\(\\mathbf{x}_2(t)\\) are solutions, their sum \\(\\mathbf{x}_1 + \\mathbf{x}_2\\) is generally not a solution. We cannot build the general solution from eigenvectors and exponentials as we did for linear systems.</p>
+
+<h3>What Can We Still Do?</h3>
+
+<p>We shift our goals from finding explicit solution formulas to understanding <strong>qualitative behavior</strong>:</p>
+<ul>
+    <li>Where are the <strong>equilibria</strong> (fixed points)?</li>
+    <li>Are they <strong>stable</strong> or <strong>unstable</strong>?</li>
+    <li>What does the <strong>phase portrait</strong> look like near each equilibrium?</li>
+    <li>Are there <strong>periodic orbits</strong>, separatrices, or other global structures?</li>
+</ul>
+
+<p>The central tool for answering the first three questions is <strong>linearization</strong>: approximate the nonlinear system near each equilibrium by a linear system, then use our complete classification of linear phase portraits (Chapter 13) to infer local behavior.</p>
 
 <div class="env-block remark">
-    <div class="env-title">Scope of This Chapter</div>
+    <div class="env-title">Historical Note</div>
     <div class="env-body">
-        <p>We focus on two-dimensional autonomous systems because the plane is rich enough to illustrate every key concept yet simple enough to draw. In three or more dimensions, chaos becomes possible (the Lorenz system) and the analysis is substantially harder. Throughout, we assume \\(f\\) and \\(g\\) are \\(C^1\\) so the Jacobian exists and solutions are unique.</p>
+        <p>This program was initiated by Henri Poincar&eacute; in his 1881 M&eacute;moire and developed by Aleksandr Lyapunov in his 1892 doctoral thesis. The rigorous justification (the Hartman-Grobman theorem) came much later, in 1960.</p>
     </div>
 </div>
 
@@ -49,172 +58,205 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-nonlinear-phase',
-                    title: 'Phase Portrait of a Nonlinear System',
-                    description: 'Phase portrait of \\(\\dot x = y,\\; \\dot y = x - x^3\\), which has three equilibria. Click anywhere on the canvas to release a trajectory and watch it evolve. The color of each arrow encodes the speed of flow.',
+                    title: 'Nonlinear Phase Portrait Explorer',
+                    description: 'A nonlinear system with multiple equilibria. Click anywhere to trace a trajectory from that initial condition. The vector field shows the direction of flow at each point.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 420, scale: 60, originX: 310, originY: 210 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 420,
+                            scale: 50, originX: 280, originY: 210
+                        });
+                        var ctx = viz.ctx;
+                        var traces = [];
+                        var systemIdx = 0;
 
-                        // f, g for x' = y, y' = x - x^3
-                        function f(x, y) { return y; }
-                        function g(x, y) { return x - x * x * x; }
+                        var systems = [
+                            {
+                                name: 'x\' = x - x\u00B3, y\' = -2y',
+                                f: function(x, y) { return x - x*x*x; },
+                                g: function(x, y) { return -2*y; },
+                                eqs: [[0,0],[-1,0],[1,0]],
+                                range: 2.5
+                            },
+                            {
+                                name: 'x\' = y, y\' = x - x\u00B3',
+                                f: function(x, y) { return y; },
+                                g: function(x, y) { return x - x*x*x; },
+                                eqs: [[0,0],[-1,0],[1,0]],
+                                range: 2.5
+                            },
+                            {
+                                name: 'x\' = sin(x), y\' = -y',
+                                f: function(x, y) { return Math.sin(x); },
+                                g: function(x, y) { return -y; },
+                                eqs: [[-Math.PI,0],[0,0],[Math.PI,0]],
+                                range: 4
+                            }
+                        ];
 
-                        var trajectories = [];
-                        var animT = 0;
+                        VizEngine.createButton(controls, 'Next System', function() {
+                            systemIdx = (systemIdx + 1) % systems.length;
+                            traces = [];
+                            draw();
+                        });
+                        VizEngine.createButton(controls, 'Clear Traces', function() {
+                            traces = [];
+                            draw();
+                        });
 
-                        function rk4Step(x, y, dt) {
-                            var k1x = f(x, y), k1y = g(x, y);
-                            var k2x = f(x + 0.5*dt*k1x, y + 0.5*dt*k1y);
-                            var k2y = g(x + 0.5*dt*k1x, y + 0.5*dt*k1y);
-                            var k3x = f(x + 0.5*dt*k2x, y + 0.5*dt*k2y);
-                            var k3y = g(x + 0.5*dt*k2x, y + 0.5*dt*k2y);
-                            var k4x = f(x + dt*k3x, y + dt*k3y);
-                            var k4y = g(x + dt*k3x, y + dt*k3y);
-                            return [
-                                x + (dt/6)*(k1x + 2*k2x + 2*k3x + k4x),
-                                y + (dt/6)*(k1y + 2*k2y + 2*k3y + k4y)
-                            ];
+                        function rk4(x, y, dt, sys) {
+                            var k1x = sys.f(x, y), k1y = sys.g(x, y);
+                            var k2x = sys.f(x + 0.5*dt*k1x, y + 0.5*dt*k1y);
+                            var k2y = sys.g(x + 0.5*dt*k1x, y + 0.5*dt*k1y);
+                            var k3x = sys.f(x + 0.5*dt*k2x, y + 0.5*dt*k2y);
+                            var k3y = sys.g(x + 0.5*dt*k2x, y + 0.5*dt*k2y);
+                            var k4x = sys.f(x + dt*k3x, y + dt*k3y);
+                            var k4y = sys.g(x + dt*k3x, y + dt*k3y);
+                            return [x + dt/6*(k1x + 2*k2x + 2*k3x + k4x),
+                                    y + dt/6*(k1y + 2*k2y + 2*k3y + k4y)];
                         }
 
-                        function computeTrajectory(x0, y0) {
+                        function computeTrace(x0, y0) {
+                            var sys = systems[systemIdx];
                             var pts = [[x0, y0]];
                             var x = x0, y = y0;
-                            for (var i = 0; i < 1200; i++) {
-                                var next = rk4Step(x, y, 0.04);
+                            var dt = 0.02;
+                            var R = sys.range * 1.5;
+                            for (var i = 0; i < 600; i++) {
+                                var next = rk4(x, y, dt, sys);
                                 x = next[0]; y = next[1];
-                                if (!isFinite(x) || !isFinite(y) || Math.abs(x) > 8 || Math.abs(y) > 8) break;
+                                if (Math.abs(x) > R || Math.abs(y) > R) break;
                                 pts.push([x, y]);
                             }
                             return pts;
                         }
 
                         viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var mx = e.clientX - r.left, my = e.clientY - r.top;
+                            var rect = viz.canvas.getBoundingClientRect();
+                            var mx = e.clientX - rect.left;
+                            var my = e.clientY - rect.top;
                             var pt = viz.toMath(mx, my);
-                            trajectories.push({ pts: computeTrajectory(pt[0], pt[1]), age: 0 });
-                            if (trajectories.length > 8) trajectories.shift();
+                            var tr = computeTrace(pt[0], pt[1]);
+                            traces.push(tr);
+                            draw();
                         });
 
-                        var colors = ['#58a6ff','#3fb9a0','#f0883e','#bc8cff','#f85149','#3fb950','#f778ba','#d29922'];
-
-                        viz.animate(function(t) {
-                            animT = t;
+                        function draw() {
+                            var sys = systems[systemIdx];
+                            var R = sys.range;
                             viz.clear();
-                            viz.drawGrid();
+                            viz.drawGrid(1);
                             viz.drawAxes();
 
-                            // Arrow field
-                            var step = 0.5;
-                            var xMin = Math.ceil(-viz.originX / viz.scale / step) * step;
-                            var xMax = Math.floor((viz.width - viz.originX) / viz.scale / step) * step;
-                            var yMin = Math.ceil(-(viz.height - viz.originY) / viz.scale / step) * step;
-                            var yMax = Math.floor(viz.originY / viz.scale / step) * step;
-                            for (var ax = xMin; ax <= xMax; ax += step) {
-                                for (var ay = yMin; ay <= yMax; ay += step) {
-                                    var vx = f(ax, ay), vy = g(ax, ay);
-                                    var spd = Math.sqrt(vx*vx + vy*vy);
-                                    if (spd < 1e-8) continue;
-                                    var scale = Math.min(0.28, 0.22 / Math.sqrt(spd));
-                                    var ex = ax + vx * scale, ey = ay + vy * scale;
-                                    var alpha = Math.min(1, spd * 0.4 + 0.15);
-                                    var hue = Math.round(200 - spd * 30);
-                                    var col = 'hsl(' + Math.max(0, Math.min(360, hue)) + ',70%,55%)';
-                                    viz.drawVector(ax, ay, ex, ey, col, null, 1);
+                            // Vector field
+                            var step = R / 8;
+                            for (var x = -R; x <= R; x += step) {
+                                for (var y = -R; y <= R; y += step) {
+                                    var fx = sys.f(x, y), fy = sys.g(x, y);
+                                    var mag = Math.sqrt(fx*fx + fy*fy);
+                                    if (mag < 1e-10) continue;
+                                    var sc = Math.min(step * 0.4, mag * 0.3) / mag;
+                                    var sx1 = viz.toScreen(x, y);
+                                    var sx2 = viz.toScreen(x + fx*sc, y + fy*sc);
+                                    ctx.strokeStyle = viz.colors.text + '55';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath(); ctx.moveTo(sx1[0], sx1[1]); ctx.lineTo(sx2[0], sx2[1]); ctx.stroke();
+                                    // arrowhead
+                                    var angle = Math.atan2(sy2 = sx1[1] - sx2[1], sx2[0] - sx1[0]);
+                                    var angle2 = Math.atan2(-(sx2[1] - sx1[1]), sx2[0] - sx1[0]);
+                                    ctx.fillStyle = viz.colors.text + '55';
+                                    ctx.beginPath();
+                                    ctx.moveTo(sx2[0], sx2[1]);
+                                    ctx.lineTo(sx2[0] - 4*Math.cos(angle2 - 0.5), sx2[1] + 4*Math.sin(angle2 - 0.5));
+                                    ctx.lineTo(sx2[0] - 4*Math.cos(angle2 + 0.5), sx2[1] + 4*Math.sin(angle2 + 0.5));
+                                    ctx.closePath(); ctx.fill();
                                 }
                             }
 
-                            // Equilibria: (-1,0), (0,0), (1,0)
-                            var eqPts = [[-1, 0], [0, 0], [1, 0]];
-                            var eqTypes = ['center', 'saddle', 'center'];
-                            for (var i = 0; i < eqPts.length; i++) {
-                                viz.drawPoint(eqPts[i][0], eqPts[i][1], i === 1 ? viz.colors.red : viz.colors.green, null, 7);
-                                viz.drawText(eqTypes[i], eqPts[i][0], eqPts[i][1] + 0.28, i === 1 ? viz.colors.red : viz.colors.green, 11);
-                            }
-
-                            // Trajectories
-                            for (var ti = 0; ti < trajectories.length; ti++) {
-                                var traj = trajectories[ti];
-                                var col2 = colors[ti % colors.length];
-                                var ctx = viz.ctx;
-                                ctx.strokeStyle = col2;
-                                ctx.lineWidth = 2;
-                                ctx.globalAlpha = 0.85;
+                            // Traces
+                            var trColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange,
+                                            viz.colors.purple, viz.colors.green, viz.colors.pink,
+                                            viz.colors.yellow, viz.colors.red];
+                            for (var t = 0; t < traces.length; t++) {
+                                var tr = traces[t];
+                                var col = trColors[t % trColors.length];
+                                ctx.strokeStyle = col;
+                                ctx.lineWidth = 1.5;
                                 ctx.beginPath();
-                                var nDraw = Math.min(traj.pts.length, Math.floor(traj.age) + 1);
-                                for (var pi = 0; pi < nDraw; pi++) {
-                                    var sc = viz.toScreen(traj.pts[pi][0], traj.pts[pi][1]);
-                                    pi === 0 ? ctx.moveTo(sc[0], sc[1]) : ctx.lineTo(sc[0], sc[1]);
+                                for (var i = 0; i < tr.length; i++) {
+                                    var sp = viz.toScreen(tr[i][0], tr[i][1]);
+                                    if (i === 0) ctx.moveTo(sp[0], sp[1]);
+                                    else ctx.lineTo(sp[0], sp[1]);
                                 }
                                 ctx.stroke();
-                                ctx.globalAlpha = 1;
-                                traj.age = Math.min(traj.pts.length, traj.age + 6);
+                                // start point
+                                viz.drawPoint(tr[0][0], tr[0][1], col, null, 4);
                             }
 
-                            viz.screenText('\\u1e8b = y,  \\u1e8f = x \u2212 x\u00b3   (click to trace)', viz.width / 2, viz.height - 12, viz.colors.text, 11);
-                        });
+                            // Equilibria
+                            for (var e = 0; e < sys.eqs.length; e++) {
+                                viz.drawPoint(sys.eqs[e][0], sys.eqs[e][1], viz.colors.red, null, 6);
+                            }
+
+                            // Title
+                            viz.screenText(sys.name, viz.width / 2, 16, viz.colors.white, 13);
+                            viz.screenText('Click to trace trajectories', viz.width / 2, viz.height - 12, viz.colors.text, 11);
+                        }
+                        draw();
                         return viz;
                     }
                 }
             ],
-            exercises: [
-                {
-                    question: 'For the system \\(\\dot x = x - y,\\; \\dot y = x + y\\), is this system linear or nonlinear? Does superposition hold?',
-                    hint: 'Check whether the right-hand sides are linear functions of \\(x\\) and \\(y\\).',
-                    solution: 'The system is linear: both \\(x - y\\) and \\(x + y\\) are linear in \\((x, y)\\). Superposition holds. If \\((x_1, y_1)\\) and \\((x_2, y_2)\\) are solutions, so is any linear combination \\(c_1(x_1,y_1)+c_2(x_2,y_2)\\).'
-                }
-            ]
+            exercises: []
         },
 
         // ================================================================
-        // SECTION 2: Finding Equilibria
+        // SECTION 2: Equilibria
         // ================================================================
         {
             id: 'sec-equilibria',
-            title: 'Finding Equilibria',
+            title: 'Equilibria',
             content: `
-<h2>Finding Equilibria</h2>
+<h2>Equilibrium Points</h2>
 
 <div class="env-block definition">
-    <div class="env-title">Definition 15.1 (Equilibrium Point)</div>
+    <div class="env-title">Definition (Equilibrium Point)</div>
     <div class="env-body">
-        <p>A point \\((x^*, y^*)\\) is an <strong>equilibrium</strong> (or <em>fixed point</em>, or <em>critical point</em>) of the system \\(\\dot x = f(x,y),\\; \\dot y = g(x,y)\\) if</p>
-        \\[f(x^*, y^*) = 0 \\quad \\text{and} \\quad g(x^*, y^*) = 0.\\]
-        <p>A constant solution \\(x(t) = x^*,\\; y(t) = y^*\\) for all \\(t\\) is called a <em>rest point</em> or <em>stationary solution</em>.</p>
+        <p>A point \\(\\mathbf{x}^* = (x^*, y^*)\\) is an <strong>equilibrium</strong> (or <strong>fixed point</strong>, <strong>critical point</strong>, <strong>rest point</strong>) of the system \\(\\mathbf{x}' = \\mathbf{F}(\\mathbf{x})\\) if</p>
+        \\[
+        \\mathbf{F}(\\mathbf{x}^*) = \\mathbf{0}, \\quad \\text{i.e.,} \\quad f(x^*, y^*) = 0 \\;\\text{ and }\\; g(x^*, y^*) = 0.
+        \\]
+        <p>At an equilibrium, the velocity vector vanishes: a trajectory starting at \\(\\mathbf{x}^*\\) stays there for all time.</p>
     </div>
 </div>
 
-<p>Finding equilibria is an algebra problem: solve the simultaneous equations \\(f = 0,\\; g = 0\\). The difficulty depends entirely on the functions involved.</p>
+<p>Finding equilibria means solving a system of (generally nonlinear) algebraic equations. This can range from trivial to impossibly hard, depending on \\(f\\) and \\(g\\).</p>
 
-<div class="env-block example">
-    <div class="env-title">Example: Cubic System</div>
-    <div class="env-body">
-        <p>Consider \\(\\dot x = y,\\; \\dot y = x - x^3\\). Setting \\(\\dot x = 0\\) gives \\(y = 0\\). Then \\(\\dot y = 0\\) requires \\(x - x^3 = x(1 - x^2) = 0\\), so \\(x = 0, \\pm 1\\). The three equilibria are \\((0,0)\\), \\((1,0)\\), \\((-1,0)\\).</p>
-    </div>
-</div>
+<h3>Geometric Interpretation: Nullclines</h3>
 
-<div class="env-block example">
-    <div class="env-title">Example: Lotka-Volterra Equilibria</div>
-    <div class="env-body">
-        <p>For \\(\\dot x = \\alpha x - \\beta xy,\\; \\dot y = \\delta xy - \\gamma y\\) (with \\(\\alpha, \\beta, \\gamma, \\delta > 0\\)):</p>
-        <ul>
-            <li>\\(\\dot x = 0\\): \\(x(\\alpha - \\beta y) = 0\\) gives \\(x = 0\\) or \\(y = \\alpha/\\beta\\).</li>
-            <li>\\(\\dot y = 0\\): \\(y(\\delta x - \\gamma) = 0\\) gives \\(y = 0\\) or \\(x = \\gamma/\\delta\\).</li>
-        </ul>
-        <p>Combining: \\((0,0)\\) (trivial extinction) and \\((\\gamma/\\delta,\\; \\alpha/\\beta)\\) (coexistence).</p>
-    </div>
-</div>
-
-<h3>Stability Concepts</h3>
+<p>A powerful graphical tool for locating equilibria:</p>
 
 <div class="env-block definition">
-    <div class="env-title">Definition 15.2 (Lyapunov Stability)</div>
+    <div class="env-title">Definition (Nullclines)</div>
     <div class="env-body">
-        <p>An equilibrium \\((x^*, y^*)\\) is:</p>
-        <ul>
-            <li><strong>Stable (Lyapunov)</strong> if for every \\(\\epsilon > 0\\) there exists \\(\\delta > 0\\) such that initial conditions within distance \\(\\delta\\) of \\((x^*, y^*)\\) stay within distance \\(\\epsilon\\) for all \\(t \\geq 0\\).</li>
-            <li><strong>Asymptotically stable</strong> if it is stable and trajectories starting near it converge to it as \\(t \\to \\infty\\).</li>
-            <li><strong>Unstable</strong> otherwise.</li>
-        </ul>
+        <p>The <strong>\\(x\\)-nullcline</strong> is the set \\(\\{(x,y) : f(x,y) = 0\\}\\). On this curve, \\(x' = 0\\), so the flow is purely vertical.</p>
+        <p>The <strong>\\(y\\)-nullcline</strong> is the set \\(\\{(x,y) : g(x,y) = 0\\}\\). On this curve, \\(y' = 0\\), so the flow is purely horizontal.</p>
+        <p>Equilibria occur at <strong>intersections</strong> of the \\(x\\)- and \\(y\\)-nullclines.</p>
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: A Competing Species Model</div>
+    <div class="env-body">
+        <p>Consider \\(x' = x(3 - x - 2y)\\), \\(y' = y(2 - y - x)\\). The \\(x\\)-nullcline is \\(x = 0\\) or \\(x + 2y = 3\\). The \\(y\\)-nullcline is \\(y = 0\\) or \\(x + y = 2\\). The equilibria are:</p>
+        \\[(0, 0), \\quad (3, 0), \\quad (0, 2), \\quad (1, 1).\\]
+        <p>The last one, \\((1,1)\\), is the coexistence equilibrium found by solving \\(x + 2y = 3\\) and \\(x + y = 2\\) simultaneously.</p>
+    </div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">Nullclines Partition the Phase Plane</div>
+    <div class="env-body">
+        <p>Between nullclines, the signs of \\(x'\\) and \\(y'\\) are constant. This lets us place arrows (up/down, left/right) in each region, giving a rough picture of the flow without solving any ODE.</p>
     </div>
 </div>
 
@@ -224,116 +266,104 @@ window.CHAPTERS.push({
                 {
                     id: 'viz-nullclines',
                     title: 'Nullclines and Equilibria',
-                    description: 'The x-nullcline (where \\(\\dot x = 0\\)) is drawn in blue; the y-nullcline (where \\(\\dot y = 0\\)) is in orange. Their intersections are equilibria. The flow direction in each region is shown by small arrows. Drag the sliders to change parameters \\(a\\) and \\(b\\) for \\(\\dot x = a - xy,\\; \\dot y = xy - b\\).',
+                    description: 'The \\(x\\)-nullcline (blue, where \\(x\'=0\\)) and \\(y\\)-nullcline (orange, where \\(y\'=0\\)) partition the plane. Their intersections (red dots) are the equilibria. Arrows in each region show the qualitative flow direction.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 440, scale: 45, originX: 90, originY: 380 });
-                        var a = 2, b = 1;
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 420,
+                            scale: 70, originX: 80, originY: 340
+                        });
+                        var ctx = viz.ctx;
 
-                        VizEngine.createSlider(controls, 'a', 0.5, 4, a, 0.1, function(v) { a = v; draw(); });
-                        VizEngine.createSlider(controls, 'b', 0.5, 4, b, 0.1, function(v) { b = v; draw(); });
+                        var sysIdx = 0;
+                        var sysList = [
+                            {
+                                name: 'Competing Species: x\'=x(3-x-2y), y\'=y(2-y-x)',
+                                f: function(x,y){ return x*(3-x-2*y); },
+                                g: function(x,y){ return y*(2-y-x); },
+                                xr: [-0.5, 4], yr: [-0.5, 3],
+                                eqs: [[0,0],[3,0],[0,2],[1,1]]
+                            },
+                            {
+                                name: 'Gradient System: x\'=2x-x\u00B3, y\'=-y',
+                                f: function(x,y){ return 2*x - x*x*x; },
+                                g: function(x,y){ return -y; },
+                                xr: [-2.5, 2.5], yr: [-2, 2],
+                                eqs: [[0,0],[-Math.sqrt(2),0],[Math.sqrt(2),0]]
+                            }
+                        ];
 
-                        function f(x, y) { return a - x * y; }
-                        function g(x, y) { return x * y - b; }
+                        VizEngine.createButton(controls, 'Next System', function() {
+                            sysIdx = (sysIdx + 1) % sysList.length;
+                            draw();
+                        });
 
                         function draw() {
+                            var sys = sysList[sysIdx];
                             viz.clear();
-                            viz.drawGrid();
+                            viz.drawGrid(1);
                             viz.drawAxes();
 
-                            var ctx = viz.ctx;
-                            var xMin = 0, xMax = (viz.width - viz.originX) / viz.scale;
-                            var yMax = viz.originY / viz.scale;
+                            var pw = viz.width, ph = viz.height;
+                            var res = 3;
 
-                            // x-nullcline: a - xy = 0 => y = a/x
-                            ctx.strokeStyle = viz.colors.blue;
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            var started = false;
-                            for (var xi = 0.05; xi <= xMax; xi += 0.02) {
-                                var yi = a / xi;
-                                if (yi > yMax + 1) { started = false; continue; }
-                                var sc = viz.toScreen(xi, yi);
-                                started ? ctx.lineTo(sc[0], sc[1]) : (ctx.moveTo(sc[0], sc[1]), started = true);
-                            }
-                            ctx.stroke();
-
-                            // y-nullcline: xy - b = 0 => y = b/x
-                            ctx.strokeStyle = viz.colors.orange;
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            started = false;
-                            for (var xi2 = 0.05; xi2 <= xMax; xi2 += 0.02) {
-                                var yi2 = b / xi2;
-                                if (yi2 > yMax + 1) { started = false; continue; }
-                                var sc2 = viz.toScreen(xi2, yi2);
-                                started ? ctx.lineTo(sc2[0], sc2[1]) : (ctx.moveTo(sc2[0], sc2[1]), started = true);
-                            }
-                            ctx.stroke();
-
-                            // Equilibrium: y = a/x and y = b/x => a = b only if a=b and x arbitrary; actually solve:
-                            // a - xy = 0 and xy - b = 0 => xy = a = b, so a must equal b OR intersection:
-                            // a/x = b/x => a = b? No: intersections where a/x = b/x gives a = b. Better:
-                            // nullclines are y=a/x (blue) and y=b/x (orange), they intersect only if a=b.
-                            // Actually for Lotka-Volterra style: use dx=a-xy, dy=xy-b
-                            // x-null: y=a/x; y-null: y=b/x. Intersection: a/x = b/x => a=b. Degenerate.
-                            // Let's use a different system to make intersection clean:
-                            // dx = a - x*y, dy = x*y - b => intersection: a/x0 = b/x0 only if a=b; no.
-                            // Equilibrium: y=a/x and y=b/x. They're the same curve only if a=b.
-                            // Fix: equilibria are where BOTH are zero simultaneously: xy=a AND xy=b => only if a=b.
-                            // Use system dx = x(a - y), dy = y(x - b) instead:
-                            // x-null: x=0 or y=a; y-null: y=0 or x=b. Intersections: (0,0) and (b,a).
-                            // Let me redefine functions:
-                            // We already drew the wrong nullclines; let's keep these functions but display correctly.
-                            // Actually just show where they'd intersect and label the equilibria.
-                            // For a != b, no positive equilibrium in this parameterization.
-                            // Switch to: f = x*(a-y), g = y*(x-b)
-                            // nullclines: f=0 => x=0 or y=a; g=0 => y=0 or x=b
-                            // Re-draw using those nullclines and update note.
-
-                            // x-nullclines for x(a-y)=0: lines x=0 (axis) and y=a
-                            ctx.strokeStyle = viz.colors.blue;
-                            ctx.lineWidth = 2.5;
-                            // y = a (horizontal line)
-                            var sc_a = viz.toScreen(0, a);
-                            ctx.beginPath();
-                            ctx.moveTo(0, sc_a[1]);
-                            ctx.lineTo(viz.width, sc_a[1]);
-                            ctx.stroke();
-
-                            // y-nullclines for y(x-b)=0: lines y=0 (x-axis) and x=b
-                            ctx.strokeStyle = viz.colors.orange;
-                            ctx.lineWidth = 2.5;
-                            var sc_b = viz.toScreen(b, 0);
-                            ctx.beginPath();
-                            ctx.moveTo(sc_b[0], 0);
-                            ctx.lineTo(sc_b[0], viz.height);
-                            ctx.stroke();
-
-                            // Flow arrows in each region
-                            // For f=x(a-y), g=y(x-b)
-                            var fNew = function(x, y) { return x * (a - y); };
-                            var gNew = function(x, y) { return y * (x - b); };
-                            var step = 0.8;
-                            for (var ax = step/2; ax <= xMax; ax += step) {
-                                for (var ay = step/2; ay <= yMax; ay += step) {
-                                    var vx = fNew(ax, ay), vy = gNew(ax, ay);
-                                    var spd = Math.sqrt(vx*vx + vy*vy);
-                                    if (spd < 1e-8) continue;
-                                    var sc2 = 0.25 / Math.sqrt(spd + 0.5);
-                                    viz.drawVector(ax, ay, ax + vx*sc2, ay + vy*sc2, viz.colors.text + 'aa', null, 1);
+                            // Draw nullclines by scanning sign changes
+                            for (var px = 0; px < pw; px += res) {
+                                for (var py = 0; py < ph; py += res) {
+                                    var pt = viz.toMath(px, py);
+                                    var fv = sys.f(pt[0], pt[1]);
+                                    // Check neighbors for sign change in f (x-nullcline)
+                                    var ptR = viz.toMath(px + res, py);
+                                    var ptD = viz.toMath(px, py + res);
+                                    var fR = sys.f(ptR[0], ptR[1]);
+                                    var fD = sys.f(ptD[0], ptD[1]);
+                                    if (fv * fR < 0 || fv * fD < 0) {
+                                        ctx.fillStyle = viz.colors.blue;
+                                        ctx.fillRect(px, py, res, res);
+                                    }
+                                    // Check sign change in g (y-nullcline)
+                                    var gv = sys.g(pt[0], pt[1]);
+                                    var gR = sys.g(ptR[0], ptR[1]);
+                                    var gD = sys.g(ptD[0], ptD[1]);
+                                    if (gv * gR < 0 || gv * gD < 0) {
+                                        ctx.fillStyle = viz.colors.orange;
+                                        ctx.fillRect(px, py, res, res);
+                                    }
                                 }
                             }
 
-                            // Equilibria: (0,0) and (b, a)
-                            viz.drawPoint(0, 0, viz.colors.red, null, 7);
-                            viz.drawPoint(b, a, viz.colors.green, null, 7);
-                            viz.drawText('(0,0)', 0.3, 0.3, viz.colors.red, 11);
-                            viz.drawText('(' + b.toFixed(1) + ', ' + a.toFixed(1) + ')', b + 0.25, a + 0.25, viz.colors.green, 11);
+                            // Direction arrows in regions
+                            var step = 0.5;
+                            var xr = sys.xr, yr = sys.yr;
+                            for (var x = xr[0] + step/2; x < xr[1]; x += step) {
+                                for (var y = yr[0] + step/2; y < yr[1]; y += step) {
+                                    var fx = sys.f(x, y), fy = sys.g(x, y);
+                                    var mag = Math.sqrt(fx*fx + fy*fy);
+                                    if (mag < 0.01) continue;
+                                    var sc = Math.min(step*0.35, mag*0.15) / mag;
+                                    var s1 = viz.toScreen(x, y);
+                                    var s2 = viz.toScreen(x + fx*sc, y + fy*sc);
+                                    ctx.strokeStyle = viz.colors.text + '44';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.stroke();
+                                }
+                            }
 
-                            // Labels
-                            viz.screenText('Blue: x-nullcline (\\u1e8b = 0)', 120, viz.height - 28, viz.colors.blue, 11);
-                            viz.screenText('Orange: y-nullcline (\\u1e8f = 0)', 320, viz.height - 28, viz.colors.orange, 11);
-                            viz.screenText('System: \\u1e8b = x(a\u2212y),  \\u1e8f = y(x\u2212b)', viz.width / 2, 20, viz.colors.white, 12);
+                            // Equilibria
+                            for (var i = 0; i < sys.eqs.length; i++) {
+                                viz.drawPoint(sys.eqs[i][0], sys.eqs[i][1], viz.colors.red, null, 6);
+                            }
+
+                            // Legend
+                            viz.screenText(sys.name, viz.width / 2, 16, viz.colors.white, 12);
+                            ctx.fillStyle = viz.colors.blue;
+                            ctx.fillRect(20, viz.height - 30, 12, 12);
+                            viz.screenText('x-nullcline', 80, viz.height - 23, viz.colors.blue, 11, 'center', 'middle');
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillRect(140, viz.height - 30, 12, 12);
+                            viz.screenText('y-nullcline', 200, viz.height - 23, viz.colors.orange, 11, 'center', 'middle');
+                            ctx.fillStyle = viz.colors.red;
+                            ctx.beginPath(); ctx.arc(270, viz.height - 24, 5, 0, Math.PI*2); ctx.fill();
+                            viz.screenText('equilibria', 320, viz.height - 23, viz.colors.red, 11, 'center', 'middle');
                         }
                         draw();
                         return viz;
@@ -342,75 +372,76 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Find all equilibria of \\(\\dot x = x(1-x) - xy,\\; \\dot y = y(1-y) - xy\\).',
-                    hint: 'Factor each equation. One equilibrium is the origin; there are others on the axes and possibly in the interior.',
-                    solution: 'Setting \\(\\dot x = 0\\): \\(x[(1-x)-y] = 0\\), so \\(x=0\\) or \\(y = 1-x\\). Setting \\(\\dot y = 0\\): \\(y[(1-y)-x] = 0\\), so \\(y=0\\) or \\(x = 1-y\\). Combining: \\((0,0)\\), \\((1,0)\\), \\((0,1)\\), and the interior equilibrium from \\(y=1-x\\) and \\(x=1-y\\), giving \\(x=y\\) and \\(y=1-x\\) so \\(x=1/2,y=1/2\\), i.e., \\((1/2,1/2)\\).'
+                    question: 'Find all equilibrium points of the system \\(x\' = x(1 - x - y)\\), \\(y\' = y(2 - 3y - x)\\).',
+                    hint: 'Set each equation to zero. The first equation gives \\(x = 0\\) or \\(1 - x - y = 0\\). The second gives \\(y = 0\\) or \\(2 - 3y - x = 0\\). Find all four combinations.',
+                    solution: 'From \\(x\' = 0\\): \\(x = 0\\) or \\(x + y = 1\\). From \\(y\' = 0\\): \\(y = 0\\) or \\(x + 3y = 2\\). Combining: (1) \\(x=0, y=0 \\Rightarrow (0,0)\\); (2) \\(x=0, 3y=2 \\Rightarrow (0, 2/3)\\); (3) \\(y=0, x=1 \\Rightarrow (1,0)\\); (4) \\(x+y=1\\) and \\(x+3y=2 \\Rightarrow 2y=1 \\Rightarrow y=1/2, x=1/2 \\Rightarrow (1/2, 1/2)\\). The four equilibria are \\((0,0)\\), \\((0, 2/3)\\), \\((1, 0)\\), and \\((1/2, 1/2)\\).'
                 },
-                {
-                    question: 'The system \\(\\dot x = \\sin x,\\; \\dot y = -y\\) has infinitely many equilibria. Identify them all.',
-                    hint: 'The equations decouple. Solve each independently.',
-                    solution: '\\(\\dot y = -y = 0 \\Rightarrow y = 0\\). Then \\(\\dot x = \\sin x = 0 \\Rightarrow x = n\\pi\\) for any integer \\(n\\). The equilibria are \\((n\\pi, 0)\\) for \\(n \\in \\mathbb{Z}\\).'
-                },
-                {
-                    question: 'For the system \\(\\dot x = x - y^2,\\; \\dot y = x^2 - y\\), find all equilibria.',
-                    hint: 'From \\(\\dot x = 0\\) write \\(x = y^2\\); substitute into \\(\\dot y = 0\\).',
-                    solution: 'From \\(x = y^2\\), substitute: \\(y^4 - y = 0 \\Rightarrow y(y^3 - 1) = 0 \\Rightarrow y = 0\\) or \\(y = 1\\). Equilibria: \\((0,0)\\) and \\((1,1)\\).'
-                }
             ]
         },
 
         // ================================================================
-        // SECTION 3: The Jacobian Matrix
+        // SECTION 3: The Jacobian and Linearization
         // ================================================================
         {
             id: 'sec-jacobian',
-            title: 'The Jacobian Matrix',
+            title: 'The Jacobian',
             content: `
-<h2>The Jacobian Matrix</h2>
+<h2>Linearization via the Jacobian Matrix</h2>
 
-<p>Near an equilibrium \\((x^*, y^*)\\), a nonlinear system behaves approximately like a linear system. The key is Taylor expansion.</p>
-
-<p>Write \\(x = x^* + u\\), \\(y = y^* + v\\) where \\(u,v\\) are small perturbations. Then</p>
-\\[
-\\dot u = f(x^* + u,\\, y^* + v) = f(x^*, y^*) + f_x(x^*, y^*)\\, u + f_y(x^*, y^*)\\, v + O(u^2, v^2, uv).
-\\]
-<p>Since \\(f(x^*, y^*) = 0\\), the leading order dynamics of the perturbation are governed by the <strong>Jacobian</strong>.</p>
-
-<div class="env-block definition">
-    <div class="env-title">Definition 15.3 (Jacobian Matrix)</div>
+<div class="env-block intuition">
+    <div class="env-title">Zooming In</div>
     <div class="env-body">
-        <p>The <strong>Jacobian</strong> of the system \\(\\dot{\\mathbf{x}} = \\mathbf{F}(\\mathbf{x})\\) at a point \\((x^*, y^*)\\) is</p>
-        \\[
-        J(x^*, y^*) = \\begin{pmatrix} f_x & f_y \\\\ g_x & g_y \\end{pmatrix}_{(x^*, y^*)},
-        \\]
-        <p>where subscripts denote partial derivatives. The linearized system at the equilibrium is \\(\\dot{\\mathbf{u}} = J\\,\\mathbf{u}\\).</p>
+        <p>If you zoom into a smooth surface at a point, it looks flat. Similarly, if you zoom into a smooth nonlinear vector field near an equilibrium, it looks linear. The Jacobian matrix captures this "best linear approximation."</p>
     </div>
 </div>
 
-<h3>Classification via Eigenvalues</h3>
+<p>Let \\(\\mathbf{x}^*\\) be an equilibrium of \\(\\mathbf{x}' = \\mathbf{F}(\\mathbf{x})\\). Write \\(\\mathbf{u} = \\mathbf{x} - \\mathbf{x}^*\\) for the deviation from equilibrium. Taylor expanding:</p>
 
-<p>The eigenvalues \\(\\lambda_{1,2}\\) of \\(J\\) determine the local phase portrait:</p>
+\\[
+\\mathbf{u}' = \\mathbf{F}(\\mathbf{x}^* + \\mathbf{u}) = \\underbrace{\\mathbf{F}(\\mathbf{x}^*)}_{= \\mathbf{0}} + D\\mathbf{F}(\\mathbf{x}^*)\\,\\mathbf{u} + O(\\|\\mathbf{u}\\|^2).
+\\]
 
-<table>
-    <thead><tr><th>Eigenvalues</th><th>Type</th><th>Stability</th></tr></thead>
-    <tbody>
-        <tr><td>\\(\\lambda_1 < \\lambda_2 < 0\\)</td><td>Stable node</td><td>Asymptotically stable</td></tr>
-        <tr><td>\\(0 < \\lambda_1 < \\lambda_2\\)</td><td>Unstable node</td><td>Unstable</td></tr>
-        <tr><td>\\(\\lambda_1 < 0 < \\lambda_2\\)</td><td>Saddle</td><td>Unstable</td></tr>
-        <tr><td>\\(\\lambda = \\alpha \\pm i\\beta,\\; \\alpha < 0\\)</td><td>Stable spiral</td><td>Asymptotically stable</td></tr>
-        <tr><td>\\(\\lambda = \\alpha \\pm i\\beta,\\; \\alpha > 0\\)</td><td>Unstable spiral</td><td>Unstable</td></tr>
-        <tr><td>\\(\\lambda = \\pm i\\beta\\)</td><td>Center (linear)</td><td>Stable (but check nonlinear)</td></tr>
-    </tbody>
-</table>
+<p>Dropping the higher-order terms, we obtain the <strong>linearization</strong>:</p>
+
+\\[
+\\mathbf{u}' \\approx J\\,\\mathbf{u}, \\qquad J = D\\mathbf{F}(\\mathbf{x}^*).
+\\]
+
+<div class="env-block definition">
+    <div class="env-title">Definition (Jacobian Matrix)</div>
+    <div class="env-body">
+        <p>The <strong>Jacobian matrix</strong> of \\(\\mathbf{F} = (f, g)^T\\) at \\(\\mathbf{x}^* = (x^*, y^*)\\) is</p>
+        \\[
+        J = D\\mathbf{F}(\\mathbf{x}^*) = \\begin{pmatrix} \\frac{\\partial f}{\\partial x} & \\frac{\\partial f}{\\partial y} \\\\ \\frac{\\partial g}{\\partial x} & \\frac{\\partial g}{\\partial y} \\end{pmatrix}_{(x^*, y^*)}.
+        \\]
+        <p>The eigenvalues of \\(J\\) determine the local behavior of trajectories near \\(\\mathbf{x}^*\\).</p>
+    </div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example: Cubic System at Each Equilibrium</div>
+    <div class="env-title">Example: Linearizing a Competing Species Model</div>
     <div class="env-body">
-        <p>For \\(\\dot x = y,\\; \\dot y = x - x^3\\):</p>
-        \\[J = \\begin{pmatrix} 0 & 1 \\\\ 1-3x^2 & 0 \\end{pmatrix}.\\]
+        <p>For \\(x' = x(3 - x - 2y)\\), \\(y' = y(2 - y - x)\\), the Jacobian is</p>
+        \\[
+        J = \\begin{pmatrix} 3 - 2x - 2y & -2x \\\\ -y & 2 - 2y - x \\end{pmatrix}.
+        \\]
+        <p>At the coexistence equilibrium \\((1, 1)\\):</p>
+        \\[
+        J_{(1,1)} = \\begin{pmatrix} -1 & -2 \\\\ -1 & -1 \\end{pmatrix}.
+        \\]
+        <p>The eigenvalues are \\(\\lambda = -1 \\pm \\sqrt{2}\\), so \\(\\lambda_1 \\approx 0.414 > 0\\) and \\(\\lambda_2 \\approx -2.414 < 0\\). This is a <strong>saddle point</strong>, meaning coexistence is unstable.</p>
+    </div>
+</div>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 15.1 (Linearization Principle)</div>
+    <div class="env-body">
+        <p>If all eigenvalues of the Jacobian \\(J\\) at an equilibrium \\(\\mathbf{x}^*\\) have nonzero real part (\\(\\mathbf{x}^*\\) is a <strong>hyperbolic</strong> equilibrium), then the nonlinear system and its linearization have qualitatively the same phase portrait near \\(\\mathbf{x}^*\\).</p>
+        <p>Specifically:</p>
         <ul>
-            <li>At \\((0,0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&1\\\\1&0\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\pm 1\\) — a <em>saddle</em>.</li>
-            <li>At \\((\\pm 1, 0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&1\\\\-2&0\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\pm i\\sqrt{2}\\) — linear <em>centers</em> (confirmed nonlinear centers by energy argument).</li>
+            <li>If all eigenvalues have \\(\\text{Re}(\\lambda) < 0\\): the equilibrium is <strong>asymptotically stable</strong> (sink).</li>
+            <li>If all eigenvalues have \\(\\text{Re}(\\lambda) > 0\\): the equilibrium is <strong>unstable</strong> (source).</li>
+            <li>If eigenvalues have opposite-sign real parts: <strong>saddle point</strong> (unstable).</li>
         </ul>
     </div>
 </div>
@@ -420,115 +451,140 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-jacobian-computation',
-                    title: 'Interactive Jacobian Computation',
-                    description: 'Enter the system \\(\\dot x = f(x,y),\\; \\dot y = g(x,y)\\) and an equilibrium. The Jacobian is computed numerically (finite differences), eigenvalues are displayed, and the equilibrium type is classified.',
+                    title: 'Jacobian Computation',
+                    description: 'Enter a system and an equilibrium point. The Jacobian, its eigenvalues, and the stability classification are computed automatically.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 340, scale: 55, originX: 310, originY: 170 });
-
-                        // Predefined systems
-                        var systems = [
-                            { label: 'Van der Pol  \\u1e8b=y, \\u1e8f=\\u03bc(1\u2212x\\u00b2)y\u2212x', f: function(x,y,p) { return y; }, g: function(x,y,p) { return p*(1-x*x)*y - x; }, param: 1, paramLabel: '\\u03bc', paramMin: 0.1, paramMax: 3, eq: [0,0] },
-                            { label: 'Cubic  \\u1e8b=y, \\u1e8f=x\u2212x\\u00b3', f: function(x,y) { return y; }, g: function(x,y) { return x-x*x*x; }, param: 1, paramLabel: '', eq: [1,0] },
-                            { label: 'Lotka-Volterra', f: function(x,y,p) { return p*x - x*y; }, g: function(x,y,p) { return x*y - p*y; }, param: 1, paramLabel: '\\u03b1=\\u03b3', paramMin: 0.5, paramMax: 3, eq: [1,1] }
-                        ];
-                        var sysIdx = 0;
-                        var paramVal = 1;
-
-                        // Selector
-                        var selDiv = document.createElement('div');
-                        selDiv.style.cssText = 'margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;';
-                        systems.forEach(function(s, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = ['Van der Pol', 'Cubic', 'Lotka-Volterra'][i];
-                            btn.style.cssText = 'padding:3px 10px;border:1px solid #30363d;border-radius:4px;background:' + (i===0?'#1a1a60':'#1a1a40') + ';color:#c9d1d9;font-size:0.78rem;cursor:pointer;';
-                            btn.addEventListener('click', function() {
-                                sysIdx = i;
-                                paramVal = systems[i].param;
-                                selDiv.querySelectorAll('button').forEach(function(b,j){ b.style.background = j===i?'#1a1a60':'#1a1a40'; });
-                                draw();
-                            });
-                            selDiv.appendChild(btn);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 340,
+                            originX: 0, originY: 0, scale: 1
                         });
-                        controls.appendChild(selDiv);
+                        var ctx = viz.ctx;
 
-                        VizEngine.createSlider(controls, 'param', 0.1, 3, paramVal, 0.05, function(v) { paramVal = v; draw(); });
-
-                        function jacNumerical(f, g, x, y, p) {
-                            var h = 1e-5;
-                            return [
-                                [(f(x+h,y,p)-f(x-h,y,p))/(2*h), (f(x,y+h,p)-f(x,y-h,p))/(2*h)],
-                                [(g(x+h,y,p)-g(x-h,y,p))/(2*h), (g(x,y+h,p)-g(x,y-h,p))/(2*h)]
-                            ];
-                        }
-
-                        function classifyEig(J) {
-                            var tr = J[0][0]+J[1][1], det = J[0][0]*J[1][1]-J[0][1]*J[1][0];
-                            var disc = tr*tr - 4*det;
-                            if (Math.abs(det) < 1e-8) return { type: 'non-isolated', eigs: [0,0] };
-                            if (disc >= 0) {
-                                var s = Math.sqrt(Math.max(0,disc));
-                                var l1 = (tr+s)/2, l2 = (tr-s)/2;
-                                var type;
-                                if (l1 * l2 < 0) type = 'Saddle';
-                                else if (l1 < 0) type = 'Stable node';
-                                else type = 'Unstable node';
-                                return { type: type, eigs: [l1, l2], real: true };
-                            } else {
-                                var alpha = tr/2, beta = Math.sqrt(-disc)/2;
-                                var type2;
-                                if (Math.abs(alpha) < 1e-8) type2 = 'Center (linear)';
-                                else if (alpha < 0) type2 = 'Stable spiral';
-                                else type2 = 'Unstable spiral';
-                                return { type: type2, eigs: [alpha, beta], real: false };
+                        var exIdx = 0;
+                        var examples = [
+                            {
+                                name: 'x\'=x(3-x-2y), y\'=y(2-y-x) at (1,1)',
+                                J: [[-1, -2], [-1, -1]],
+                                eq: [1, 1]
+                            },
+                            {
+                                name: 'x\'=x(3-x-2y), y\'=y(2-y-x) at (0,0)',
+                                J: [[3, 0], [0, 2]],
+                                eq: [0, 0]
+                            },
+                            {
+                                name: 'x\'=x(3-x-2y), y\'=y(2-y-x) at (3,0)',
+                                J: [[-3, -6], [0, -1]],
+                                eq: [3, 0]
+                            },
+                            {
+                                name: 'x\'=-y+x(1-x\u00B2-y\u00B2), y\'=x+y(1-x\u00B2-y\u00B2) at (0,0)',
+                                J: [[1, -1], [1, 1]],
+                                eq: [0, 0]
+                            },
+                            {
+                                name: 'Pendulum: \u03B8\'=\u03C9, \u03C9\'=-sin\u03B8 at (0,0)',
+                                J: [[0, 1], [-1, 0]],
+                                eq: [0, 0]
+                            },
+                            {
+                                name: 'Pendulum: \u03B8\'=\u03C9, \u03C9\'=-sin\u03B8 at (\u03C0,0)',
+                                J: [[0, 1], [1, 0]],
+                                eq: [Math.PI, 0]
                             }
+                        ];
+
+                        VizEngine.createButton(controls, 'Next Example', function() {
+                            exIdx = (exIdx + 1) % examples.length;
+                            draw();
+                        });
+
+                        function classify(J) {
+                            var tr = J[0][0] + J[1][1];
+                            var det = J[0][0]*J[1][1] - J[0][1]*J[1][0];
+                            var disc = tr*tr - 4*det;
+                            var l1, l2, isComplex = false;
+                            if (disc >= 0) {
+                                l1 = (tr + Math.sqrt(disc)) / 2;
+                                l2 = (tr - Math.sqrt(disc)) / 2;
+                            } else {
+                                isComplex = true;
+                                l1 = tr / 2;
+                                l2 = Math.sqrt(-disc) / 2;
+                            }
+                            var type = '';
+                            if (isComplex) {
+                                if (l1 > 0.001) type = 'Unstable spiral (source)';
+                                else if (l1 < -0.001) type = 'Stable spiral (sink)';
+                                else type = 'Center (nonhyperbolic)';
+                            } else {
+                                if (l1 > 0.001 && l2 > 0.001) type = 'Unstable node (source)';
+                                else if (l1 < -0.001 && l2 < -0.001) type = 'Stable node (sink)';
+                                else if (l1 * l2 < -0.001) type = 'Saddle point';
+                                else type = 'Nonhyperbolic (borderline)';
+                            }
+                            return { tr: tr, det: det, disc: disc, l1: l1, l2: l2, isComplex: isComplex, type: type };
                         }
 
                         function draw() {
                             viz.clear();
-                            viz.drawGrid();
-                            viz.drawAxes();
+                            var ex = examples[exIdx];
+                            var J = ex.J;
+                            var info = classify(J);
 
-                            var sys = systems[sysIdx];
-                            var eq = sys.eq;
-                            var J = jacNumerical(sys.f, sys.g, eq[0], eq[1], paramVal);
-                            var info = classifyEig(J);
+                            var lx = 40, ly = 30;
+                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
 
-                            // Arrow field
-                            var xExt = viz.originX / viz.scale, yExt = viz.originY / viz.scale;
-                            for (var ax = -xExt + 0.4; ax <= xExt; ax += 0.6) {
-                                for (var ay = -yExt + 0.4; ay <= yExt; ay += 0.6) {
-                                    var vx = sys.f(ax, ay, paramVal), vy = sys.g(ax, ay, paramVal);
-                                    var spd = Math.sqrt(vx*vx+vy*vy);
-                                    if (spd < 1e-8) continue;
-                                    var sc = 0.22/Math.sqrt(spd+0.3);
-                                    viz.drawVector(ax, ay, ax+vx*sc, ay+vy*sc, viz.colors.text+'88', null, 1);
-                                }
-                            }
+                            ctx.fillStyle = viz.colors.white; ctx.font = 'bold 14px -apple-system,sans-serif';
+                            ctx.fillText('System: ' + ex.name, lx, ly);
+                            ly += 30;
 
-                            // Equilibrium
-                            var stabColor = info.type.includes('Stable') ? viz.colors.green : (info.type === 'Saddle' ? viz.colors.red : (info.type === 'Center' ? viz.colors.teal : viz.colors.orange));
-                            viz.drawPoint(eq[0], eq[1], stabColor, null, 8);
+                            ctx.fillStyle = viz.colors.teal; ctx.font = '14px -apple-system,sans-serif';
+                            ctx.fillText('Jacobian J =', lx, ly);
+                            ly += 24;
 
-                            // Info panel
-                            var ctx = viz.ctx;
-                            ctx.fillStyle = '#1a1a3044';
-                            ctx.fillRect(viz.width - 210, 10, 200, 160);
-                            ctx.strokeStyle = '#30363d';
-                            ctx.lineWidth = 1;
-                            ctx.strokeRect(viz.width - 210, 10, 200, 160);
+                            // Draw matrix
+                            ctx.fillStyle = viz.colors.white; ctx.font = '16px -apple-system,sans-serif';
+                            ctx.fillText('[  ' + J[0][0].toFixed(2) + '    ' + J[0][1].toFixed(2) + '  ]', lx + 20, ly);
+                            ly += 22;
+                            ctx.fillText('[  ' + J[1][0].toFixed(2) + '    ' + J[1][1].toFixed(2) + '  ]', lx + 20, ly);
+                            ly += 32;
 
-                            viz.screenText('Jacobian at (' + eq[0] + ', ' + eq[1] + ')', viz.width - 110, 28, viz.colors.white, 11);
-                            viz.screenText('[' + J[0][0].toFixed(3) + '  ' + J[0][1].toFixed(3) + ']', viz.width - 110, 52, viz.colors.blue, 12);
-                            viz.screenText('[' + J[1][0].toFixed(3) + '  ' + J[1][1].toFixed(3) + ']', viz.width - 110, 72, viz.colors.blue, 12);
-                            viz.screenText('tr = ' + (J[0][0]+J[1][1]).toFixed(3) + '   det = ' + (J[0][0]*J[1][1]-J[0][1]*J[1][0]).toFixed(3), viz.width - 110, 96, viz.colors.text, 11);
-                            if (info.real) {
-                                viz.screenText('\u03bb\u2081 = ' + info.eigs[0].toFixed(3) + ',  \u03bb\u2082 = ' + info.eigs[1].toFixed(3), viz.width - 110, 118, viz.colors.yellow, 11);
+                            ctx.fillStyle = viz.colors.text; ctx.font = '13px -apple-system,sans-serif';
+                            ctx.fillText('tr(J) = ' + info.tr.toFixed(3) + ',    det(J) = ' + info.det.toFixed(3) +
+                                         ',    \u0394 = tr\u00B2 - 4det = ' + info.disc.toFixed(3), lx, ly);
+                            ly += 26;
+
+                            ctx.fillStyle = viz.colors.blue; ctx.font = '14px -apple-system,sans-serif';
+                            if (info.isComplex) {
+                                ctx.fillText('Eigenvalues: \u03BB = ' + info.l1.toFixed(3) + ' \u00B1 ' + info.l2.toFixed(3) + 'i', lx, ly);
                             } else {
-                                viz.screenText('\u03bb = ' + info.eigs[0].toFixed(3) + ' \u00b1 ' + info.eigs[1].toFixed(3) + 'i', viz.width - 110, 118, viz.colors.yellow, 11);
+                                ctx.fillText('Eigenvalues: \u03BB\u2081 = ' + info.l1.toFixed(3) + ',  \u03BB\u2082 = ' + info.l2.toFixed(3), lx, ly);
                             }
-                            viz.screenText(info.type, viz.width - 110, 144, stabColor, 13);
+                            ly += 30;
 
-                            viz.screenText('param = ' + paramVal.toFixed(2), 10, viz.height - 12, viz.colors.text, 11);
+                            // Classification
+                            var typeColor = viz.colors.green;
+                            if (info.type.indexOf('Unstable') >= 0 || info.type.indexOf('Saddle') >= 0) typeColor = viz.colors.red;
+                            else if (info.type.indexOf('Center') >= 0 || info.type.indexOf('Nonhyperbolic') >= 0) typeColor = viz.colors.yellow;
+                            ctx.fillStyle = typeColor; ctx.font = 'bold 16px -apple-system,sans-serif';
+                            ctx.fillText('Classification: ' + info.type, lx, ly);
+                            ly += 30;
+
+                            // Stability
+                            var stable = info.type.indexOf('Stable') >= 0 || info.type.indexOf('sink') >= 0;
+                            var unstable = info.type.indexOf('Unstable') >= 0 || info.type.indexOf('Saddle') >= 0 || info.type.indexOf('source') >= 0;
+                            ctx.fillStyle = viz.colors.text; ctx.font = '13px -apple-system,sans-serif';
+                            if (stable) {
+                                ctx.fillText('The equilibrium is asymptotically stable. Nearby trajectories converge.', lx, ly);
+                            } else if (unstable) {
+                                ctx.fillText('The equilibrium is unstable. Nearby trajectories diverge (at least in some direction).', lx, ly);
+                            } else {
+                                ctx.fillText('Linearization is inconclusive. Higher-order terms determine stability.', lx, ly);
+                            }
+
+                            // Counter
+                            viz.screenText('Example ' + (exIdx + 1) + ' / ' + examples.length, viz.width - 80, viz.height - 16, viz.colors.text, 11);
                         }
                         draw();
                         return viz;
@@ -537,55 +593,67 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Compute the Jacobian of \\(\\dot x = x^2 - y,\\; \\dot y = x - y^2\\) at the equilibria \\((0,0)\\) and \\((1,1)\\). Classify each.',
-                    hint: 'The Jacobian is \\(\\begin{pmatrix} 2x & -1 \\\\ 1 & -2y \\end{pmatrix}\\). Evaluate at each point and find eigenvalues.',
-                    solution: 'At \\((0,0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&-1\\\\1&0\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\pm i\\) — linear center. At \\((1,1)\\): \\(J = \\bigl(\\begin{smallmatrix}2&-1\\\\1&-2\\end{smallmatrix}\\bigr)\\), \\(\\text{tr}=0\\), \\(\\det = -4+1 = -3 < 0\\) — saddle.'
+                    question: 'Compute the Jacobian of \\(f(x,y) = x^2 - y\\), \\(g(x,y) = x - y^3\\) and evaluate it at \\((1, 1)\\). Classify the equilibrium.',
+                    hint: 'Compute all four partial derivatives, evaluate at \\((1,1)\\), then find eigenvalues of the resulting \\(2 \\times 2\\) matrix.',
+                    solution: '\\(J = \\begin{pmatrix} 2x & -1 \\\\ 1 & -3y^2 \\end{pmatrix}\\). At \\((1,1)\\): \\(J = \\begin{pmatrix} 2 & -1 \\\\ 1 & -3 \\end{pmatrix}\\). Eigenvalues: \\(\\lambda^2 + \\lambda - 5 = 0\\), so \\(\\lambda = \\frac{-1 \\pm \\sqrt{21}}{2}\\). Since \\(\\lambda_1 > 0\\) and \\(\\lambda_2 < 0\\), this is a saddle point.'
                 },
                 {
-                    question: 'For \\(\\dot x = -x + xy,\\; \\dot y = 1 - y - x^2\\), show that \\((0,1)\\) is an equilibrium and classify it.',
-                    hint: 'Verify \\(f(0,1) = g(0,1) = 0\\), then compute the Jacobian there.',
-                    solution: '\\(f(0,1) = 0+0 = 0\\), \\(g(0,1) = 1-1-0 = 0\\). \\(J = \\bigl(\\begin{smallmatrix}-1+y & x \\\\ -2x & -1\\end{smallmatrix}\\bigr)\\). At \\((0,1)\\): \\(J = \\bigl(\\begin{smallmatrix}0&0\\\\0&-1\\end{smallmatrix}\\bigr)\\) — degenerate; one zero eigenvalue. The equilibrium is non-hyperbolic and requires higher-order analysis.'
+                    question: 'For the system \\(x\' = -x + y^2\\), \\(y\' = -2y\\), find the equilibrium at the origin and determine its stability using linearization.',
+                    hint: 'Compute the Jacobian at \\((0,0)\\). The nonlinear term \\(y^2\\) vanishes at the origin, so the linearization may be simpler than you expect.',
+                    solution: '\\(J_{(0,0)} = \\begin{pmatrix} -1 & 0 \\\\ 0 & -2 \\end{pmatrix}\\). Eigenvalues are \\(-1\\) and \\(-2\\), both negative. The origin is an asymptotically stable node.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 4: Hartman-Grobman Theorem
+        // SECTION 4: The Hartman-Grobman Theorem
         // ================================================================
         {
             id: 'sec-hartman-grobman',
-            title: 'Hartman-Grobman Theorem',
+            title: 'Hartman-Grobman',
             content: `
 <h2>The Hartman-Grobman Theorem</h2>
 
-<p>The Jacobian analysis from the previous section raises an important question: does the linearized system actually capture the behavior of the nonlinear system near the equilibrium, or could higher-order terms change the picture?</p>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem 15.1 (Hartman-Grobman)</div>
+<div class="env-block intuition">
+    <div class="env-title">When Does Linearization Work?</div>
     <div class="env-body">
-        <p>Let \\((x^*, y^*)\\) be a <strong>hyperbolic</strong> equilibrium of \\(\\dot{\\mathbf{x}} = \\mathbf{F}(\\mathbf{x})\\) — meaning no eigenvalue of \\(J(x^*, y^*)\\) has zero real part. Then in a neighborhood of \\((x^*, y^*)\\), the flow of the nonlinear system is <strong>topologically conjugate</strong> to the flow of the linearized system \\(\\dot{\\mathbf{u}} = J\\,\\mathbf{u}\\).</p>
-        <p>In particular, the qualitative phase portrait of the nonlinear system near the equilibrium is the same as that of its linearization: same stability type, same number of stable and unstable manifolds.</p>
+        <p>We have been claiming that the linearized system \\(\\mathbf{u}' = J\\mathbf{u}\\) tells us the truth about the nonlinear system near a hyperbolic equilibrium. The Hartman-Grobman theorem makes this precise: there is a continuous (though not necessarily smooth) change of coordinates that transforms the nonlinear flow into the linear one, locally near the equilibrium.</p>
     </div>
 </div>
 
 <div class="env-block definition">
-    <div class="env-title">Definition 15.4 (Hyperbolic Equilibrium)</div>
+    <div class="env-title">Definition (Hyperbolic Equilibrium)</div>
     <div class="env-body">
-        <p>An equilibrium is <strong>hyperbolic</strong> if the Jacobian has no eigenvalues with zero real part (no purely imaginary eigenvalues, no zero eigenvalues). Nodes, spirals, and saddles are hyperbolic. Centers (linear) are <em>not</em> hyperbolic.</p>
+        <p>An equilibrium \\(\\mathbf{x}^*\\) is <strong>hyperbolic</strong> if every eigenvalue of the Jacobian \\(J = D\\mathbf{F}(\\mathbf{x}^*)\\) has nonzero real part. Equivalently, no eigenvalue lies on the imaginary axis.</p>
     </div>
 </div>
 
-<h3>What "Topologically Conjugate" Means</h3>
-<p>There exists a homeomorphism (continuous bijection with continuous inverse) \\(h\\) mapping a neighborhood of \\((x^*, y^*)\\) in the nonlinear system's phase portrait to a neighborhood of the origin in the linear system's phase portrait, such that \\(h\\) maps trajectories to trajectories preserving the direction of time. The map \\(h\\) is generally not smooth — it can bend and stretch orbits — but it cannot create or destroy equilibria, change the number of stable/unstable manifolds, or reverse time.</p>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 15.2 (Hartman-Grobman, 1960)</div>
+    <div class="env-body">
+        <p>Let \\(\\mathbf{x}^*\\) be a hyperbolic equilibrium of \\(\\mathbf{x}' = \\mathbf{F}(\\mathbf{x})\\), where \\(\\mathbf{F}\\) is \\(C^1\\). Then there exists a neighborhood \\(U\\) of \\(\\mathbf{x}^*\\) and a homeomorphism \\(h: U \\to V\\) (with \\(V\\) a neighborhood of the origin) such that \\(h\\) maps trajectories of the nonlinear system to trajectories of the linearized system \\(\\mathbf{u}' = J\\mathbf{u}\\), preserving the direction of time.</p>
+    </div>
+</div>
 
-<h3>When the Theorem Does Not Apply: Centers</h3>
-<p>If the linearization gives a center (eigenvalues \\(\\pm i\\beta\\)), the theorem is silent: the nonlinear equilibrium might be a center, a stable spiral, or an unstable spiral. Higher-order terms break the tie. This is why centers require separate tools (Lyapunov functions, time-reversal symmetry).</p>
+<p>Key consequences:</p>
+<ul>
+    <li>At a hyperbolic equilibrium, the <strong>topological type</strong> (node, saddle, spiral) is correctly determined by the linearization.</li>
+    <li>The theorem says nothing about <strong>nonhyperbolic</strong> equilibria (eigenvalues with zero real part: centers, nonlinear centers, etc.). For those, the linearization may give the wrong answer.</li>
+</ul>
 
 <div class="env-block example">
-    <div class="env-title">Example: Van der Pol Near the Origin</div>
+    <div class="env-title">Example: When Linearization Fails</div>
     <div class="env-body">
-        <p>The Van der Pol oscillator \\(\\ddot x - \\mu(1-x^2)\\dot x + x = 0\\) as a system: \\(\\dot x = y,\\; \\dot y = \\mu(1-x^2)y - x\\).</p>
-        <p>At \\((0,0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&1\\\\-1&\\mu\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\frac{\\mu \\pm \\sqrt{\\mu^2-4}}{2}\\). For \\(0 < \\mu < 2\\): complex with positive real part \\(\\mu/2 > 0\\) — an unstable spiral. By Hartman-Grobman, the origin is an unstable spiral in the nonlinear system too.</p>
+        <p>The system \\(x' = -y + x(x^2 + y^2)\\), \\(y' = x + y(x^2 + y^2)\\) has the Jacobian at the origin:</p>
+        \\[J_{(0,0)} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix},\\]
+        <p>whose eigenvalues are \\(\\pm i\\). The linearization predicts a center, but in polar coordinates \\(r' = r^3 > 0\\), so trajectories actually spiral outward. The origin is an <strong>unstable</strong> spiral, not a center. Linearization failed because the equilibrium is nonhyperbolic.</p>
+    </div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">What the Theorem Does Not Give</div>
+    <div class="env-body">
+        <p>The homeomorphism \\(h\\) is generally only continuous, not differentiable. So while <em>topological</em> features (stability type, number of approaching/departing directions) are preserved, <em>quantitative</em> features (rates of convergence, angles) may not match exactly.</p>
     </div>
 </div>
 
@@ -594,153 +662,151 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-linearization',
-                    title: 'Nonlinear System vs. Its Linearization',
-                    description: 'Left panel: the full nonlinear system. Right panel: the linearization at the equilibrium. Near the equilibrium the two portraits agree (Hartman-Grobman); far away they diverge. Choose a system from the buttons.',
+                    title: 'Nonlinear vs Linearized Phase Portrait',
+                    description: 'Side-by-side comparison of a nonlinear system (left) and its linearization (right) near an equilibrium. Near the equilibrium they agree; far away they diverge.',
                     setup: function(body, controls) {
-                        var totalW = body.clientWidth ? Math.min(body.clientWidth - 20, 900) : 820;
-                        var W = Math.floor(totalW / 2) - 4;
-                        var H = Math.round(W * 0.85);
-                        var sc = 50;
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 360,
+                            originX: 0, originY: 0, scale: 1
+                        });
+                        var ctx = viz.ctx;
 
-                        // Two side-by-side canvases
-                        var wrap = document.createElement('div');
-                        wrap.style.cssText = 'display:flex;gap:8px;';
-                        body.appendChild(wrap);
-
-                        var leftDiv = document.createElement('div'); leftDiv.style.cssText = 'flex:1;';
-                        var rightDiv = document.createElement('div'); rightDiv.style.cssText = 'flex:1;';
-                        wrap.appendChild(leftDiv); wrap.appendChild(rightDiv);
-
-                        var vizL = new VizEngine(leftDiv, { width: W, height: H, scale: sc });
-                        var vizR = new VizEngine(rightDiv, { width: W, height: H, scale: sc });
-
-                        var systems = [
+                        var exIdx = 0;
+                        var examples = [
                             {
-                                label: 'Cubic saddle',
-                                f: function(x,y){return y;}, g: function(x,y){return x-x*x*x;},
-                                eq: [0,0]
+                                name: 'Saddle: x\'=x-x\u00B3, y\'=-2y',
+                                eq: [0, 0],
+                                f: function(x,y){ return x - x*x*x; },
+                                g: function(x,y){ return -2*y; },
+                                fL: function(x,y){ return x; },
+                                gL: function(x,y){ return -2*y; },
+                                range: 2
                             },
                             {
-                                label: 'Spiral',
-                                f: function(x,y){return -x+y-x*x*x;}, g: function(x,y){return -x-y;},
-                                eq: [0,0]
+                                name: 'Stable spiral: x\'=-x-y+x\u00B2, y\'=x-y',
+                                eq: [0, 0],
+                                f: function(x,y){ return -x - y + x*x; },
+                                g: function(x,y){ return x - y; },
+                                fL: function(x,y){ return -x - y; },
+                                gL: function(x,y){ return x - y; },
+                                range: 2
                             },
                             {
-                                label: 'Stable node',
-                                f: function(x,y){return -x - 0.5*x*y;}, g: function(x,y){return -2*y + 0.3*x*x;},
-                                eq: [0,0]
+                                name: 'Center vs spiral: x\'=-y+x(x\u00B2+y\u00B2), y\'=x+y(x\u00B2+y\u00B2)',
+                                eq: [0, 0],
+                                f: function(x,y){ return -y + x*(x*x+y*y); },
+                                g: function(x,y){ return x + y*(x*x+y*y); },
+                                fL: function(x,y){ return -y; },
+                                gL: function(x,y){ return x; },
+                                range: 1.5
                             }
                         ];
-                        var sysIdx = 0;
 
-                        var selDiv = document.createElement('div');
-                        selDiv.style.cssText = 'margin-bottom:6px;display:flex;gap:6px;';
-                        systems.forEach(function(s, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = s.label;
-                            btn.style.cssText = 'padding:3px 10px;border:1px solid #30363d;border-radius:4px;background:' + (i===0?'#1a1a60':'#1a1a40') + ';color:#c9d1d9;font-size:0.78rem;cursor:pointer;';
-                            btn.addEventListener('click', function() {
-                                sysIdx = i;
-                                selDiv.querySelectorAll('button').forEach(function(b,j){ b.style.background = j===i?'#1a1a60':'#1a1a40'; });
-                                draw();
-                            });
-                            selDiv.appendChild(btn);
+                        VizEngine.createButton(controls, 'Next Example', function() {
+                            exIdx = (exIdx + 1) % examples.length;
+                            draw();
                         });
-                        controls.appendChild(selDiv);
 
-                        function getJacobian(sys) {
-                            var x = sys.eq[0], y = sys.eq[1], h = 1e-5;
-                            return [
-                                [(sys.f(x+h,y)-sys.f(x-h,y))/(2*h), (sys.f(x,y+h)-sys.f(x,y-h))/(2*h)],
-                                [(sys.g(x+h,y)-sys.g(x-h,y))/(2*h), (sys.g(x,y+h)-sys.g(x,y-h))/(2*h)]
-                            ];
+                        function rk4(x, y, dt, fFn, gFn) {
+                            var k1x = fFn(x,y), k1y = gFn(x,y);
+                            var k2x = fFn(x+0.5*dt*k1x, y+0.5*dt*k1y), k2y = gFn(x+0.5*dt*k1x, y+0.5*dt*k1y);
+                            var k3x = fFn(x+0.5*dt*k2x, y+0.5*dt*k2y), k3y = gFn(x+0.5*dt*k2x, y+0.5*dt*k2y);
+                            var k4x = fFn(x+dt*k3x, y+dt*k3y), k4y = gFn(x+dt*k3x, y+dt*k3y);
+                            return [x + dt/6*(k1x+2*k2x+2*k3x+k4x), y + dt/6*(k1y+2*k2y+2*k3y+k4y)];
                         }
 
-                        function rk4Step(f, g, x, y, dt) {
-                            var k1x=f(x,y), k1y=g(x,y);
-                            var k2x=f(x+0.5*dt*k1x,y+0.5*dt*k1y), k2y=g(x+0.5*dt*k1x,y+0.5*dt*k1y);
-                            var k3x=f(x+0.5*dt*k2x,y+0.5*dt*k2y), k3y=g(x+0.5*dt*k2x,y+0.5*dt*k2y);
-                            var k4x=f(x+dt*k3x,y+dt*k3y), k4y=g(x+dt*k3x,y+dt*k3y);
-                            return [x+(dt/6)*(k1x+2*k2x+2*k3x+k4x), y+(dt/6)*(k1y+2*k2y+2*k3y+k4y)];
-                        }
+                        function drawPanel(ox, oy, pw, ph, fFn, gFn, label, range) {
+                            var sc = Math.min(pw, ph) / (2 * range);
+                            var cx = ox + pw / 2, cy = oy + ph / 2;
 
-                        function drawField(vz, f, g) {
-                            var xExt = vz.originX / vz.scale, yExt = vz.originY / vz.scale;
-                            for (var ax = -xExt+0.5; ax <= xExt; ax += 0.7) {
-                                for (var ay = -yExt+0.5; ay <= yExt; ay += 0.7) {
-                                    var vx = f(ax, ay), vy = g(ax, ay);
-                                    var spd = Math.sqrt(vx*vx+vy*vy);
-                                    if (spd < 1e-8) continue;
-                                    var s = 0.22 / Math.sqrt(spd + 0.3);
-                                    vz.drawVector(ax, ay, ax+vx*s, ay+vy*s, vz.colors.text+'88', null, 1);
+                            function toS(x, y) { return [cx + x * sc, cy - y * sc]; }
+
+                            // Border
+                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 1;
+                            ctx.strokeRect(ox, oy, pw, ph);
+
+                            // Grid
+                            ctx.strokeStyle = viz.colors.grid; ctx.lineWidth = 0.3;
+                            for (var i = -Math.floor(range); i <= Math.floor(range); i++) {
+                                var sx = cx + i * sc;
+                                ctx.beginPath(); ctx.moveTo(sx, oy); ctx.lineTo(sx, oy + ph); ctx.stroke();
+                                var sy = cy - i * sc;
+                                ctx.beginPath(); ctx.moveTo(ox, sy); ctx.lineTo(ox + pw, sy); ctx.stroke();
+                            }
+                            // Axes
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(ox + pw, cy); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(cx, oy); ctx.lineTo(cx, oy + ph); ctx.stroke();
+
+                            // Vector field
+                            var step = range / 6;
+                            for (var x = -range + step/2; x < range; x += step) {
+                                for (var y = -range + step/2; y < range; y += step) {
+                                    var fx = fFn(x, y), fy = gFn(x, y);
+                                    var mag = Math.sqrt(fx*fx + fy*fy);
+                                    if (mag < 1e-10) continue;
+                                    var s = Math.min(step*0.35, mag*0.2) / mag;
+                                    var p1 = toS(x, y), p2 = toS(x + fx*s, y + fy*s);
+                                    ctx.strokeStyle = viz.colors.text + '44'; ctx.lineWidth = 0.8;
+                                    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
                                 }
                             }
-                        }
 
-                        function drawTrajectories(vz, f, g) {
-                            var seeds = [];
-                            var r = 2.5;
-                            for (var a = 0; a < Math.PI*2; a += Math.PI/4) {
-                                seeds.push([r*Math.cos(a), r*Math.sin(a)]);
-                                seeds.push([0.4*Math.cos(a), 0.4*Math.sin(a)]);
+                            // Trajectories
+                            var ics = [];
+                            for (var a = 0; a < 8; a++) {
+                                var ang = a * Math.PI / 4;
+                                ics.push([range * 0.7 * Math.cos(ang), range * 0.7 * Math.sin(ang)]);
+                                ics.push([range * 0.3 * Math.cos(ang), range * 0.3 * Math.sin(ang)]);
                             }
-                            var colors = ['#58a6ff88','#3fb9a088','#f0883e88','#bc8cff88','#f8514988','#3fb95088','#f778ba88','#d2992288'];
-                            seeds.forEach(function(seed, si) {
-                                var x = seed[0], y = seed[1];
-                                var ctx = vz.ctx;
-                                ctx.strokeStyle = colors[si % colors.length];
-                                ctx.lineWidth = 1.5;
+                            var trColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple];
+                            for (var t = 0; t < ics.length; t++) {
+                                var x = ics[t][0], y = ics[t][1];
+                                ctx.strokeStyle = trColors[t % trColors.length] + '99'; ctx.lineWidth = 1;
                                 ctx.beginPath();
-                                var sc = vz.toScreen(x, y);
-                                ctx.moveTo(sc[0], sc[1]);
-                                for (var i = 0; i < 400; i++) {
-                                    var next = rk4Step(f, g, x, y, 0.04);
-                                    x = next[0]; y = next[1];
-                                    if (!isFinite(x)||!isFinite(y)||Math.abs(x)>7||Math.abs(y)>7) break;
-                                    sc = vz.toScreen(x, y);
-                                    ctx.lineTo(sc[0], sc[1]);
+                                var p = toS(x, y);
+                                ctx.moveTo(p[0], p[1]);
+                                for (var i = 0; i < 300; i++) {
+                                    var nxt = rk4(x, y, 0.02, fFn, gFn);
+                                    x = nxt[0]; y = nxt[1];
+                                    if (Math.abs(x) > range*1.5 || Math.abs(y) > range*1.5) break;
+                                    p = toS(x, y);
+                                    ctx.lineTo(p[0], p[1]);
                                 }
                                 ctx.stroke();
-                            });
+                            }
+
+                            // Equilibrium
+                            var ep = toS(0, 0);
+                            ctx.fillStyle = viz.colors.red; ctx.beginPath(); ctx.arc(ep[0], ep[1], 5, 0, Math.PI*2); ctx.fill();
+
+                            // Label
+                            ctx.fillStyle = viz.colors.white; ctx.font = 'bold 12px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            ctx.fillText(label, ox + pw / 2, oy + 4);
                         }
 
                         function draw() {
-                            var sys = systems[sysIdx];
-                            var J = getJacobian(sys);
-                            var fLin = function(x,y) { return J[0][0]*x + J[0][1]*y; };
-                            var gLin = function(x,y) { return J[1][0]*x + J[1][1]*y; };
-
-                            [vizL, vizR].forEach(function(vz) {
-                                vz.clear(); vz.drawGrid(); vz.drawAxes();
-                            });
-
-                            drawField(vizL, sys.f, sys.g);
-                            drawField(vizR, fLin, gLin);
-                            drawTrajectories(vizL, sys.f, sys.g);
-                            drawTrajectories(vizR, fLin, gLin);
-
-                            vizL.drawPoint(sys.eq[0], sys.eq[1], vizL.colors.red, null, 6);
-                            vizR.drawPoint(0, 0, vizR.colors.red, null, 6);
-
-                            vizL.screenText('Nonlinear', vizL.width/2, 14, vizL.colors.white, 12);
-                            vizR.screenText('Linearization', vizR.width/2, 14, vizR.colors.white, 12);
+                            viz.clear();
+                            var ex = examples[exIdx];
+                            var gap = 20;
+                            var pw = (viz.width - 3 * gap) / 2;
+                            var ph = viz.height - 50;
+                            drawPanel(gap, 30, pw, ph, ex.f, ex.g, 'Nonlinear', ex.range);
+                            drawPanel(2*gap + pw, 30, pw, ph, ex.fL, ex.gL, 'Linearized', ex.range);
+                            viz.screenText(ex.name, viz.width / 2, 16, viz.colors.white, 12);
                         }
                         draw();
-                        return vizL;
+                        return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'For \\(\\dot x = -x + x^3,\\; \\dot y = -2y\\), classify the equilibrium at the origin using Hartman-Grobman. Is the conclusion valid?',
-                    hint: 'Compute \\(J\\) at \\((0,0)\\) and check whether it is hyperbolic.',
-                    solution: '\\(J = \\bigl(\\begin{smallmatrix}-1&0\\\\0&-2\\end{smallmatrix}\\bigr)\\), eigenvalues \\(-1, -2\\). Both negative, so the origin is a stable node in the linearization. Since the equilibrium is hyperbolic, Hartman-Grobman applies: the origin is also a stable node in the nonlinear system (trajectories still converge to it, though the shape may differ).'
+                    question: 'The system \\(x\' = -y + x(1-x^2-y^2)\\), \\(y\' = x + y(1-x^2-y^2)\\) has an equilibrium at the origin. Compute the Jacobian there and explain why the Hartman-Grobman theorem does not apply.',
+                    hint: 'Compute the Jacobian and its eigenvalues. The theorem requires all eigenvalues to have nonzero real part.',
+                    solution: '\\(J_{(0,0)} = \\begin{pmatrix} 1 & -1 \\\\ 1 & 1 \\end{pmatrix}\\). Eigenvalues: \\(\\lambda = 1 \\pm i\\). Since \\(\\text{Re}(\\lambda) = 1 \\neq 0\\), the equilibrium IS hyperbolic and Hartman-Grobman DOES apply. The origin is an unstable spiral. (If the coefficient were 0 instead of 1, then \\(J = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}\\) with \\(\\lambda = \\pm i\\), nonhyperbolic, and the theorem would not apply.)'
                 },
-                {
-                    question: 'The system \\(\\dot r = r(r^2-1),\\; \\dot \\theta = 1\\) (in polar coordinates) has a circle \\(r=1\\) as a limit cycle. Does Hartman-Grobman apply to study stability of the limit cycle?',
-                    hint: 'Hartman-Grobman applies to equilibria, not limit cycles. What is the analogue for periodic orbits?',
-                    solution: 'Hartman-Grobman applies only to isolated equilibria, not to closed orbits. For limit cycles, the analogous tool is Floquet theory (linearization around the periodic orbit). The limit cycle \\(r=1\\) here is stable because \\(\\dot r < 0\\) for \\(r > 1\\) and \\(\\dot r > 0\\) for \\(r < 1\\).'
-                }
             ]
         },
 
@@ -749,46 +815,55 @@ window.CHAPTERS.push({
         // ================================================================
         {
             id: 'sec-pendulum',
-            title: 'The Nonlinear Pendulum',
+            title: 'The Pendulum',
             content: `
 <h2>The Nonlinear Pendulum</h2>
 
-<p>The simple pendulum is the canonical example of a nonlinear system. Newton's second law for angle \\(\\theta\\) gives</p>
+<div class="env-block intuition">
+    <div class="env-title">Beyond Small Angles</div>
+    <div class="env-body">
+        <p>In Chapter 5 we studied the linearized pendulum \\(\\theta'' + \\theta = 0\\) (with the small-angle approximation \\(\\sin\\theta \\approx \\theta\\)). Now we study the full equation \\(\\theta'' + \\sin\\theta = 0\\), which is valid for all angles, including complete rotations over the top.</p>
+    </div>
+</div>
+
+<p>The equation of a simple pendulum with unit length and gravitational constant is</p>
+
 \\[
-\\ddot{\\theta} + \\frac{g}{L}\\sin\\theta = 0.
+\\theta'' + \\sin\\theta = 0.
 \\]
-<p>Normalizing \\(g/L = 1\\) and writing \\(\\omega = \\dot\\theta\\):</p>
+
+<p>As a first-order system with \\(x = \\theta\\), \\(y = \\theta'\\):</p>
+
 \\[
-\\dot\\theta = \\omega, \\qquad \\dot\\omega = -\\sin\\theta.
+\\begin{cases}
+x' = y, \\\\
+y' = -\\sin x.
+\\end{cases}
 \\]
 
 <h3>Equilibria</h3>
-<p>Setting \\(\\dot\\theta = \\omega = 0\\) and \\(\\dot\\omega = -\\sin\\theta = 0\\) gives \\(\\theta = n\\pi,\\; \\omega = 0\\) for any integer \\(n\\). Two physically distinct points:</p>
+
+<p>Setting \\(y = 0\\) and \\(\\sin x = 0\\) gives equilibria at \\((n\\pi, 0)\\) for all integers \\(n\\).</p>
+
 <ul>
-    <li>\\((0, 0)\\): pendulum hanging straight down — <strong>stable center</strong>.</li>
-    <li>\\((\\pi, 0)\\) (and \\((-\\pi, 0)\\)): pendulum balanced straight up — <strong>saddle</strong>.</li>
+    <li><strong>At \\(x = 2k\\pi\\)</strong> (pendulum hanging down): \\(J = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}\\), eigenvalues \\(\\pm i\\). The linearization gives a <strong>center</strong>. (This is nonhyperbolic, but the system is Hamiltonian, so the center persists.)</li>
+    <li><strong>At \\(x = (2k+1)\\pi\\)</strong> (pendulum balanced upright): \\(J = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}\\), eigenvalues \\(\\pm 1\\). This is a <strong>saddle point</strong>.</li>
 </ul>
 
-<h3>Jacobian Analysis</h3>
-\\[
-J = \\begin{pmatrix} 0 & 1 \\\\ -\\cos\\theta & 0 \\end{pmatrix}.
-\\]
-<ul>
-    <li>At \\((0,0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&1\\\\-1&0\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\pm i\\) — linear center. Not hyperbolic; but energy conservation confirms nonlinear center.</li>
-    <li>At \\((\\pi,0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&1\\\\1&0\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\pm 1\\) — saddle.</li>
-</ul>
+<h3>The Phase Portrait</h3>
 
-<h3>Conservation of Energy</h3>
-<p>The pendulum is a Hamiltonian system with energy</p>
-\\[
-E(\\theta, \\omega) = \\frac{\\omega^2}{2} - \\cos\\theta.
-\\]
-<p>Level curves of \\(E\\) are precisely the orbits. The separatrix — the curve that divides oscillatory from rotating motion — passes through the saddle at \\((\\pm\\pi, 0)\\) and satisfies \\(E = 1\\), i.e., \\(\\omega = \\pm\\sqrt{2(1+\\cos\\theta)}\\).</p>
+<p>The phase portrait of the pendulum is one of the iconic images of dynamical systems theory. It features:</p>
+<ul>
+    <li><strong>Centers</strong> at \\((2k\\pi, 0)\\): surrounded by closed orbits (oscillations)</li>
+    <li><strong>Saddles</strong> at \\(((2k+1)\\pi, 0)\\): connected by <strong>separatrices</strong> (heteroclinic orbits)</li>
+    <li><strong>Separatrices</strong>: special trajectories that separate oscillation from rotation. They connect adjacent saddle points.</li>
+    <li><strong>Rotation orbits</strong>: trajectories above or below the separatrices correspond to the pendulum going over the top.</li>
+</ul>
 
 <div class="env-block remark">
-    <div class="env-title">Large-Amplitude Oscillations</div>
+    <div class="env-title">Energy Conservation</div>
     <div class="env-body">
-        <p>For small \\(\\theta\\), \\(\\sin\\theta \\approx \\theta\\) and the period is \\(2\\pi\\). For larger amplitudes the period increases (isochrony fails) because the restoring force weakens. At the separatrix the "period" is infinite: the pendulum asymptotically approaches the upright position.</p>
+        <p>The total energy \\(E = \\frac{1}{2}y^2 - \\cos x\\) is conserved (\\(dE/dt = 0\\)). Each trajectory lies on a level curve of \\(E\\). The separatrices correspond to \\(E = 1\\).</p>
     </div>
 </div>
 
@@ -798,153 +873,120 @@ E(\\theta, \\omega) = \\frac{\\omega^2}{2} - \\cos\\theta.
                 {
                     id: 'viz-pendulum',
                     title: 'Nonlinear Pendulum Phase Portrait',
-                    description: 'The pendulum phase portrait in \\((\\theta, \\omega)\\) space. Blue curves: closed orbits (oscillations). Red: separatrix (homoclinic orbit). Green: rotating solutions (full rotations). The animated pendulum bob on the right reflects the current trajectory. Click on the phase portrait to select an initial condition.',
+                    description: 'The full phase portrait of the simple pendulum. Centers (oscillations) are surrounded by closed orbits. Saddle points are connected by separatrices. Above the separatrices: rotation. The animated bob shows the motion for the selected trajectory.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 680, height: 420, scale: 55, originX: 340, originY: 210 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 420,
+                            scale: 40, originX: 280, originY: 210
+                        });
+                        var ctx = viz.ctx;
+                        var time = 0;
+                        var selTheta = 0.5, selOmega = 0;
+                        var trajPts = [];
+                        var animTheta = selTheta, animOmega = selOmega;
 
-                        // Pendulum equations: theta' = omega, omega' = -sin(theta)
-                        function f(th, om) { return om; }
-                        function g(th, om) { return -Math.sin(th); }
-
-                        function rk4(th, om, dt) {
-                            var k1t=f(th,om), k1o=g(th,om);
-                            var k2t=f(th+0.5*dt*k1t,om+0.5*dt*k1o), k2o=g(th+0.5*dt*k1t,om+0.5*dt*k1o);
-                            var k3t=f(th+0.5*dt*k2t,om+0.5*dt*k2o), k3o=g(th+0.5*dt*k2t,om+0.5*dt*k2o);
-                            var k4t=f(th+dt*k3t,om+dt*k3o), k4o=g(th+dt*k3t,om+dt*k3o);
-                            return [th+(dt/6)*(k1t+2*k2t+2*k3t+k4t), om+(dt/6)*(k1o+2*k2o+2*k3o+k4o)];
-                        }
-
-                        function computeOrbit(th0, om0) {
-                            var pts = [[th0, om0]], th = th0, om = om0;
-                            for (var i = 0; i < 2000; i++) {
-                                var n = rk4(th, om, 0.04);
-                                th = n[0]; om = n[1];
-                                if (!isFinite(th)||Math.abs(om)>10) break;
-                                pts.push([th, om]);
-                                if (i > 100 && Math.abs(th-th0)<0.02 && Math.abs(om-om0)<0.02) break;
-                            }
-                            return pts;
-                        }
-
-                        var selOrbit = { th: 0.5, om: 0, pts: computeOrbit(0.5, 0), pos: 0 };
-
-                        viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var pt = viz.toMath(e.clientX - r.left, e.clientY - r.top);
-                            selOrbit = { th: pt[0], om: pt[1], pts: computeOrbit(pt[0], pt[1]), pos: 0 };
+                        var dampSlider;
+                        var damping = 0;
+                        dampSlider = VizEngine.createSlider(controls, 'Damping b', 0, 1, 0, 0.05, function(v) {
+                            damping = v;
                         });
 
-                        // Pre-compute static orbits at various energy levels
-                        var staticOrbits = [];
-                        for (var E = -0.9; E < 1.0; E += 0.15) {
-                            // om^2/2 - cos(th) = E => om = sqrt(2*(E+cos(th))) at th=0
-                            var om0 = Math.sqrt(Math.max(0, 2*(E+1)));
-                            if (om0 > 0.05) staticOrbits.push({ th: 0, om: om0, color: '#58a6ff44' });
-                        }
-                        // Rotating orbits
-                        for (var om_r = 2.2; om_r <= 4; om_r += 0.6) {
-                            staticOrbits.push({ th: -Math.PI, om: om_r, color: '#3fb95044' });
-                            staticOrbits.push({ th: -Math.PI, om: -om_r, color: '#3fb95044' });
-                        }
+                        viz.canvas.addEventListener('click', function(e) {
+                            var rect = viz.canvas.getBoundingClientRect();
+                            var mx = e.clientX - rect.left;
+                            var my = e.clientY - rect.top;
+                            var pt = viz.toMath(mx, my);
+                            selTheta = pt[0]; selOmega = pt[1];
+                            animTheta = selTheta; animOmega = selOmega;
+                            trajPts = [];
+                        });
 
-                        var staticOrbitPts = staticOrbits.map(function(o) { return computeOrbit(o.th, o.om); });
-
-                        // Separatrix: E = 1, omega = sqrt(2*(1+cos(theta)))
-                        function sepOmega(th) { return Math.sqrt(Math.max(0, 2*(1+Math.cos(th)))); }
+                        function rk4Step(th, om, dt) {
+                            var f = function(th, om) { return om; };
+                            var g = function(th, om) { return -Math.sin(th) - damping * om; };
+                            var k1x = f(th, om), k1y = g(th, om);
+                            var k2x = f(th+0.5*dt*k1x, om+0.5*dt*k1y), k2y = g(th+0.5*dt*k1x, om+0.5*dt*k1y);
+                            var k3x = f(th+0.5*dt*k2x, om+0.5*dt*k2y), k3y = g(th+0.5*dt*k2x, om+0.5*dt*k2y);
+                            var k4x = f(th+dt*k3x, om+dt*k3y), k4y = g(th+dt*k3x, om+dt*k3y);
+                            return [th + dt/6*(k1x+2*k2x+2*k3x+k4x), om + dt/6*(k1y+2*k2y+2*k3y+k4y)];
+                        }
 
                         viz.animate(function(t) {
+                            time = t * 0.001;
                             viz.clear();
-                            viz.drawGrid();
+                            viz.drawGrid(1);
                             viz.drawAxes();
 
-                            var ctx = viz.ctx;
-
-                            // Static orbits
-                            staticOrbits.forEach(function(o, i) {
-                                var pts = staticOrbitPts[i];
-                                ctx.strokeStyle = o.color;
-                                ctx.lineWidth = 1.2;
+                            // Phase portrait: energy contours
+                            var R = 7, Ry = 4;
+                            for (var E = 0.2; E <= 3; E += 0.3) {
+                                ctx.strokeStyle = (Math.abs(E - 1) < 0.15) ? viz.colors.red : viz.colors.blue + '55';
+                                ctx.lineWidth = (Math.abs(E - 1) < 0.15) ? 2 : 0.8;
                                 ctx.beginPath();
-                                pts.forEach(function(p, pi) {
-                                    var sc = viz.toScreen(p[0], p[1]);
-                                    pi === 0 ? ctx.moveTo(sc[0], sc[1]) : ctx.lineTo(sc[0], sc[1]);
-                                });
+                                var started = false;
+                                for (var th = -R; th <= R; th += 0.04) {
+                                    var disc = 2 * (E + Math.cos(th));
+                                    if (disc < 0) { started = false; continue; }
+                                    var om = Math.sqrt(disc);
+                                    var sp = viz.toScreen(th, om);
+                                    if (!started) { ctx.moveTo(sp[0], sp[1]); started = true; }
+                                    else ctx.lineTo(sp[0], sp[1]);
+                                }
                                 ctx.stroke();
-                            });
-
-                            // Separatrix
-                            ctx.strokeStyle = '#f85149cc';
-                            ctx.lineWidth = 2;
-                            ctx.setLineDash([6,3]);
-                            ctx.beginPath();
-                            var sepStarted = false;
-                            for (var th = -Math.PI; th <= Math.PI; th += 0.02) {
-                                var om = sepOmega(th);
-                                var sc = viz.toScreen(th, om);
-                                sepStarted ? ctx.lineTo(sc[0], sc[1]) : (ctx.moveTo(sc[0], sc[1]), sepStarted = true);
+                                // Lower branch
+                                ctx.beginPath(); started = false;
+                                for (var th = -R; th <= R; th += 0.04) {
+                                    var disc = 2 * (E + Math.cos(th));
+                                    if (disc < 0) { started = false; continue; }
+                                    var om = -Math.sqrt(disc);
+                                    var sp = viz.toScreen(th, om);
+                                    if (!started) { ctx.moveTo(sp[0], sp[1]); started = true; }
+                                    else ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
                             }
-                            ctx.stroke();
-                            ctx.beginPath();
-                            sepStarted = false;
-                            for (var th2 = -Math.PI; th2 <= Math.PI; th2 += 0.02) {
-                                var om2 = -sepOmega(th2);
-                                var sc2 = viz.toScreen(th2, om2);
-                                sepStarted ? ctx.lineTo(sc2[0], sc2[1]) : (ctx.moveTo(sc2[0], sc2[1]), sepStarted = true);
-                            }
-                            ctx.stroke();
-                            ctx.setLineDash([]);
 
                             // Equilibria
-                            viz.drawPoint(0, 0, viz.colors.teal, null, 7);
-                            viz.drawPoint(Math.PI, 0, viz.colors.red, null, 7);
-                            viz.drawPoint(-Math.PI, 0, viz.colors.red, null, 7);
-                            viz.drawText('center', 0, 0.35, viz.colors.teal, 10);
-                            viz.drawText('saddle', Math.PI, 0.35, viz.colors.red, 10);
+                            for (var k = -2; k <= 2; k++) {
+                                viz.drawPoint(k * Math.PI, 0, (k % 2 === 0) ? viz.colors.green : viz.colors.red, null, 5);
+                            }
 
                             // Selected trajectory
-                            var nDraw = Math.min(selOrbit.pts.length, selOrbit.pos + 1);
-                            ctx.strokeStyle = viz.colors.yellow;
-                            ctx.lineWidth = 2.5;
+                            var dt = 0.03;
+                            for (var i = 0; i < 5; i++) {
+                                var nxt = rk4Step(animTheta, animOmega, dt);
+                                animTheta = nxt[0]; animOmega = nxt[1];
+                                trajPts.push([animTheta, animOmega]);
+                                if (trajPts.length > 800) trajPts.shift();
+                            }
+                            ctx.strokeStyle = viz.colors.teal; ctx.lineWidth = 2;
                             ctx.beginPath();
-                            for (var pi = 0; pi < nDraw; pi++) {
-                                var sc3 = viz.toScreen(selOrbit.pts[pi][0], selOrbit.pts[pi][1]);
-                                pi === 0 ? ctx.moveTo(sc3[0], sc3[1]) : ctx.lineTo(sc3[0], sc3[1]);
+                            for (var i = 0; i < trajPts.length; i++) {
+                                var sp = viz.toScreen(trajPts[i][0], trajPts[i][1]);
+                                if (i === 0) ctx.moveTo(sp[0], sp[1]);
+                                else ctx.lineTo(sp[0], sp[1]);
                             }
                             ctx.stroke();
-                            selOrbit.pos = Math.min(selOrbit.pts.length, selOrbit.pos + 3);
 
-                            // Current position on orbit
-                            if (nDraw > 0) {
-                                var curPt = selOrbit.pts[nDraw - 1];
-                                viz.drawPoint(curPt[0], curPt[1], viz.colors.yellow, null, 5);
+                            // Current point
+                            viz.drawPoint(animTheta, animOmega, viz.colors.teal, null, 5);
 
-                                // Mini pendulum bob in corner
-                                var bobX = viz.width - 70, bobY = 70, bobR = 40;
-                                ctx.strokeStyle = viz.colors.text;
-                                ctx.lineWidth = 1;
-                                ctx.beginPath();
-                                ctx.arc(bobX, bobY, bobR + 5, 0, Math.PI*2);
-                                ctx.strokeStyle = '#30363d';
-                                ctx.stroke();
+                            // Pendulum bob (top-right corner)
+                            var bobCx = viz.width - 70, bobCy = 80;
+                            var bobL = 45;
+                            var bx = bobCx + bobL * Math.sin(animTheta);
+                            var by = bobCy + bobL * Math.cos(animTheta);
+                            ctx.strokeStyle = viz.colors.text; ctx.lineWidth = 2;
+                            ctx.beginPath(); ctx.moveTo(bobCx, bobCy); ctx.lineTo(bx, by); ctx.stroke();
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI*2); ctx.fill();
+                            ctx.fillStyle = viz.colors.text + '44';
+                            ctx.beginPath(); ctx.arc(bobCx, bobCy, 3, 0, Math.PI*2); ctx.fill();
 
-                                var th_cur = curPt[0];
-                                var bx = bobX + bobR * Math.sin(th_cur);
-                                var by = bobY + bobR * Math.cos(th_cur);
-                                ctx.strokeStyle = viz.colors.white;
-                                ctx.lineWidth = 1.5;
-                                ctx.beginPath();
-                                ctx.moveTo(bobX, bobY);
-                                ctx.lineTo(bx, by);
-                                ctx.stroke();
-                                ctx.fillStyle = viz.colors.yellow;
-                                ctx.beginPath();
-                                ctx.arc(bx, by, 7, 0, Math.PI*2);
-                                ctx.fill();
-                            }
-
-                            viz.screenText('\u03b8', viz.width - 12, viz.originY + 14, viz.colors.text, 12);
-                            viz.screenText('\u03c9', viz.originX + 8, 8, viz.colors.text, 12);
-                            viz.screenText('Click to set initial condition', viz.width / 2, viz.height - 12, viz.colors.text, 11);
+                            // Labels
+                            viz.screenText('\u03B8', viz.width - 10, viz.originY - 5, viz.colors.text, 12, 'right', 'middle');
+                            viz.screenText("\u03B8'", viz.originX + 5, 10, viz.colors.text, 12, 'left', 'top');
+                            viz.screenText('Click to set initial condition', viz.width / 2, viz.height - 10, viz.colors.text, 11);
                         });
                         return viz;
                     }
@@ -952,64 +994,75 @@ E(\\theta, \\omega) = \\frac{\\omega^2}{2} - \\cos\\theta.
             ],
             exercises: [
                 {
-                    question: 'Write the energy \\(E = \\omega^2/2 - \\cos\\theta\\) for the pendulum. Show that \\(\\dot E = 0\\) along trajectories, confirming conservation.',
-                    hint: 'Compute \\(\\dot E = \\partial E/\\partial \\theta \\cdot \\dot \\theta + \\partial E/\\partial \\omega \\cdot \\dot \\omega\\) and substitute the equations of motion.',
-                    solution: '\\(\\dot E = \\sin\\theta \\cdot \\omega + \\omega \\cdot (-\\sin\\theta) = \\omega\\sin\\theta - \\omega\\sin\\theta = 0\\). Energy is conserved, so all trajectories lie on level curves of \\(E\\).'
+                    question: 'Show that \\(E(\\theta, \\omega) = \\frac{1}{2}\\omega^2 - \\cos\\theta\\) is constant along solutions of \\(\\theta\'\' + \\sin\\theta = 0\\).',
+                    hint: 'Compute \\(dE/dt\\) using the chain rule and substitute \\(\\theta\' = \\omega\\), \\(\\omega\' = -\\sin\\theta\\).',
+                    solution: '\\(\\frac{dE}{dt} = \\omega \\omega\' + \\sin\\theta \\cdot \\theta\' = \\omega(-\\sin\\theta) + \\sin\\theta \\cdot \\omega = 0\\). So \\(E\\) is constant along trajectories.'
                 },
                 {
-                    question: 'The damped pendulum \\(\\ddot\\theta + b\\dot\\theta + \\sin\\theta = 0\\) has \\(b > 0\\). Find the equilibria and classify them using the Jacobian.',
-                    hint: 'As a system: \\(\\dot\\theta = \\omega,\\; \\dot\\omega = -\\sin\\theta - b\\omega\\). Compute \\(J\\) at \\((0,0)\\) and \\((\\pi, 0)\\).',
-                    solution: '\\(J = \\bigl(\\begin{smallmatrix}0&1\\\\-\\cos\\theta&-b\\end{smallmatrix}\\bigr)\\). At \\((0,0)\\): eigenvalues \\((-b \\pm \\sqrt{b^2-4})/2\\). For \\(b < 2\\): stable spiral; \\(b > 2\\): stable node. At \\((\\pi,0)\\): \\(J = \\bigl(\\begin{smallmatrix}0&1\\\\1&-b\\end{smallmatrix}\\bigr)\\), \\(\\det = -1 < 0\\) — always a saddle.'
-                },
-                {
-                    question: 'Estimate the period of a pendulum with amplitude \\(\\theta_0 = \\pi/6\\) (30°). Compare with the small-angle approximation \\(T \\approx 2\\pi\\). (Hint: use the energy method or numerical integration.)',
-                    hint: 'The exact period is \\(T = 4\\int_0^{\\theta_0} d\\theta / \\sqrt{2(\\cos\\theta - \\cos\\theta_0)}\\). Numerically compute this or compare the two answers.',
-                    solution: 'For \\(\\theta_0 = \\pi/6\\): \\(\\cos(\\pi/6) \\approx 0.866\\). Numerical integration gives \\(T \\approx 6.37\\) vs. \\(2\\pi \\approx 6.28\\). The period exceeds the small-angle approximation by about 1.4%, because the restoring force \\(\\sin\\theta < \\theta\\) is weaker than the linearized force.'
+                    question: 'What is the energy \\(E\\) on the separatrix of the undamped pendulum? Find the equation of the separatrix in the phase plane.',
+                    hint: 'The separatrix passes through the saddle point \\((\\pi, 0)\\). Use energy conservation.',
+                    solution: 'At the saddle \\((\\pi, 0)\\): \\(E = \\frac{1}{2}(0)^2 - \\cos(\\pi) = 1\\). So the separatrix satisfies \\(\\frac{1}{2}\\omega^2 - \\cos\\theta = 1\\), i.e., \\(\\omega = \\pm\\sqrt{2(1 + \\cos\\theta)} = \\pm 2\\cos(\\theta/2)\\).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 6: Predator-Prey (Lotka-Volterra)
+        // SECTION 6: Lotka-Volterra
         // ================================================================
         {
             id: 'sec-lotka-volterra',
-            title: 'Predator-Prey Dynamics',
+            title: 'Lotka-Volterra',
             content: `
-<h2>Predator-Prey Dynamics: The Lotka-Volterra System</h2>
+<h2>The Lotka-Volterra Predator-Prey Model</h2>
 
-<p>In 1925-1926, Alfred Lotka and Vito Volterra independently proposed a model for the interaction between a prey species (rabbits, say) and a predator (foxes). Let \\(x\\) be the prey population and \\(y\\) the predator population:</p>
+<div class="env-block intuition">
+    <div class="env-title">Foxes and Rabbits</div>
+    <div class="env-body">
+        <p>In an idealized ecosystem, rabbits (prey, \\(x\\)) reproduce exponentially when alone but are eaten by foxes. Foxes (predators, \\(y\\)) starve without rabbits but grow when prey is abundant. This interplay creates cycles: many rabbits attract many foxes, which eat the rabbits, then the foxes decline from starvation, and the cycle repeats.</p>
+    </div>
+</div>
+
+<p>The classical Lotka-Volterra equations are:</p>
+
 \\[
-\\dot x = \\alpha x - \\beta xy, \\qquad \\dot y = \\delta xy - \\gamma y,
+\\begin{cases}
+x' = \\alpha x - \\beta x y, \\\\
+y' = -\\gamma y + \\delta x y,
+\\end{cases}
 \\]
-<p>where all parameters \\(\\alpha, \\beta, \\gamma, \\delta > 0\\).</p>
 
-<h3>Parameter Interpretation</h3>
+<p>where \\(\\alpha, \\beta, \\gamma, \\delta > 0\\). The terms have clear biological meaning:</p>
 <ul>
-    <li>\\(\\alpha x\\): prey grow exponentially without predators.</li>
-    <li>\\(-\\beta xy\\): predation reduces prey at rate proportional to encounters \\(xy\\).</li>
-    <li>\\(\\delta xy\\): predators gain from each encounter.</li>
-    <li>\\(-\\gamma y\\): predators die exponentially without prey.</li>
+    <li>\\(\\alpha x\\): prey reproduction (exponential without predators)</li>
+    <li>\\(-\\beta xy\\): predation (proportional to encounters)</li>
+    <li>\\(-\\gamma y\\): predator starvation (exponential decay without prey)</li>
+    <li>\\(\\delta xy\\): predator reproduction (proportional to prey consumed)</li>
 </ul>
 
 <h3>Equilibria</h3>
-<p>Two equilibria:</p>
+
+<p>Setting both equations to zero: \\(x(\\alpha - \\beta y) = 0\\) and \\(y(-\\gamma + \\delta x) = 0\\). This gives:</p>
 <ul>
-    <li>\\((0,0)\\): extinction. \\(J = \\bigl(\\begin{smallmatrix}\\alpha&0\\\\0&-\\gamma\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\alpha > 0\\) and \\(-\\gamma < 0\\) — a <em>saddle</em>.</li>
-    <li>\\((\\gamma/\\delta,\\; \\alpha/\\beta)\\): coexistence. \\(J = \\bigl(\\begin{smallmatrix}0&-\\beta\\gamma/\\delta\\\\\\delta\\alpha/\\beta&0\\end{smallmatrix}\\bigr)\\), eigenvalues \\(\\pm i\\sqrt{\\alpha\\gamma}\\) — a <em>center</em> (not hyperbolic).</li>
+    <li>\\((0, 0)\\): extinction of both species</li>
+    <li>\\((\\gamma/\\delta, \\alpha/\\beta)\\): coexistence equilibrium</li>
 </ul>
 
-<h3>Conservation Law</h3>
-<p>The Lotka-Volterra system has a conserved quantity (first integral):</p>
-\\[
-V(x, y) = \\delta x - \\gamma \\ln x + \\beta y - \\alpha \\ln y = \\text{const}.
-\\]
-<p>One can verify \\(\\dot V = 0\\) along trajectories. Level curves of \\(V\\) are closed orbits around the coexistence equilibrium — confirming it is a true center (not a spiral).</p>
+<h3>Analysis at Coexistence</h3>
 
-<div class="env-block remark">
-    <div class="env-title">Volterra's Principle</div>
+<p>At \\((x^*, y^*) = (\\gamma/\\delta, \\alpha/\\beta)\\), the Jacobian is:</p>
+
+\\[
+J = \\begin{pmatrix} 0 & -\\beta x^* \\\\ \\delta y^* & 0 \\end{pmatrix} = \\begin{pmatrix} 0 & -\\beta\\gamma/\\delta \\\\ \\alpha\\delta/\\beta & 0 \\end{pmatrix}.
+\\]
+
+<p>The eigenvalues are \\(\\lambda = \\pm i\\sqrt{\\alpha\\gamma}\\), purely imaginary. The linearization predicts a <strong>center</strong>, which is nonhyperbolic. However, the Lotka-Volterra system has a conserved quantity (a first integral), which guarantees that the center persists in the nonlinear system. The orbits are closed curves: perpetual oscillation.</p>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 15.3 (Lotka-Volterra First Integral)</div>
     <div class="env-body">
-        <p>Constant harvesting of both species (subtracting \\(\\epsilon x\\) from \\(\\dot x\\) and \\(\\epsilon y\\) from \\(\\dot y\\)) shifts the coexistence equilibrium to \\((\\gamma+\\epsilon)/\\delta,\\; (\\alpha-\\epsilon)/\\beta)\\). It decreases the average prey population and increases the average predator population. This was the original ecological observation Volterra sought to explain: during WWI, fishing decreased and shark populations surged relative to prey fish.</p>
+        <p>The function</p>
+        \\[V(x, y) = \\delta x - \\gamma \\ln x + \\beta y - \\alpha \\ln y\\]
+        <p>is constant along solutions of the Lotka-Volterra system. Hence all orbits in the positive quadrant are closed curves surrounding \\((\\gamma/\\delta, \\alpha/\\beta)\\).</p>
     </div>
 </div>
 
@@ -1018,351 +1071,148 @@ V(x, y) = \\delta x - \\gamma \\ln x + \\beta y - \\alpha \\ln y = \\text{const}
             visualizations: [
                 {
                     id: 'viz-lotka-volterra',
-                    title: 'Lotka-Volterra Phase Portrait and Time Series',
-                    description: 'Left: phase portrait in \\((x,y)\\) space with closed orbits around the coexistence equilibrium. Right: population time series. Drag sliders to adjust \\(\\alpha, \\beta, \\gamma, \\delta\\). Click the phase portrait to select an initial condition.',
+                    title: 'Lotka-Volterra Predator-Prey Dynamics',
+                    description: 'Left: phase portrait showing closed orbits around the coexistence equilibrium. Right: population time series showing the characteristic quarter-cycle lag of predator behind prey. Adjust parameters to see how the dynamics change.',
                     setup: function(body, controls) {
-                        var totalW = body.clientWidth ? Math.min(body.clientWidth - 20, 860) : 800;
-                        var W = Math.floor(totalW * 0.52);
-                        var H = Math.round(W * 0.9);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            originX: 0, originY: 0, scale: 1
+                        });
+                        var ctx = viz.ctx;
 
-                        var wrap = document.createElement('div');
-                        wrap.style.cssText = 'display:flex;gap:8px;';
-                        body.appendChild(wrap);
+                        var alpha = 1.0, beta = 0.5, gamma = 0.8, delta = 0.3;
+                        var x0 = 2, y0 = 1;
 
-                        var leftDiv = document.createElement('div'); leftDiv.style.cssText = 'flex:0 0 ' + W + 'px;';
-                        var rightDiv = document.createElement('div'); rightDiv.style.cssText = 'flex:1;';
-                        wrap.appendChild(leftDiv); wrap.appendChild(rightDiv);
-
-                        var scP = 50;
-                        var xEqP = 50, yEqP = 50;
-                        var vizP = new VizEngine(leftDiv, { width: W, height: H, scale: scP, originX: xEqP, originY: H - 40 });
-                        var vizT = new VizEngine(rightDiv, { width: totalW - W - 28, height: H, scale: 1, originX: 40, originY: Math.round(H*0.5) });
-
-                        var alpha = 1, beta = 0.5, gamma = 0.75, delta = 0.5;
-
-                        VizEngine.createSlider(controls, '\u03b1', 0.3, 2, alpha, 0.05, function(v) { alpha = v; reset(); });
-                        VizEngine.createSlider(controls, '\u03b2', 0.1, 1.5, beta, 0.05, function(v) { beta = v; reset(); });
-                        VizEngine.createSlider(controls, '\u03b3', 0.3, 2, gamma, 0.05, function(v) { gamma = v; reset(); });
-                        VizEngine.createSlider(controls, '\u03b4', 0.1, 1.5, delta, 0.05, function(v) { delta = v; reset(); });
-
-                        function f(x, y) { return alpha * x - beta * x * y; }
-                        function g(x, y) { return delta * x * y - gamma * y; }
+                        VizEngine.createSlider(controls, '\u03B1 (prey birth)', 0.2, 2, alpha, 0.1, function(v) { alpha = v; draw(); });
+                        VizEngine.createSlider(controls, '\u03B3 (pred death)', 0.2, 2, gamma, 0.1, function(v) { gamma = v; draw(); });
 
                         function rk4(x, y, dt) {
+                            var f = function(x,y){ return alpha*x - beta*x*y; };
+                            var g = function(x,y){ return -gamma*y + delta*x*y; };
                             var k1x=f(x,y), k1y=g(x,y);
-                            var k2x=f(x+0.5*dt*k1x, y+0.5*dt*k1y), k2y=g(x+0.5*dt*k1x, y+0.5*dt*k1y);
-                            var k3x=f(x+0.5*dt*k2x, y+0.5*dt*k2y), k3y=g(x+0.5*dt*k2x, y+0.5*dt*k2y);
-                            var k4x=f(x+dt*k3x, y+dt*k3y), k4y=g(x+dt*k3x, y+dt*k3y);
-                            return [x+(dt/6)*(k1x+2*k2x+2*k3x+k4x), y+(dt/6)*(k1y+2*k2y+2*k3y+k4y)];
-                        }
-
-                        function getEq() { return [gamma/delta, alpha/beta]; }
-
-                        var initX = 1.5, initY = 1.0;
-                        var traj = [], timeSeries = [];
-                        var animPos = 0;
-
-                        function buildTrajectory(x0, y0) {
-                            traj = [[x0, y0]]; timeSeries = [[0, x0, y0]];
-                            var x = x0, y = y0, dt = 0.04;
-                            for (var i = 0; i < 1500; i++) {
-                                var n = rk4(x, y, dt);
-                                x = n[0]; y = n[1];
-                                if (!isFinite(x)||!isFinite(y)||x<0||y<0||x>30||y>30) break;
-                                traj.push([x, y]);
-                                timeSeries.push([i*dt, x, y]);
-                            }
-                        }
-
-                        function reset() { buildTrajectory(initX, initY); animPos = 0; }
-                        reset();
-
-                        vizP.canvas.addEventListener('click', function(e) {
-                            var r = vizP.canvas.getBoundingClientRect();
-                            var pt = vizP.toMath(e.clientX - r.left, e.clientY - r.top);
-                            if (pt[0] > 0 && pt[1] > 0) {
-                                initX = pt[0]; initY = pt[1]; reset();
-                            }
-                        });
-
-                        // Draw background orbits
-                        function drawBackground() {
-                            var eq = getEq();
-                            // Multiple orbits at different distances from equilibrium
-                            for (var r = 0.3; r <= 2.5; r += 0.4) {
-                                var x0 = eq[0] + r, y0 = eq[1];
-                                if (x0 <= 0 || y0 <= 0) continue;
-                                var bx = x0, by = y0;
-                                vizP.ctx.strokeStyle = '#58a6ff22';
-                                vizP.ctx.lineWidth = 1;
-                                vizP.ctx.beginPath();
-                                var sc = vizP.toScreen(bx, by);
-                                vizP.ctx.moveTo(sc[0], sc[1]);
-                                var startX = bx, startY = by;
-                                for (var i = 0; i < 2000; i++) {
-                                    var n = rk4(bx, by, 0.04);
-                                    bx = n[0]; by = n[1];
-                                    if (!isFinite(bx)||!isFinite(by)||bx<0||by<0||bx>25||by>25) break;
-                                    sc = vizP.toScreen(bx, by);
-                                    vizP.ctx.lineTo(sc[0], sc[1]);
-                                    if (i > 50 && Math.abs(bx-startX) < 0.05 && Math.abs(by-startY) < 0.05) break;
-                                }
-                                vizP.ctx.stroke();
-                            }
-                        }
-
-                        viz: vizP;
-                        vizP.animate(function(t) {
-                            vizP.clear();
-
-                            // Axis labels
-                            var ctx = vizP.ctx;
-                            ctx.strokeStyle = vizP.colors.grid; ctx.lineWidth = 0.5;
-                            var xMax = (vizP.width - vizP.originX) / vizP.scale;
-                            var yMax = vizP.originY / vizP.scale;
-                            for (var xi = 1; xi <= Math.floor(xMax); xi++) {
-                                var sc = vizP.toScreen(xi, 0);
-                                ctx.beginPath(); ctx.moveTo(sc[0], 0); ctx.lineTo(sc[0], vizP.height); ctx.stroke();
-                                vizP.screenText(xi, sc[0], vizP.originY + 14, vizP.colors.text, 10);
-                            }
-                            for (var yi = 1; yi <= Math.floor(yMax); yi++) {
-                                var sc2 = vizP.toScreen(0, yi);
-                                ctx.beginPath(); ctx.moveTo(0, sc2[1]); ctx.lineTo(vizP.width, sc2[1]); ctx.stroke();
-                                vizP.screenText(yi, vizP.originX - 12, sc2[1], vizP.colors.text, 10);
-                            }
-                            ctx.strokeStyle = vizP.colors.axis; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.moveTo(vizP.originX, 0); ctx.lineTo(vizP.originX, vizP.height); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(0, vizP.originY); ctx.lineTo(vizP.width, vizP.originY); ctx.stroke();
-
-                            drawBackground();
-
-                            var eq = getEq();
-
-                            // Selected orbit
-                            var nDraw = Math.min(traj.length, animPos + 1);
-                            ctx.strokeStyle = vizP.colors.yellow;
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            for (var pi = 0; pi < nDraw; pi++) {
-                                var sc3 = vizP.toScreen(traj[pi][0], traj[pi][1]);
-                                pi === 0 ? ctx.moveTo(sc3[0], sc3[1]) : ctx.lineTo(sc3[0], sc3[1]);
-                            }
-                            ctx.stroke();
-
-                            if (nDraw > 0) {
-                                var cur = traj[nDraw - 1];
-                                vizP.drawPoint(cur[0], cur[1], vizP.colors.yellow, null, 5);
-                            }
-                            animPos = Math.min(traj.length, animPos + 4);
-
-                            // Equilibria
-                            vizP.drawPoint(0, 0, vizP.colors.red, null, 6);
-                            vizP.drawPoint(eq[0], eq[1], vizP.colors.green, null, 7);
-                            vizP.drawText('(' + eq[0].toFixed(1) + ', ' + eq[1].toFixed(1) + ')', eq[0] + 0.3, eq[1] + 0.3, vizP.colors.green, 10);
-
-                            vizP.screenText('x (prey)', vizP.width - 30, vizP.originY + 14, vizP.colors.blue, 11);
-                            vizP.screenText('y (pred)', vizP.originX + 10, 16, vizP.colors.orange, 11);
-
-                            // Time series panel
-                            vizT.clear();
-                            ctx = vizT.ctx;
-
-                            // Draw time series lines
-                            var nT = Math.min(timeSeries.length, animPos + 1);
-                            var tMax = timeSeries[timeSeries.length - 1][0];
-                            var pxMax = vizT.width - 20;
-                            var pyMid = vizT.height / 2;
-                            var popMax = 12;
-
-                            ctx.strokeStyle = '#30363d'; ctx.lineWidth = 0.5;
-                            ctx.beginPath(); ctx.moveTo(30, pyMid); ctx.lineTo(pxMax, pyMid); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(30, 10); ctx.lineTo(30, vizT.height - 10); ctx.stroke();
-                            vizT.screenText('Pop', 28, 14, vizT.colors.text, 10);
-                            vizT.screenText('t', pxMax + 8, pyMid, vizT.colors.text, 10);
-
-                            var txToSx = function(tt) { return 30 + (tt / tMax) * (pxMax - 30); };
-                            var popToSy = function(pop) { return pyMid - (pop / popMax) * (pyMid - 14); };
-
-                            ctx.strokeStyle = vizT.colors.blue + 'cc';
-                            ctx.lineWidth = 1.8;
-                            ctx.beginPath();
-                            for (var ti = 0; ti < nT; ti++) {
-                                var px = txToSx(timeSeries[ti][0]), py = popToSy(timeSeries[ti][1]);
-                                ti === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-                            }
-                            ctx.stroke();
-
-                            ctx.strokeStyle = vizT.colors.orange + 'cc';
-                            ctx.lineWidth = 1.8;
-                            ctx.beginPath();
-                            for (var ti2 = 0; ti2 < nT; ti2++) {
-                                var px2 = txToSx(timeSeries[ti2][0]), py2 = popToSy(timeSeries[ti2][2]);
-                                ti2 === 0 ? ctx.moveTo(px2, py2) : ctx.lineTo(px2, py2);
-                            }
-                            ctx.stroke();
-
-                            vizT.screenText('x (prey)', vizT.width * 0.6, 22, vizT.colors.blue, 11);
-                            vizT.screenText('y (predator)', vizT.width * 0.6, 38, vizT.colors.orange, 11);
-                            vizT.screenText('Click phase portrait to set IC', vizT.width / 2, vizT.height - 10, vizT.colors.text, 10);
-                        });
-                        return vizP;
-                    }
-                }
-            ],
-            exercises: [
-                {
-                    question: 'Verify that \\(V(x,y) = \\delta x - \\gamma \\ln x + \\beta y - \\alpha \\ln y\\) is conserved along trajectories of the Lotka-Volterra system.',
-                    hint: 'Compute \\(\\dot V = V_x \\dot x + V_y \\dot y\\) and simplify.',
-                    solution: '\\(V_x = \\delta - \\gamma/x\\), \\(V_y = \\beta - \\alpha/y\\). Then \\(\\dot V = (\\delta - \\gamma/x)(\\alpha x - \\beta xy) + (\\beta - \\alpha/y)(\\delta xy - \\gamma y) = \\delta\\alpha x - \\delta\\beta xy - \\alpha\\gamma + \\beta\\gamma y + \\delta\\beta xy - \\beta\\gamma y - \\alpha\\delta x + \\alpha\\gamma = 0\\).'
-                },
-                {
-                    question: 'Linearize the Lotka-Volterra system at \\((\\gamma/\\delta,\\; \\alpha/\\beta)\\) and confirm the eigenvalues are \\(\\pm i\\sqrt{\\alpha\\gamma}\\).',
-                    hint: 'Substitute \\(x^* = \\gamma/\\delta,\\; y^* = \\alpha/\\beta\\) into the Jacobian.',
-                    solution: 'At coexistence: \\(J = \\bigl(\\begin{smallmatrix}0 & -\\beta x^* \\\\ \\delta y^* & 0\\end{smallmatrix}\\bigr) = \\bigl(\\begin{smallmatrix}0 & -\\beta\\gamma/\\delta \\\\ \\delta\\alpha/\\beta & 0\\end{smallmatrix}\\bigr)\\). Characteristic equation: \\(\\lambda^2 + (\\beta\\gamma/\\delta)(\\delta\\alpha/\\beta) = \\lambda^2 + \\alpha\\gamma = 0\\), so \\(\\lambda = \\pm i\\sqrt{\\alpha\\gamma}\\).'
-                },
-                {
-                    question: 'Modify the Lotka-Volterra model to include prey logistic growth: \\(\\dot x = \\alpha x(1 - x/K) - \\beta xy\\). Find all equilibria.',
-                    hint: 'Set \\(\\dot x = x[\\alpha(1-x/K) - \\beta y] = 0\\) and \\(\\dot y = y(\\delta x - \\gamma) = 0\\). Consider the cases \\(x = 0\\) and \\(y = 0\\) separately.',
-                    solution: 'Equilibria: \\((0,0)\\) (extinction), \\((K, 0)\\) (prey-only), and coexistence equilibrium where \\(x^* = \\gamma/\\delta\\) and \\(y^* = (\\alpha/\\beta)(1 - \\gamma/(\\delta K))\\) (positive only if \\(\\gamma/\\delta < K\\)).'
-                }
-            ]
-        },
-
-        // ================================================================
-        // SECTION 7: Bridges and Applications
-        // ================================================================
-        {
-            id: 'sec-bridge',
-            title: 'Separatrices and Global Structure',
-            content: `
-<h2>Separatrices and Global Structure</h2>
-
-<p>Local analysis at equilibria tells us about small neighborhoods. To understand the global phase portrait, we need to track how stable and unstable manifolds connect equilibria to each other and to attractors.</p>
-
-<div class="env-block definition">
-    <div class="env-title">Definition 15.5 (Stable and Unstable Manifolds)</div>
-    <div class="env-body">
-        <p>For a saddle equilibrium \\(\\mathbf{p}^*\\), the <strong>stable manifold</strong> \\(W^s(\\mathbf{p}^*)\\) is the set of all initial conditions whose forward trajectory converges to \\(\\mathbf{p}^*\\):</p>
-        \\[W^s(\\mathbf{p}^*) = \\{\\mathbf{x}_0 : \\phi_t(\\mathbf{x}_0) \\to \\mathbf{p}^* \\text{ as } t \\to +\\infty\\}.\\]
-        <p>The <strong>unstable manifold</strong> \\(W^u(\\mathbf{p}^*)\\) uses \\(t \\to -\\infty\\) instead.</p>
-        <p>Near the saddle, \\(W^s\\) is tangent to the stable eigenvector and \\(W^u\\) to the unstable eigenvector. These curves are called <strong>separatrices</strong> because they separate regions of qualitatively different behavior.</p>
-    </div>
-</div>
-
-<h3>Connecting Orbits</h3>
-<p>A trajectory that lies entirely in both the unstable manifold of one equilibrium <em>and</em> the stable manifold of another is called a <strong>heteroclinic connection</strong>. If both endpoints are the same saddle, it is a <strong>homoclinic orbit</strong>. Connecting orbits partition the phase plane into invariant regions.</p>
-
-<div class="env-block example">
-    <div class="env-title">Example: Homoclinic Orbit in the Pendulum</div>
-    <div class="env-body">
-        <p>The pendulum's separatrix \\(\\omega = \\pm\\sqrt{2(1+\\cos\\theta)}\\) connects the saddle at \\((\\pi, 0)\\) to itself (using the identification \\(\\theta \\equiv \\theta + 2\\pi\\)). Inside the separatrix: oscillatory motion. Outside: full rotations. The separatrix itself has infinite "period."</p>
-    </div>
-</div>
-
-<h3>Poincaré-Bendixson Theorem</h3>
-<div class="env-block theorem">
-    <div class="env-title">Theorem 15.2 (Poincaré-Bendixson)</div>
-    <div class="env-body">
-        <p>In the plane, if a trajectory is bounded for all \\(t \\geq 0\\) and does not approach an equilibrium, then it must approach a closed orbit (limit cycle).</p>
-    </div>
-</div>
-<p>This powerful theorem rules out chaos in two-dimensional autonomous systems. Bounded, non-equilibrium trajectories either converge to a limit cycle or spiral toward one. Chaos requires at least three dimensions.</p>
-
-<h3>Index Theory</h3>
-<p>The <strong>index</strong> of a closed curve \\(C\\) (not passing through any equilibrium) counts the net number of rotations the vector field \\((f,g)\\) makes as \\(C\\) is traversed once counterclockwise. Key facts:</p>
-<ul>
-    <li>Index of a stable/unstable node or spiral: \\(+1\\).</li>
-    <li>Index of a saddle: \\(-1\\).</li>
-    <li>Any closed orbit contains equilibria with indices summing to \\(+1\\).</li>
-    <li>A region bounded by a closed orbit must contain at least one equilibrium.</li>
-</ul>
-
-<div class="viz-placeholder" data-viz="viz-separatrix"></div>
-`,
-            visualizations: [
-                {
-                    id: 'viz-separatrix',
-                    title: 'Stable and Unstable Manifolds of a Saddle',
-                    description: 'For the system \\(\\dot x = x + ay^2,\\; \\dot y = -y + bx^2\\), the origin is a saddle. The stable manifold (blue) and unstable manifold (red) bend away from the eigenvector directions due to nonlinearity. Drag sliders to change \\(a\\) and \\(b\\).',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 440, scale: 65, originX: 310, originY: 220 });
-                        var a = 0.3, b = 0.3;
-
-                        VizEngine.createSlider(controls, 'a', -1, 1, a, 0.05, function(v) { a = v; draw(); });
-                        VizEngine.createSlider(controls, 'b', -1, 1, b, 0.05, function(v) { b = v; draw(); });
-
-                        function f(x, y) { return x + a * y * y; }
-                        function g(x, y) { return -y + b * x * x; }
-                        function fRev(x, y) { return -(x + a * y * y); }
-                        function gRev(x, y) { return -(-y + b * x * x); }
-
-                        function rk4Step(fx, gy, x, y, dt) {
-                            var k1x=fx(x,y), k1y=gy(x,y);
-                            var k2x=fx(x+0.5*dt*k1x,y+0.5*dt*k1y), k2y=gy(x+0.5*dt*k1x,y+0.5*dt*k1y);
-                            var k3x=fx(x+0.5*dt*k2x,y+0.5*dt*k2y), k3y=gy(x+0.5*dt*k2x,y+0.5*dt*k2y);
-                            var k4x=fx(x+dt*k3x,y+dt*k3y), k4y=gy(x+dt*k3x,y+dt*k3y);
-                            return [x+(dt/6)*(k1x+2*k2x+2*k3x+k4x), y+(dt/6)*(k1y+2*k2y+2*k3y+k4y)];
-                        }
-
-                        function traceManifold(f2, g2, x0, y0, color, nSteps) {
-                            var ctx = viz.ctx;
-                            ctx.strokeStyle = color; ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            var x = x0, y = y0;
-                            var sc = viz.toScreen(x, y);
-                            ctx.moveTo(sc[0], sc[1]);
-                            for (var i = 0; i < nSteps; i++) {
-                                var n = rk4Step(f2, g2, x, y, 0.03);
-                                x = n[0]; y = n[1];
-                                if (!isFinite(x)||!isFinite(y)||Math.abs(x)>8||Math.abs(y)>8) break;
-                                sc = viz.toScreen(x, y);
-                                ctx.lineTo(sc[0], sc[1]);
-                            }
-                            ctx.stroke();
+                            var k2x=f(x+.5*dt*k1x,y+.5*dt*k1y), k2y=g(x+.5*dt*k1x,y+.5*dt*k1y);
+                            var k3x=f(x+.5*dt*k2x,y+.5*dt*k2y), k3y=g(x+.5*dt*k2x,y+.5*dt*k2y);
+                            var k4x=f(x+dt*k3x,y+dt*k3y), k4y=g(x+dt*k3x,y+dt*k3y);
+                            return [x+dt/6*(k1x+2*k2x+2*k3x+k4x), y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
                         }
 
                         function draw() {
                             viz.clear();
-                            viz.drawGrid();
-                            viz.drawAxes();
 
-                            // Background arrows
-                            var xExt = viz.originX / viz.scale, yExt = viz.originY / viz.scale;
-                            for (var ax = -xExt+0.4; ax <= xExt; ax += 0.7) {
-                                for (var ay = -yExt+0.4; ay <= yExt; ay += 0.7) {
-                                    var vx = f(ax, ay), vy = g(ax, ay);
-                                    var spd = Math.sqrt(vx*vx+vy*vy);
-                                    if (spd < 1e-8) continue;
-                                    var s = 0.2 / Math.sqrt(spd+0.2);
-                                    viz.drawVector(ax, ay, ax+vx*s, ay+vy*s, viz.colors.text+'66', null, 1);
-                                }
+                            var xStar = gamma / delta, yStar = alpha / beta;
+                            var pw = 240, ph = 300;
+                            var phaseOx = 20, phaseOy = 40;
+                            var tsOx = 300, tsOy = 40, tsW = 240, tsH = 300;
+
+                            // Compute trajectory
+                            var traj = [];
+                            var x = x0, y = y0;
+                            var dt = 0.05;
+                            var nSteps = 1200;
+                            for (var i = 0; i < nSteps; i++) {
+                                traj.push([x, y, i * dt]);
+                                var nxt = rk4(x, y, dt);
+                                x = nxt[0]; y = nxt[1];
+                                if (x < 0.001 || y < 0.001 || x > 50 || y > 50) break;
                             }
 
-                            var eps = 0.08;
+                            // Phase portrait
+                            var maxX = 0, maxY = 0;
+                            for (var i = 0; i < traj.length; i++) {
+                                maxX = Math.max(maxX, traj[i][0]);
+                                maxY = Math.max(maxY, traj[i][1]);
+                            }
+                            maxX = Math.max(maxX * 1.2, xStar * 2);
+                            maxY = Math.max(maxY * 1.2, yStar * 2);
+                            var scX = pw / maxX, scY = ph / maxY;
 
-                            // Stable manifold: integrate BACKWARD (reverse time) from near (0, +-eps)
-                            // Near saddle: stable eigenvector is (0,1) for J at origin (dx=x, dy=-y)
-                            traceManifold(fRev, gRev, eps, 0, viz.colors.blue, 500);
-                            traceManifold(fRev, gRev, -eps, 0, viz.colors.blue, 500);
+                            function toPhase(x, y) {
+                                return [phaseOx + x * scX, phaseOy + ph - y * scY];
+                            }
 
-                            // Unstable manifold: integrate FORWARD from near (0, +-eps)
-                            // Near saddle: unstable eigenvector is (1,0)
-                            traceManifold(f, g, 0, eps, viz.colors.red, 500);
-                            traceManifold(f, g, 0, -eps, viz.colors.red, 500);
+                            // Phase axes
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(phaseOx, phaseOy); ctx.lineTo(phaseOx, phaseOy + ph); ctx.lineTo(phaseOx + pw, phaseOy + ph); ctx.stroke();
 
-                            // Equilibrium at origin
-                            viz.drawPoint(0, 0, viz.colors.orange, null, 8);
+                            // Phase trajectory
+                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            for (var i = 0; i < traj.length; i++) {
+                                var p = toPhase(traj[i][0], traj[i][1]);
+                                if (i === 0) ctx.moveTo(p[0], p[1]);
+                                else ctx.lineTo(p[0], p[1]);
+                            }
+                            ctx.stroke();
+
+                            // Equilibrium
+                            var ep = toPhase(xStar, yStar);
+                            ctx.fillStyle = viz.colors.red; ctx.beginPath();
+                            ctx.arc(ep[0], ep[1], 5, 0, Math.PI*2); ctx.fill();
+
+                            // Start point
+                            var sp = toPhase(traj[0][0], traj[0][1]);
+                            ctx.fillStyle = viz.colors.green; ctx.beginPath();
+                            ctx.arc(sp[0], sp[1], 4, 0, Math.PI*2); ctx.fill();
+
+                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            ctx.fillText('Prey x', phaseOx + pw/2, phaseOy + ph + 4);
+                            ctx.save(); ctx.translate(phaseOx - 8, phaseOy + ph/2);
+                            ctx.rotate(-Math.PI/2);
+                            ctx.fillText('Predator y', 0, 0);
+                            ctx.restore();
+                            viz.screenText('Phase Portrait', phaseOx + pw/2, phaseOy - 10, viz.colors.white, 12);
+
+                            // Time series
+                            var maxT = traj.length > 0 ? traj[traj.length-1][2] : 1;
+                            var maxVal = Math.max(maxX, maxY);
+                            var scT = tsW / maxT, scV = tsH / maxVal;
+
+                            function toTS(t, v) {
+                                return [tsOx + t * scT, tsOy + tsH - v * scV];
+                            }
+
+                            // TS axes
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(tsOx, tsOy); ctx.lineTo(tsOx, tsOy + tsH); ctx.lineTo(tsOx + tsW, tsOy + tsH); ctx.stroke();
+
+                            // Prey time series
+                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            for (var i = 0; i < traj.length; i++) {
+                                var p = toTS(traj[i][2], traj[i][0]);
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+                            }
+                            ctx.stroke();
+
+                            // Predator time series
+                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 1.5;
+                            ctx.beginPath();
+                            for (var i = 0; i < traj.length; i++) {
+                                var p = toTS(traj[i][2], traj[i][1]);
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+                            }
+                            ctx.stroke();
+
+                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            ctx.fillText('Time t', tsOx + tsW/2, tsOy + tsH + 4);
+                            viz.screenText('Population vs Time', tsOx + tsW/2, tsOy - 10, viz.colors.white, 12);
 
                             // Legend
-                            var ctx = viz.ctx;
                             ctx.fillStyle = viz.colors.blue;
-                            ctx.fillRect(10, 10, 16, 3);
-                            viz.screenText('Stable manifold W\u02e2', 90, 12, viz.colors.blue, 11);
-                            ctx.fillStyle = viz.colors.red;
-                            ctx.fillRect(10, 26, 16, 3);
-                            viz.screenText('Unstable manifold W\u1d55', 90, 28, viz.colors.red, 11);
+                            ctx.fillRect(tsOx + 10, tsOy + 10, 12, 3);
+                            ctx.fillStyle = viz.colors.blue; ctx.font = '10px -apple-system,sans-serif';
+                            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                            ctx.fillText('Prey x(t)', tsOx + 26, tsOy + 12);
 
-                            viz.screenText('\u1e8b = x + ay\u00b2,  \u1e8f = \u2212y + bx\u00b2', viz.width/2, viz.height-12, viz.colors.text, 11);
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillRect(tsOx + 10, tsOy + 24, 12, 3);
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillText('Pred y(t)', tsOx + 26, tsOy + 26);
+
+                            // System info
+                            viz.screenText('x* = ' + xStar.toFixed(2) + ', y* = ' + yStar.toFixed(2), viz.width/2, viz.height - 10, viz.colors.text, 11);
                         }
                         draw();
                         return viz;
@@ -1371,19 +1221,240 @@ V(x, y) = \\delta x - \\gamma \\ln x + \\beta y - \\alpha \\ln y = \\text{const}
             ],
             exercises: [
                 {
-                    question: 'For \\(\\dot x = x,\\; \\dot y = -2y + x^2\\), find the stable and unstable manifolds of the origin. (Hint: the stable manifold is a curve; try the ansatz \\(y = cx^2\\) for some constant \\(c\\).)',
-                    hint: 'Along \\(y = cx^2\\): \\(\\dot y = 2cx\\dot x = 2cx^2\\). Equate with \\(-2cx^2 + x^2 = x^2(1-2c)\\). Solve for \\(c\\).',
-                    solution: 'Ansatz \\(y = cx^2\\): \\(\\dot y = 2cx\\dot x = 2cx \\cdot x = 2cx^2\\). But also \\(\\dot y = -2y + x^2 = -2cx^2 + x^2 = (1-2c)x^2\\). Setting equal: \\(2c = 1-2c \\Rightarrow c = 1/4\\). The unstable manifold is the parabola \\(y = x^2/4\\). The stable manifold is the \\(y\\)-axis (\\(x = 0\\)), since \\(x = 0 \\Rightarrow \\dot x = 0\\) and \\(y \\to 0\\) under \\(\\dot y = -2y\\).'
+                    question: 'Verify that \\(V(x,y) = \\delta x - \\gamma \\ln x + \\beta y - \\alpha \\ln y\\) is constant along solutions of the Lotka-Volterra system.',
+                    hint: 'Compute \\(dV/dt = V_x x\' + V_y y\'\\) and substitute the Lotka-Volterra equations.',
+                    solution: '\\(V_x = \\delta - \\gamma/x\\), \\(V_y = \\beta - \\alpha/y\\). Then \\(dV/dt = (\\delta - \\gamma/x)(\\alpha x - \\beta xy) + (\\beta - \\alpha/y)(-\\gamma y + \\delta xy)\\). Expanding: \\(= \\delta\\alpha x - \\delta\\beta xy - \\alpha\\gamma + \\beta\\gamma y - \\beta\\gamma y + \\alpha\\delta xy + \\alpha\\gamma - \\delta\\alpha x = 0\\). So \\(V\\) is constant.'
                 },
                 {
-                    question: 'Apply the Poincaré-Bendixson theorem to \\(\\dot r = r(1-r^2),\\; \\dot \\theta = 1\\) (polar coordinates). Show that any trajectory starting with \\(0 < r(0) < 2\\) converges to the unit circle.',
-                    hint: 'Consider the annular region \\(1/2 \\leq r \\leq 3/2\\) and show trajectories cannot escape it. The only equilibrium is at the origin (outside the annulus).',
-                    solution: 'On \\(r = 1/2\\): \\(\\dot r = (1/2)(1-1/4) = 3/8 > 0\\), so the inner boundary is a barrier (trajectories move outward). On \\(r = 3/2\\): \\(\\dot r = (3/2)(1-9/4) = -15/8 < 0\\), the outer boundary is a barrier. The annulus \\(\\{1/2 \\leq r \\leq 3/2\\}\\) is positively invariant and contains no equilibria. By Poincaré-Bendixson, trajectories converge to a limit cycle; the unique candidate is \\(r = 1\\).'
+                    question: 'In the Lotka-Volterra model, the average of \\(x(t)\\) over one full cycle equals \\(\\gamma/\\delta\\) and the average of \\(y(t)\\) equals \\(\\alpha/\\beta\\). Why is this ecologically significant?',
+                    hint: 'These averages equal the coordinates of the coexistence equilibrium. What does this say about the long-run population levels?',
+                    solution: 'From \\(x\'/x = \\alpha - \\beta y\\), integrating over one period \\(T\\): \\(\\frac{1}{T}\\int_0^T \\frac{x\'}{x}dt = 0 = \\alpha - \\beta \\bar{y}\\), so \\(\\bar{y} = \\alpha/\\beta\\). Similarly, \\(\\bar{x} = \\gamma/\\delta\\). The averages are the equilibrium values, regardless of the amplitude of oscillation. Ecologically: the long-run mean populations depend only on the other species\' parameters, not on initial conditions.'
+                }
+            ]
+        },
+
+        // ================================================================
+        // SECTION 7: Bridge to Lyapunov Stability
+        // ================================================================
+        {
+            id: 'sec-bridge',
+            title: 'Beyond Linearization',
+            content: `
+<h2>Beyond Linearization: What Comes Next</h2>
+
+<div class="env-block intuition">
+    <div class="env-title">The Limits of the Jacobian</div>
+    <div class="env-body">
+        <p>Linearization is powerful, but it has clear limits. It tells us nothing about:</p>
+        <ul>
+            <li><strong>Nonhyperbolic equilibria</strong> (eigenvalues on the imaginary axis)</li>
+            <li><strong>Global behavior</strong> (what happens far from equilibria)</li>
+            <li><strong>Limit cycles</strong> (isolated periodic orbits)</li>
+            <li><strong>Basins of attraction</strong> (which initial conditions converge to which equilibrium)</li>
+        </ul>
+    </div>
+</div>
+
+<h3>Stable and Unstable Manifolds</h3>
+
+<p>At a saddle point, the linearization has two eigenspaces: one attracting, one repelling. These extend into the nonlinear system as smooth curves called <strong>manifolds</strong>.</p>
+
+<div class="env-block definition">
+    <div class="env-title">Definition (Stable and Unstable Manifolds)</div>
+    <div class="env-body">
+        <p>At a hyperbolic equilibrium \\(\\mathbf{x}^*\\):</p>
+        <ul>
+            <li>The <strong>stable manifold</strong> \\(W^s(\\mathbf{x}^*)\\) is the set of all points \\(\\mathbf{x}_0\\) such that \\(\\mathbf{x}(t) \\to \\mathbf{x}^*\\) as \\(t \\to +\\infty\\).</li>
+            <li>The <strong>unstable manifold</strong> \\(W^u(\\mathbf{x}^*)\\) is the set of all points \\(\\mathbf{x}_0\\) such that \\(\\mathbf{x}(t) \\to \\mathbf{x}^*\\) as \\(t \\to -\\infty\\).</li>
+        </ul>
+        <p>The Stable Manifold Theorem guarantees that \\(W^s\\) and \\(W^u\\) are smooth curves tangent to the corresponding eigenspaces at \\(\\mathbf{x}^*\\).</p>
+    </div>
+</div>
+
+<p>Separatrices (like those in the pendulum) are examples of stable/unstable manifolds. They form the "skeleton" of the phase portrait, dividing the plane into regions with qualitatively different behavior.</p>
+
+<h3>Looking Ahead</h3>
+
+<p>The next three chapters develop the tools needed to handle what linearization cannot:</p>
+<ul>
+    <li><strong>Chapter 16 (Lyapunov Stability):</strong> A method based on energy-like functions ("Lyapunov functions") that can prove stability without computing eigenvalues, and that works for nonhyperbolic equilibria and gives global information.</li>
+    <li><strong>Chapter 17 (Limit Cycles):</strong> The Poincar&eacute;-Bendixson theorem, which guarantees the existence of periodic orbits in certain regions of the plane.</li>
+    <li><strong>Chapter 18 (Bifurcations):</strong> How equilibria and their stability change as parameters vary, including the birth and death of limit cycles.</li>
+</ul>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 15.4 (Stable Manifold Theorem)</div>
+    <div class="env-body">
+        <p>Let \\(\\mathbf{x}^*\\) be a hyperbolic equilibrium of \\(\\mathbf{x}' = \\mathbf{F}(\\mathbf{x})\\) with \\(\\mathbf{F} \\in C^r\\) (\\(r \\geq 1\\)). Then:</p>
+        <ol>
+            <li>\\(W^s(\\mathbf{x}^*)\\) and \\(W^u(\\mathbf{x}^*)\\) exist and are \\(C^r\\) manifolds.</li>
+            <li>\\(W^s\\) is tangent at \\(\\mathbf{x}^*\\) to the stable eigenspace \\(E^s\\) of the linearization.</li>
+            <li>\\(W^u\\) is tangent at \\(\\mathbf{x}^*\\) to the unstable eigenspace \\(E^u\\) of the linearization.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="viz-placeholder" data-viz="viz-separatrix"></div>
+`,
+            visualizations: [
+                {
+                    id: 'viz-separatrix',
+                    title: 'Stable and Unstable Manifolds',
+                    description: 'The stable manifold (blue, trajectories approaching the saddle as t increases) and unstable manifold (red, trajectories departing the saddle) of a saddle equilibrium. They are tangent to the eigenvectors at the equilibrium and curve away from the eigenspaces further out.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 420,
+                            scale: 60, originX: 280, originY: 210
+                        });
+                        var ctx = viz.ctx;
+
+                        var sysIdx = 0;
+                        var sysList = [
+                            {
+                                name: 'x\'=x - x\u00B3, y\'=-2y (saddle at origin)',
+                                f: function(x,y){ return x - x*x*x; },
+                                g: function(x,y){ return -2*y; },
+                                eq: [0, 0],
+                                // Eigenvalues: 1 (unstable, e1=[1,0]), -2 (stable, e2=[0,1])
+                                stableDir: [[0, 1], [0, -1]],
+                                unstableDir: [[1, 0], [-1, 0]],
+                                range: 2.5
+                            },
+                            {
+                                name: 'Pendulum saddle at (\u03C0, 0)',
+                                f: function(x,y){ return y; },
+                                g: function(x,y){ return -Math.sin(x); },
+                                eq: [Math.PI, 0],
+                                stableDir: [[1, -1], [-1, 1]],
+                                unstableDir: [[1, 1], [-1, -1]],
+                                range: 3
+                            }
+                        ];
+
+                        VizEngine.createButton(controls, 'Next System', function() {
+                            sysIdx = (sysIdx + 1) % sysList.length;
+                            draw();
+                        });
+
+                        function rk4(x, y, dt, sys) {
+                            var k1x = sys.f(x,y), k1y = sys.g(x,y);
+                            var k2x = sys.f(x+.5*dt*k1x, y+.5*dt*k1y), k2y = sys.g(x+.5*dt*k1x, y+.5*dt*k1y);
+                            var k3x = sys.f(x+.5*dt*k2x, y+.5*dt*k2y), k3y = sys.g(x+.5*dt*k2x, y+.5*dt*k2y);
+                            var k4x = sys.f(x+dt*k3x, y+dt*k3y), k4y = sys.g(x+dt*k3x, y+dt*k3y);
+                            return [x+dt/6*(k1x+2*k2x+2*k3x+k4x), y+dt/6*(k1y+2*k2y+2*k3y+k4y)];
+                        }
+
+                        function traceManifold(sys, dir, forward, nSteps) {
+                            var eps = 0.01;
+                            var dt = forward ? 0.01 : -0.01;
+                            var x = sys.eq[0] + eps * dir[0];
+                            var y = sys.eq[1] + eps * dir[1];
+                            var pts = [[x, y]];
+                            for (var i = 0; i < nSteps; i++) {
+                                var nxt = rk4(x, y, dt, sys);
+                                x = nxt[0]; y = nxt[1];
+                                if (Math.abs(x - sys.eq[0]) > sys.range * 2 || Math.abs(y - sys.eq[1]) > sys.range * 2) break;
+                                pts.push([x, y]);
+                            }
+                            return pts;
+                        }
+
+                        function drawCurve(pts, color) {
+                            if (pts.length < 2) return;
+                            ctx.strokeStyle = color; ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            for (var i = 0; i < pts.length; i++) {
+                                var sp = viz.toScreen(pts[i][0], pts[i][1]);
+                                if (i === 0) ctx.moveTo(sp[0], sp[1]);
+                                else ctx.lineTo(sp[0], sp[1]);
+                            }
+                            ctx.stroke();
+                        }
+
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+
+                            var sys = sysList[sysIdx];
+
+                            // Vector field
+                            var step = sys.range / 7;
+                            for (var x = sys.eq[0] - sys.range; x <= sys.eq[0] + sys.range; x += step) {
+                                for (var y = sys.eq[1] - sys.range; y <= sys.eq[1] + sys.range; y += step) {
+                                    var fx = sys.f(x, y), fy = sys.g(x, y);
+                                    var mag = Math.sqrt(fx*fx + fy*fy);
+                                    if (mag < 1e-10) continue;
+                                    var sc = Math.min(step*0.35, mag*0.15) / mag;
+                                    var s1 = viz.toScreen(x, y);
+                                    var s2 = viz.toScreen(x+fx*sc, y+fy*sc);
+                                    ctx.strokeStyle = viz.colors.text + '33'; ctx.lineWidth = 0.8;
+                                    ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.stroke();
+                                }
+                            }
+
+                            // Stable manifolds (forward in time converges to saddle, so trace backward)
+                            for (var d = 0; d < sys.stableDir.length; d++) {
+                                var pts = traceManifold(sys, sys.stableDir[d], true, 800);
+                                drawCurve(pts, viz.colors.blue);
+                            }
+
+                            // Unstable manifolds (backward in time converges to saddle, so trace forward)
+                            for (var d = 0; d < sys.unstableDir.length; d++) {
+                                var pts = traceManifold(sys, sys.unstableDir[d], false, 800);
+                                drawCurve(pts, viz.colors.red);
+                            }
+
+                            // Some extra trajectories
+                            var trColors = [viz.colors.teal + '77', viz.colors.purple + '77', viz.colors.orange + '77'];
+                            var ics = [
+                                [sys.eq[0] + 0.3, sys.eq[1] + 0.5],
+                                [sys.eq[0] - 0.3, sys.eq[1] - 0.5],
+                                [sys.eq[0] + 0.5, sys.eq[1] - 0.3]
+                            ];
+                            for (var t = 0; t < ics.length; t++) {
+                                var x = ics[t][0], y = ics[t][1];
+                                ctx.strokeStyle = trColors[t]; ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                var sp = viz.toScreen(x, y);
+                                ctx.moveTo(sp[0], sp[1]);
+                                for (var i = 0; i < 500; i++) {
+                                    var nxt = rk4(x, y, 0.02, sys);
+                                    x = nxt[0]; y = nxt[1];
+                                    if (Math.abs(x - sys.eq[0]) > sys.range*2 || Math.abs(y - sys.eq[1]) > sys.range*2) break;
+                                    sp = viz.toScreen(x, y);
+                                    ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+                            }
+
+                            // Equilibrium
+                            viz.drawPoint(sys.eq[0], sys.eq[1], viz.colors.yellow, null, 6);
+
+                            // Legend
+                            viz.screenText(sys.name, viz.width / 2, 16, viz.colors.white, 12);
+                            ctx.fillStyle = viz.colors.blue;
+                            ctx.fillRect(20, viz.height - 28, 14, 3);
+                            viz.screenText('W\u02E2 (stable)', 80, viz.height - 26, viz.colors.blue, 11, 'center', 'middle');
+                            ctx.fillStyle = viz.colors.red;
+                            ctx.fillRect(140, viz.height - 28, 14, 3);
+                            viz.screenText('W\u1D58 (unstable)', 210, viz.height - 26, viz.colors.red, 11, 'center', 'middle');
+                        }
+                        draw();
+                        return viz;
+                    }
+                }
+            ],
+            exercises: [
+                {
+                    question: 'For the system \\(x\' = x - x^3\\), \\(y\' = -2y\\), find the stable and unstable manifolds of the origin analytically.',
+                    hint: 'The \\(y\\)-axis has \\(x = 0\\) everywhere, so \\(x\\) stays 0 and \\(y\' = -2y \\to 0\\). For the \\(x\\)-axis, \\(y = 0\\) is invariant. Think about which direction is approaching and which is leaving.',
+                    solution: 'The \\(y\\)-axis (\\(x = 0\\)) is the stable manifold \\(W^s\\): on it, \\(y(t) = y_0 e^{-2t} \\to 0\\). The \\(x\\)-axis (\\(y = 0\\)) is the unstable manifold \\(W^u\\): on it, \\(x\' = x - x^3\\) and trajectories move away from the origin (toward \\(\\pm 1\\)). This matches the eigenvalues: \\(\\lambda_1 = 1\\) (unstable, eigenvector \\((1,0)\\)), \\(\\lambda_2 = -2\\) (stable, eigenvector \\((0,1)\\)).'
                 },
                 {
-                    question: 'A system has equilibria with indices: two nodes (\\(+1\\) each), one saddle (\\(-1\\)), and one spiral (\\(+1\\)). Can there exist a closed orbit enclosing all four equilibria?',
-                    hint: 'Sum the indices. By the index theorem, the sum of indices inside a closed orbit must equal \\(+1\\).',
-                    solution: 'The sum of indices is \\(+1 + 1 + (-1) + 1 = +2 \\neq +1\\). By the index theorem for closed orbits, the sum of indices inside must be \\(+1\\). Therefore no closed orbit can enclose all four equilibria.'
+                    question: 'Classify all equilibria of \\(x\' = y\\), \\(y\' = x - x^3\\) using linearization. Which are hyperbolic?',
+                    hint: 'The equilibria are at \\((0,0)\\), \\((1,0)\\), \\((-1,0)\\). Compute the Jacobian at each.',
+                    solution: 'The Jacobian is \\(J = \\begin{pmatrix} 0 & 1 \\\\ 1-3x^2 & 0 \\end{pmatrix}\\). At \\((0,0)\\): \\(J = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}\\), eigenvalues \\(\\pm 1\\), a hyperbolic saddle. At \\((\\pm 1, 0)\\): \\(J = \\begin{pmatrix} 0 & 1 \\\\ -2 & 0 \\end{pmatrix}\\), eigenvalues \\(\\pm i\\sqrt{2}\\), purely imaginary (centers in the linearization, nonhyperbolic). Since the system is Hamiltonian (\\(H = \\frac{1}{2}y^2 - \\frac{1}{2}x^2 + \\frac{1}{4}x^4\\)), the centers persist.'
                 }
             ]
         }
