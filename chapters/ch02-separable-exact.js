@@ -5,55 +5,196 @@ window.CHAPTERS.push({
     title: 'Separable & Exact Equations',
     subtitle: 'When variables separate and when differentials are exact',
     sections: [
-
         // ================================================================
-        // SECTION 1: Motivation
+        // SECTION 1: Motivation — Beyond Linearity
         // ================================================================
         {
             id: 'sec-motivation',
             title: 'Motivation',
             content: `
-<h2>Why Two Special Classes?</h2>
+<h2>Beyond Linearity</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">The Central Question</div>
+    <div class="env-title">The Landscape of First-Order ODEs</div>
     <div class="env-body">
-        <p>Most first-order ODEs \\(y' = f(x, y)\\) resist a clean closed-form solution. But two large, overlapping families admit an explicit solution strategy: <strong>separable equations</strong>, where the right-hand side factors as a product of a function of \\(x\\) alone and a function of \\(y\\) alone, and <strong>exact equations</strong>, where the left-hand side is a perfect differential \\(dF\\) of some potential function \\(F(x,y)\\).</p>
-        <p>These two classes are not curiosities. Separable equations model exponential growth, cooling, logistic populations, and radioactive decay. Exact equations arise naturally in classical mechanics (conservative forces) and thermodynamics (state functions). Mastering them is the foundation for the rest of this course.</p>
+        <p>In Chapter 1 we mastered the integrating-factor method for first-order <em>linear</em> equations \\(y' + P(x)y = Q(x)\\). That technique relies crucially on linearity. But many natural models are nonlinear:</p>
+        <ul>
+            <li><strong>Logistic growth:</strong> \\(y' = ry(1 - y/K)\\)</li>
+            <li><strong>Chemical kinetics:</strong> \\(y' = -ky^2\\)</li>
+            <li><strong>Geometry:</strong> orthogonal trajectories of families of curves</li>
+        </ul>
+        <p>What tools do we have when linearity fails? This chapter develops three: <em>separation of variables</em>, <em>exact equations</em>, and <em>clever substitutions</em> that reduce unfamiliar equations to familiar ones.</p>
     </div>
 </div>
 
-<p>Recall from Chapter 1 that a first-order ODE can be written as</p>
+<p>The unifying idea is structure. A first-order ODE \\(y' = f(x, y)\\) is, in general, impossible to solve in closed form. But if \\(f\\) has special structure, we can exploit it. The three structures we study are:</p>
 
+<ol>
+    <li><strong>Separable:</strong> \\(f(x,y) = g(x)h(y)\\), so the variables can be pulled apart.</li>
+    <li><strong>Exact:</strong> the equation \\(M\\,dx + N\\,dy = 0\\) is the total differential of some function \\(F(x,y)\\).</li>
+    <li><strong>Reducible:</strong> a substitution transforms the equation into one of the first two types.</li>
+</ol>
+
+<p>These methods cover a large fraction of the first-order ODEs that arise in applications. Even when they do not apply directly, the concepts (separation, exactness, reduction by substitution) reappear throughout the theory of differential equations.</p>
+
+<h3>A Guiding Example</h3>
+
+<p>Consider the ODE</p>
 \\[
-\\frac{dy}{dx} = f(x, y) \\qquad \\text{or equivalently} \\qquad M(x,y)\\,dx + N(x,y)\\,dy = 0.
+\\frac{dy}{dx} = \\frac{x}{y}.
 \\]
 
-<p>The differential form \\(M\\,dx + N\\,dy = 0\\) is particularly versatile: it treats \\(x\\) and \\(y\\) symmetrically, which matters when we search for a function \\(F\\) whose total differential equals the left side.</p>
+<p>This is nonlinear (the right side is not linear in \\(y\\)). But notice that we can "separate" the variables:</p>
+\\[
+y\\,dy = x\\,dx.
+\\]
 
-<h3>A Roadmap for This Chapter</h3>
-
-<table>
-<thead><tr><th>Type</th><th>Form</th><th>Key test</th><th>Solution method</th></tr></thead>
-<tbody>
-<tr><td>Separable</td><td>\\(y' = g(y)f(x)\\)</td><td>Can factor right side</td><td>Separate and integrate</td></tr>
-<tr><td>Exact</td><td>\\(M\\,dx + N\\,dy = 0\\)</td><td>\\(M_y = N_x\\)</td><td>Find potential \\(F\\)</td></tr>
-<tr><td>Inexact with IF</td><td>\\(M\\,dx + N\\,dy = 0\\)</td><td>\\(M_y \\neq N_x\\)</td><td>Multiply by integrating factor \\(\\mu\\)</td></tr>
-<tr><td>Homogeneous</td><td>\\(y' = h(y/x)\\)</td><td>Degree 0 in \\((x,y)\\)</td><td>Substitution \\(v = y/x\\)</td></tr>
-<tr><td>Bernoulli</td><td>\\(y' + P(x)y = Q(x)y^n\\)</td><td>Nonlinear power \\(n \\neq 0,1\\)</td><td>Substitution \\(u = y^{1-n}\\)</td></tr>
-</tbody>
-</table>
-
-<p>Each entry reduces the problem to an integral. The art lies in recognizing which type you have.</p>
+<p>Integrating both sides gives \\(\\tfrac{1}{2}y^2 = \\tfrac{1}{2}x^2 + C\\), or equivalently \\(y^2 - x^2 = C\\). The solution curves are hyperbolas. We will formalize this technique in the next section.</p>
 
 <div class="env-block remark">
-    <div class="env-title">On Notation</div>
+    <div class="env-title">Differential Notation</div>
     <div class="env-body">
-        <p>We write partial derivatives as subscripts: \\(M_y = \\partial M / \\partial y\\) and \\(N_x = \\partial N / \\partial x\\). This compact notation is standard in ODE texts and will appear throughout the chapter.</p>
+        <p>Throughout this chapter we write ODEs in <em>differential form</em> \\(M(x,y)\\,dx + N(x,y)\\,dy = 0\\). This is not a new kind of equation; it is just the ODE \\(dy/dx = -M/N\\) rewritten symmetrically in \\(x\\) and \\(y\\). The differential form is natural when testing for exactness and when neither variable is obviously "independent."</p>
     </div>
 </div>
+
+<div class="viz-placeholder" data-viz="viz-direction-field-separable"></div>
 `,
-            visualizations: [],
+            visualizations: [
+                {
+                    id: 'viz-direction-field-separable',
+                    title: 'Direction Field: Separable vs. Non-Separable',
+                    description: 'Compare the direction field of a separable ODE (where slope depends multiplicatively on \\(x\\) and \\(y\\)) with a non-separable one. Toggle between equations and click to trace solution curves.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            scale: 40
+                        });
+
+                        var eqIdx = 0;
+                        var equations = [
+                            { label: "y' = x/y (separable)", f: function(x, y) { return Math.abs(y) < 0.05 ? NaN : x / y; } },
+                            { label: "y' = xy (separable)", f: function(x, y) { return x * y; } },
+                            { label: "y' = x + y (not separable)", f: function(x, y) { return x + y; } },
+                            { label: "y' = sin(x)cos(y) (separable)", f: function(x, y) { return Math.sin(x) * Math.cos(y); } }
+                        ];
+                        var tracedCurves = [];
+
+                        var eqBtn = VizEngine.createButton(controls, 'Next Equation', function() {
+                            eqIdx = (eqIdx + 1) % equations.length;
+                            tracedCurves = [];
+                            draw();
+                        });
+
+                        VizEngine.createButton(controls, 'Clear Curves', function() {
+                            tracedCurves = [];
+                            draw();
+                        });
+
+                        viz.canvas.addEventListener('click', function(e) {
+                            var rect = viz.canvas.getBoundingClientRect();
+                            var pos = viz.toMath(e.clientX - rect.left, e.clientY - rect.top);
+                            var curve = traceSolution(pos[0], pos[1], equations[eqIdx].f);
+                            tracedCurves.push(curve);
+                            draw();
+                        });
+
+                        function traceSolution(x0, y0, f) {
+                            var dt = 0.02;
+                            var pts = [[x0, y0]];
+                            // forward
+                            var x = x0, y = y0;
+                            for (var i = 0; i < 500; i++) {
+                                var s = f(x, y);
+                                if (!isFinite(s)) break;
+                                var k1 = s;
+                                var k2 = f(x + dt/2, y + dt/2 * k1);
+                                var k3 = f(x + dt/2, y + dt/2 * k2);
+                                var k4 = f(x + dt, y + dt * k3);
+                                if (!isFinite(k2)) k2 = k1;
+                                if (!isFinite(k3)) k3 = k2;
+                                if (!isFinite(k4)) k4 = k3;
+                                y = y + dt/6 * (k1 + 2*k2 + 2*k3 + k4);
+                                x = x + dt;
+                                if (Math.abs(y) > 15 || Math.abs(x) > 15) break;
+                                pts.push([x, y]);
+                            }
+                            // backward
+                            x = x0; y = y0;
+                            for (var i = 0; i < 500; i++) {
+                                var s = f(x, y);
+                                if (!isFinite(s)) break;
+                                var k1 = s;
+                                var k2 = f(x - dt/2, y - dt/2 * k1);
+                                var k3 = f(x - dt/2, y - dt/2 * k2);
+                                var k4 = f(x - dt, y - dt * k3);
+                                if (!isFinite(k2)) k2 = k1;
+                                if (!isFinite(k3)) k3 = k2;
+                                if (!isFinite(k4)) k4 = k3;
+                                y = y - dt/6 * (k1 + 2*k2 + 2*k3 + k4);
+                                x = x - dt;
+                                if (Math.abs(y) > 15 || Math.abs(x) > 15) break;
+                                pts.unshift([x, y]);
+                            }
+                            return pts;
+                        }
+
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid();
+                            viz.drawAxes();
+                            var ctx = viz.ctx;
+
+                            var f = equations[eqIdx].f;
+                            var minX = Math.floor(-viz.originX / viz.scale);
+                            var maxX = Math.ceil((viz.width - viz.originX) / viz.scale);
+                            var minY = Math.floor(-(viz.height - viz.originY) / viz.scale);
+                            var maxY = Math.ceil(viz.originY / viz.scale);
+
+                            // direction field
+                            var spacing = 0.5;
+                            for (var x = minX; x <= maxX; x += spacing) {
+                                for (var y = minY; y <= maxY; y += spacing) {
+                                    var s = f(x, y);
+                                    if (!isFinite(s)) continue;
+                                    var angle = Math.atan(s);
+                                    var len = 8;
+                                    var sx0 = viz.toScreen(x, y);
+                                    ctx.strokeStyle = viz.colors.text + '66';
+                                    ctx.lineWidth = 1;
+                                    ctx.beginPath();
+                                    ctx.moveTo(sx0[0] - len * Math.cos(angle), sx0[1] + len * Math.sin(angle));
+                                    ctx.lineTo(sx0[0] + len * Math.cos(angle), sx0[1] - len * Math.sin(angle));
+                                    ctx.stroke();
+                                }
+                            }
+
+                            // traced curves
+                            var curveColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green, viz.colors.pink];
+                            for (var c = 0; c < tracedCurves.length; c++) {
+                                var curve = tracedCurves[c];
+                                var col = curveColors[c % curveColors.length];
+                                ctx.strokeStyle = col;
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                for (var i = 0; i < curve.length; i++) {
+                                    var sp = viz.toScreen(curve[i][0], curve[i][1]);
+                                    if (i === 0) ctx.moveTo(sp[0], sp[1]);
+                                    else ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+                            }
+
+                            // label
+                            viz.screenText(equations[eqIdx].label, viz.width / 2, 20, viz.colors.white, 14);
+                            viz.screenText('Click to trace a solution curve', viz.width / 2, viz.height - 12, viz.colors.text, 11);
+                        }
+
+                        draw();
+                        return viz;
+                    }
+                }
+            ],
             exercises: []
         },
 
@@ -67,362 +208,211 @@ window.CHAPTERS.push({
 <h2>Separable Equations</h2>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Separable ODE)</div>
+    <div class="env-title">Definition (Separable Equation)</div>
     <div class="env-body">
         <p>A first-order ODE is <strong>separable</strong> if it can be written in the form</p>
         \\[
-        \\frac{dy}{dx} = f(x)\\,g(y),
+        \\frac{dy}{dx} = g(x) \\, h(y),
         \\]
-        <p>where \\(f\\) depends only on \\(x\\) and \\(g\\) depends only on \\(y\\). Equivalently, in differential form:</p>
+        <p>where \\(g\\) depends only on \\(x\\) and \\(h\\) depends only on \\(y\\). Equivalently, in differential form:</p>
         \\[
-        \\frac{dy}{g(y)} = f(x)\\,dx \\quad \\text{(assuming } g(y) \\neq 0\\text{)}.
+        \\frac{1}{h(y)}\\,dy = g(x)\\,dx.
         \\]
     </div>
 </div>
 
-<p>The name comes from the fact that the variables <em>separate</em>: all \\(y\\)-expressions move to the left, all \\(x\\)-expressions to the right. Integrating both sides then yields the solution.</p>
+<h3>The Method</h3>
+
+<p>If \\(h(y) \\neq 0\\), we divide by \\(h(y)\\) and integrate both sides:</p>
+\\[
+\\int \\frac{1}{h(y)}\\,dy = \\int g(x)\\,dx + C.
+\\]
+
+<p>This reduces the ODE to a pair of antiderivatives. If we can evaluate both integrals, we get an <em>implicit</em> solution \\(H(y) = G(x) + C\\), where \\(H'(y) = 1/h(y)\\) and \\(G'(x) = g(x)\\).</p>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 2.1 (Solution by Separation)</div>
+    <div class="env-title">Theorem 2.1 (Separation of Variables)</div>
     <div class="env-body">
-        <p>If \\(g(y_0) \\neq 0\\) at the initial point, the solution of</p>
-        \\[\\frac{dy}{dx} = f(x)\\,g(y), \\quad y(x_0) = y_0\\]
-        <p>is given implicitly by</p>
-        \\[\\int_{y_0}^{y} \\frac{ds}{g(s)} = \\int_{x_0}^{x} f(t)\\,dt.\\]
-        <p>If \\(g(y_0) = 0\\), then \\(y \\equiv y_0\\) is a constant (equilibrium) solution.</p>
+        <p>Suppose \\(g\\) is continuous on an interval \\(I\\) and \\(h\\) is continuous and nonzero on an interval \\(J\\). If \\(H(y) = \\int \\frac{dy}{h(y)}\\) and \\(G(x) = \\int g(x)\\,dx\\), then every solution of \\(y' = g(x)h(y)\\) with values in \\(J\\) satisfies</p>
+        \\[
+        H(y) = G(x) + C.
+        \\]
+        <p>Moreover, if \\(h(y_0) = 0\\) for some \\(y_0\\), then \\(y(x) \\equiv y_0\\) is also a solution (a <strong>singular solution</strong> or <strong>equilibrium</strong>).</p>
     </div>
 </div>
 
-<h3>The Separation Algorithm</h3>
-
-<ol>
-    <li>Write the ODE as \\(dy/dx = f(x)g(y)\\).</li>
-    <li>If \\(g(y) \\neq 0\\), divide both sides by \\(g(y)\\).</li>
-    <li>Multiply both sides by \\(dx\\).</li>
-    <li>Integrate the left side with respect to \\(y\\), the right side with respect to \\(x\\).</li>
-    <li>Solve (if possible) for \\(y\\) explicitly; otherwise leave as an implicit relation.</li>
-    <li>Check for equilibrium solutions where \\(g(y) = 0\\) (these may not arise from step 4).</li>
-</ol>
+<div class="env-block proof">
+    <div class="env-title">Proof</div>
+    <div class="env-body">
+        <p>Let \\(y(x)\\) be a solution with \\(h(y(x)) \\neq 0\\) on the interval. Dividing the ODE by \\(h(y)\\):</p>
+        \\[
+        \\frac{1}{h(y)} \\frac{dy}{dx} = g(x).
+        \\]
+        <p>By the chain rule, the left side is \\(\\frac{d}{dx}[H(y(x))]\\). Integrating both sides with respect to \\(x\\) gives \\(H(y) = G(x) + C\\). When \\(h(y_0) = 0\\), the constant function \\(y \\equiv y_0\\) trivially satisfies \\(y' = g(x) \\cdot 0 = 0\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example: Exponential Growth</div>
+    <div class="env-title">Example: Population Growth</div>
     <div class="env-body">
-        <p>Solve \\(dy/dx = ky\\) where \\(k\\) is a constant.</p>
-        <p>Separate: \\(dy/y = k\\,dx\\). Integrate: \\(\\ln|y| = kx + C_1\\). Exponentiate: \\(|y| = e^{C_1} e^{kx}\\). Absorbing the sign into the constant: \\(y = Ce^{kx}\\) for any \\(C \\neq 0\\). The equilibrium \\(y \\equiv 0\\) (from \\(g(0)=0\\)) is included when \\(C = 0\\).</p>
+        <p>Solve \\(\\frac{dy}{dx} = ky\\), \\(y(0) = y_0\\).</p>
+        <p><strong>Step 1:</strong> Separate: \\(\\frac{dy}{y} = k\\,dx\\) (valid when \\(y \\neq 0\\)).</p>
+        <p><strong>Step 2:</strong> Integrate: \\(\\ln|y| = kx + C_1\\).</p>
+        <p><strong>Step 3:</strong> Solve for \\(y\\): \\(y = Ae^{kx}\\) where \\(A = \\pm e^{C_1}\\).</p>
+        <p><strong>Step 4:</strong> Apply IC: \\(y_0 = A\\), so \\(y = y_0 e^{kx}\\).</p>
+        <p>Note: \\(y \\equiv 0\\) is also a solution (the singular solution), recovered when \\(y_0 = 0\\).</p>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example: Newton's Law of Cooling</div>
+    <div class="env-title">Example: Logistic Equation</div>
     <div class="env-body">
-        <p>A body at temperature \\(T\\) cools in a medium at temperature \\(T_m\\). Newton's law: \\(dT/dt = -k(T - T_m)\\).</p>
-        <p>Let \\(u = T - T_m\\). Then \\(du/dt = -ku\\), which is exponential decay. Solution: \\(u(t) = u_0 e^{-kt}\\), i.e., \\(T(t) = T_m + (T_0 - T_m)e^{-kt}\\).</p>
+        <p>Solve \\(\\frac{dy}{dx} = ry\\left(1 - \\frac{y}{K}\\right)\\), \\(y(0) = y_0 > 0\\).</p>
+        <p>Separate: \\(\\frac{dy}{y(1-y/K)} = r\\,dx\\). Use partial fractions:</p>
+        \\[
+        \\frac{1}{y(1-y/K)} = \\frac{1}{y} + \\frac{1/K}{1-y/K}.
+        \\]
+        <p>Integrating: \\(\\ln|y| - \\ln|1 - y/K| = rx + C\\). Exponentiating and applying the initial condition gives the logistic curve:</p>
+        \\[
+        y(x) = \\frac{K}{1 + \\left(\\frac{K}{y_0} - 1\\right)e^{-rx}}.
+        \\]
+        <p>Equilibria: \\(y \\equiv 0\\) and \\(y \\equiv K\\).</p>
     </div>
 </div>
 
 <div class="env-block remark">
-    <div class="env-title">Lost Solutions</div>
+    <div class="env-title">Warning: Lost Solutions</div>
     <div class="env-body">
-        <p>When we divide by \\(g(y)\\), we implicitly assume \\(g(y) \\neq 0\\). The values \\(y^*\\) where \\(g(y^*) = 0\\) give constant solutions \\(y \\equiv y^*\\) (called <em>equilibrium</em> or <em>singular</em> solutions). Always check these separately. Sometimes they are the only physically relevant solutions.</p>
+        <p>When we divide by \\(h(y)\\), we assume \\(h(y) \\neq 0\\). Any value \\(y_0\\) where \\(h(y_0) = 0\\) gives a constant (equilibrium) solution that the separation method misses. <strong>Always check for equilibria separately.</strong></p>
     </div>
 </div>
 
 <div class="viz-placeholder" data-viz="viz-separable-solution"></div>
-<div class="viz-placeholder" data-viz="viz-direction-field-separable"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-separable-solution',
-                    title: 'Separation of Variables: Animated Steps',
-                    description: 'Watch the separation algorithm unfold step by step. Choose an equation and see the variables migrate to opposite sides, then integrate to get the solution family.',
+                    title: 'Animated Separation of Variables',
+                    description: 'Watch the three-step process: (1) the ODE is rewritten with \\(y\\)-terms on the left and \\(x\\)-terms on the right, (2) both sides are integrated, (3) solution curves appear. Drag the initial condition to see different solutions.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 400, originX: 70, originY: 200, scale: 50 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            scale: 30, originX: 280, originY: 280
+                        });
 
-                        var eqIdx = 0;
                         var step = 0;
+                        var y0 = 1.0;
                         var animT = 0;
                         var animating = false;
 
-                        var equations = [
-                            { label: "dy/dx = ky (k=1)", f: function(x,y){ return y; }, g: function(x){ return 1; },
-                              family: function(C, x){ return C * Math.exp(x); },
-                              Cvals: [-2,-1,-0.5,0.5,1,2], name: 'y = Ce^x', eqs: ['dy/dx = y','dy/y = dx','ln|y| = x + C','y = Ce^x'] },
-                            { label: "dy/dx = -x/y", f: function(x,y){ return -x/y; }, g: function(x){ return 1; },
-                              family: function(C, x){ return Math.sqrt(Math.max(0, C - x*x)); },
-                              Cvals: [1,2,3,4,5,6], name: 'x²+y²=C (circles)', eqs: ['dy/dx = -x/y','y dy = -x dx','y²/2 = -x²/2 + C','x²+y²=C'] },
-                            { label: "dy/dx = x·y²", f: function(x,y){ return x*y*y; }, g: function(x){ return 1; },
-                              family: function(C, x){ return C !== 0 ? 1/(C - x*x/2) : 0; },
-                              Cvals: [0.5,1,2,3,5,8], name: 'y = 1/(C - x²/2)', eqs: ['dy/dx = xy²','dy/y² = x dx','-1/y = x²/2 + C','y = 1/(C - x²/2)'] }
-                        ];
-
-                        var eq = equations[eqIdx];
-
-                        // Equation selector
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'margin:4px 8px 4px 0;padding:3px 6px;background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;font-size:0.78rem;';
-                        equations.forEach(function(e, i) {
-                            var o = document.createElement('option');
-                            o.value = i; o.textContent = e.label;
-                            sel.appendChild(o);
-                        });
-                        sel.addEventListener('change', function() {
-                            eqIdx = parseInt(sel.value);
-                            eq = equations[eqIdx];
-                            step = 0; animating = false;
+                        var drag = viz.addDraggable('ic', 0, y0, viz.colors.teal, 8, function(wx, wy) {
+                            drag.x = 0;
+                            y0 = Math.max(-4, Math.min(4, wy));
+                            drag.y = y0;
                             draw();
                         });
-                        controls.appendChild(sel);
 
-                        var btnNext = VizEngine.createButton(controls, 'Next Step', function() {
-                            if (step < 3) { step++; draw(); }
-                        });
-                        VizEngine.createButton(controls, 'Reset', function() {
-                            step = 0; animating = false; draw();
+                        VizEngine.createButton(controls, 'Step Through', function() {
+                            step = (step + 1) % 4;
+                            draw();
                         });
 
-                        var stepColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.green];
-                        var stepLabels = ['1. Original ODE', '2. Separate variables', '3. Integrate both sides', '4. General solution'];
+                        VizEngine.createButton(controls, 'Animate', function() {
+                            if (animating) return;
+                            animating = true;
+                            step = 0;
+                            animT = 0;
+                            function tick() {
+                                animT += 0.02;
+                                if (animT > 1) {
+                                    animT = 0;
+                                    step++;
+                                    if (step > 3) { step = 3; animating = false; draw(); return; }
+                                }
+                                draw();
+                                if (animating) requestAnimationFrame(tick);
+                            }
+                            tick();
+                        });
 
+                        // Equation: dy/dx = -x/y  =>  y dy = -x dx  =>  y^2/2 = -x^2/2 + C  =>  x^2 + y^2 = C (circles)
                         function draw() {
                             viz.clear();
                             viz.drawGrid();
                             viz.drawAxes();
-                            viz.screenText('x', viz.width - 16, viz.originY - 16, viz.colors.text, 12);
-                            viz.screenText('y', viz.originX + 10, 10, viz.colors.text, 12);
-
-                            // Draw solution curves
-                            var xMin = -viz.originX / viz.scale, xMax = (viz.width - viz.originX) / viz.scale;
-                            var alphas = [0.2, 0.4, 0.6, 0.7, 0.85, 1.0];
-                            var showCurves = step >= 3 ? 1.0 : step >= 2 ? 0.55 : step >= 1 ? 0.25 : 0.12;
-
-                            eq.Cvals.forEach(function(C, ci) {
-                                var ctx = viz.ctx;
-                                var col = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green, viz.colors.pink][ci % 6];
-                                ctx.globalAlpha = showCurves * (0.5 + 0.5 * alphas[ci]);
-                                ctx.strokeStyle = col;
-                                ctx.lineWidth = step >= 3 ? 2 : 1;
-                                ctx.beginPath();
-                                var started = false;
-                                var steps = 400;
-                                for (var i = 0; i <= steps; i++) {
-                                    var x = xMin + (xMax - xMin) * i / steps;
-                                    var y = eq.family(C, x);
-                                    if (!isFinite(y) || Math.abs(y) > 6) { started = false; continue; }
-                                    var s = viz.toScreen(x, y);
-                                    if (!started) { ctx.moveTo(s[0], s[1]); started = true; } else { ctx.lineTo(s[0], s[1]); }
-                                }
-                                ctx.stroke();
-                                // Also negative branch for circles
-                                if (eq.Cvals === equations[1].Cvals && C > 0) {
-                                    ctx.beginPath(); started = false;
-                                    for (var i = 0; i <= steps; i++) {
-                                        var x = xMin + (xMax - xMin) * i / steps;
-                                        var y = -Math.sqrt(Math.max(0, C - x*x));
-                                        if (!isFinite(y)) { started = false; continue; }
-                                        var s = viz.toScreen(x, y);
-                                        if (!started) { ctx.moveTo(s[0], s[1]); started = true; } else { ctx.lineTo(s[0], s[1]); }
-                                    }
-                                    ctx.stroke();
-                                }
-                                ctx.globalAlpha = 1;
-                            });
-
-                            // Step panel
-                            var panelX = 10, panelY = 10, panelW = viz.width - 20, panelH = 90;
                             var ctx = viz.ctx;
-                            ctx.fillStyle = '#0c0c20cc';
-                            ctx.strokeStyle = '#1a1a40';
-                            ctx.lineWidth = 1;
-                            ctx.beginPath();
-                            ctx.roundRect ? ctx.roundRect(panelX, panelY, panelW, panelH, 6) : ctx.rect(panelX, panelY, panelW, panelH);
-                            ctx.fill(); ctx.stroke();
 
-                            // Progress dots
-                            for (var i = 0; i <= 3; i++) {
-                                ctx.fillStyle = i <= step ? stepColors[i] : '#2a2a4a';
-                                ctx.beginPath();
-                                ctx.arc(panelX + 20 + i * 36, panelY + 16, 7, 0, Math.PI * 2);
-                                ctx.fill();
-                                if (i < step) {
-                                    ctx.strokeStyle = stepColors[i];
-                                    ctx.lineWidth = 1;
+                            var stepLabels = [
+                                "dy/dx = -x/y",
+                                "y dy = -x dx   (separated!)",
+                                "y\u00B2/2 = -x\u00B2/2 + C   (integrated)",
+                                "x\u00B2 + y\u00B2 = R\u00B2   (solution curves: circles)"
+                            ];
+                            viz.screenText('Step ' + step + ': ' + stepLabels[step], viz.width / 2, 20, viz.colors.white, 13);
+
+                            if (step >= 3) {
+                                // draw multiple solution circles
+                                var R0 = Math.sqrt(y0 * y0);
+                                for (var rr = 0.5; rr <= 5; rr += 0.7) {
+                                    var col = (Math.abs(rr - R0) < 0.4) ? viz.colors.teal : viz.colors.blue + '44';
+                                    var lw = (Math.abs(rr - R0) < 0.4) ? 2.5 : 1;
+                                    ctx.strokeStyle = col;
+                                    ctx.lineWidth = lw;
                                     ctx.beginPath();
-                                    ctx.moveTo(panelX + 27 + (i-1)*36, panelY + 16);
-                                    ctx.lineTo(panelX + 13 + i*36, panelY + 16);
+                                    var sp = viz.toScreen(rr, 0);
+                                    ctx.arc(viz.originX, viz.originY, rr * viz.scale, 0, Math.PI * 2);
                                     ctx.stroke();
                                 }
-                                ctx.fillStyle = i <= step ? stepColors[i] : '#3a3a5a';
-                                ctx.font = '9px -apple-system,sans-serif';
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'top';
-                                ctx.fillText((i+1).toString(), panelX + 20 + i*36, panelY + 27);
+
+                                // highlight the specific solution through (0, y0)
+                                viz.drawPoint(0, y0, viz.colors.teal, '(0, ' + y0.toFixed(1) + ')', 6);
+                            } else if (step >= 2) {
+                                // show one integrated circle
+                                var R = Math.abs(y0);
+                                if (R > 0.1) {
+                                    ctx.strokeStyle = viz.colors.teal;
+                                    ctx.lineWidth = 2;
+                                    ctx.beginPath();
+                                    ctx.arc(viz.originX, viz.originY, R * viz.scale, 0, Math.PI * 2);
+                                    ctx.stroke();
+                                }
+                                viz.drawPoint(0, y0, viz.colors.teal, null, 6);
+                            } else if (step >= 1) {
+                                // show direction field with separation arrows
+                                drawDirectionField(ctx);
+                                viz.drawPoint(0, y0, viz.colors.teal, null, 6);
+                                // arrows indicating separation
+                                viz.screenText('y-stuff on left, x-stuff on right', viz.width / 2, viz.height - 30, viz.colors.orange, 12);
+                            } else {
+                                drawDirectionField(ctx);
+                                viz.drawPoint(0, y0, viz.colors.teal, null, 6);
                             }
 
-                            ctx.fillStyle = stepColors[step];
-                            ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.textAlign = 'left';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(stepLabels[step], panelX + 160, panelY + 16);
-
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = '14px monospace';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(eq.eqs[step], viz.width / 2, panelY + 55);
-
-                            if (step === 3) {
-                                ctx.fillStyle = viz.colors.green;
-                                ctx.font = '11px -apple-system,sans-serif';
-                                ctx.textAlign = 'center';
-                                ctx.fillText('Solution family: ' + eq.name, viz.width / 2, panelY + 78);
-                            }
+                            viz.drawDraggables();
                         }
 
-                        draw();
-                        return viz;
-                    }
-                },
-                {
-                    id: 'viz-direction-field-separable',
-                    title: 'Slope Field + Separatrices for Separable ODEs',
-                    description: 'The slope field of a separable ODE shows the direction of solutions everywhere. Equilibria are horizontal lines where the slope is zero for all x. Click to seed a solution curve.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 400, originX: 310, originY: 200, scale: 55 });
-
-                        var eqIdx = 0;
-                        var seedCurves = [];
-
-                        var equations = [
-                            { label: 'dy/dx = y(1-y)  [Logistic]',
-                              f: function(x,y){ return y*(1-y); },
-                              equilibria: [0, 1],
-                              eqColors: [viz.colors.orange, viz.colors.teal] },
-                            { label: 'dy/dx = sin(y)',
-                              f: function(x,y){ return Math.sin(y); },
-                              equilibria: [0, Math.PI, -Math.PI],
-                              eqColors: [viz.colors.blue, viz.colors.orange, viz.colors.orange] },
-                            { label: 'dy/dx = x·y  [Gauss]',
-                              f: function(x,y){ return x*y; },
-                              equilibria: [0],
-                              eqColors: [viz.colors.teal] },
-                            { label: 'dy/dx = (y-1)(y+1)',
-                              f: function(x,y){ return (y-1)*(y+1); },
-                              equilibria: [1, -1],
-                              eqColors: [viz.colors.teal, viz.colors.orange] }
-                        ];
-
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'margin:4px 8px 4px 0;padding:3px 6px;background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;font-size:0.78rem;';
-                        equations.forEach(function(e,i) {
-                            var o = document.createElement('option'); o.value = i; o.textContent = e.label;
-                            sel.appendChild(o);
-                        });
-                        sel.addEventListener('change', function() {
-                            eqIdx = parseInt(sel.value); seedCurves = []; draw();
-                        });
-                        controls.appendChild(sel);
-                        VizEngine.createButton(controls, 'Clear curves', function() { seedCurves = []; draw(); });
-
-                        var eq = function() { return equations[eqIdx]; };
-
-                        // Click to seed curve
-                        viz.canvas.addEventListener('click', function(e) {
-                            var r = viz.canvas.getBoundingClientRect();
-                            var mx = (e.clientX - r.left), my = (e.clientY - r.top);
-                            var pt = viz.toMath(mx, my);
-                            seedCurves.push({ x0: pt[0], y0: pt[1] });
-                            draw();
-                        });
-
-                        function integrateRK4(f, x0, y0, xEnd, h) {
-                            var pts = [[x0, y0]];
-                            var x = x0, y = y0;
-                            var sign = xEnd > x0 ? 1 : -1;
-                            h = sign * Math.abs(h);
-                            var maxSteps = 500;
-                            for (var i = 0; i < maxSteps; i++) {
-                                if (sign > 0 && x >= xEnd) break;
-                                if (sign < 0 && x <= xEnd) break;
-                                var k1 = f(x, y);
-                                var k2 = f(x + h/2, y + h/2*k1);
-                                var k3 = f(x + h/2, y + h/2*k2);
-                                var k4 = f(x + h, y + h*k3);
-                                y = y + h/6*(k1+2*k2+2*k3+k4);
-                                x = x + h;
-                                if (!isFinite(y) || Math.abs(y) > 8) break;
-                                pts.push([x, y]);
-                            }
-                            return pts;
-                        }
-
-                        function draw() {
-                            viz.clear();
-                            viz.drawGrid();
-                            viz.drawAxes();
-                            var ctx = viz.ctx;
-                            var e = eq();
-                            var f = e.f;
-
-                            // Slope field
-                            var xMin = -viz.originX/viz.scale, xMax = (viz.width-viz.originX)/viz.scale;
-                            var yMin = -(viz.height-viz.originY)/viz.scale, yMax = viz.originY/viz.scale;
-                            var nx = 22, ny = 16;
-                            var dx = (xMax-xMin)/nx, dy = (yMax-yMin)/ny;
-                            var arrowLen = Math.min(dx,dy)*0.38;
-                            ctx.strokeStyle = viz.colors.text + '99';
-                            ctx.lineWidth = 1;
-                            for (var i = 0; i <= nx; i++) {
-                                for (var j = 0; j <= ny; j++) {
-                                    var x = xMin + i*dx, y = yMin + j*dy;
-                                    var slope = f(x,y);
-                                    if (!isFinite(slope)) continue;
-                                    var mag = Math.sqrt(1 + slope*slope);
-                                    var ddx = arrowLen/mag, ddy = slope*arrowLen/mag;
-                                    var s0 = viz.toScreen(x-ddx/2, y-ddy/2);
-                                    var s1 = viz.toScreen(x+ddx/2, y+ddy/2);
-                                    ctx.beginPath(); ctx.moveTo(s0[0],s0[1]); ctx.lineTo(s1[0],s1[1]); ctx.stroke();
+                        function drawDirectionField(ctx) {
+                            var minX = Math.floor(-viz.originX / viz.scale);
+                            var maxX = Math.ceil((viz.width - viz.originX) / viz.scale);
+                            var minY = Math.floor(-(viz.height - viz.originY) / viz.scale);
+                            var maxY = Math.ceil(viz.originY / viz.scale);
+                            for (var x = minX; x <= maxX; x += 0.6) {
+                                for (var y = minY; y <= maxY; y += 0.6) {
+                                    if (Math.abs(y) < 0.05) continue;
+                                    var s = -x / y;
+                                    if (!isFinite(s)) continue;
+                                    var angle = Math.atan(s);
+                                    var len = 6;
+                                    var sp = viz.toScreen(x, y);
+                                    ctx.strokeStyle = viz.colors.text + '55';
+                                    ctx.lineWidth = 0.8;
+                                    ctx.beginPath();
+                                    ctx.moveTo(sp[0] - len * Math.cos(angle), sp[1] + len * Math.sin(angle));
+                                    ctx.lineTo(sp[0] + len * Math.cos(angle), sp[1] - len * Math.sin(angle));
+                                    ctx.stroke();
                                 }
                             }
-
-                            // Equilibria (separatrices)
-                            e.equilibria.forEach(function(yeq, ci) {
-                                var col = e.eqColors[ci] || viz.colors.yellow;
-                                ctx.strokeStyle = col;
-                                ctx.lineWidth = 2;
-                                ctx.setLineDash([6,4]);
-                                ctx.beginPath();
-                                ctx.moveTo(0, viz.toScreen(xMin, yeq)[1]);
-                                ctx.lineTo(viz.width, viz.toScreen(xMax, yeq)[1]);
-                                ctx.stroke();
-                                ctx.setLineDash([]);
-                                ctx.fillStyle = col;
-                                ctx.font = '11px -apple-system,sans-serif';
-                                ctx.textAlign = 'left';
-                                ctx.textBaseline = 'bottom';
-                                ctx.fillText('y=' + yeq.toFixed(2) + ' (equilibrium)', 8, viz.toScreen(0, yeq)[1] - 4);
-                            });
-
-                            // Seeded solution curves
-                            var curveColors = [viz.colors.blue, viz.colors.pink, viz.colors.green, viz.colors.orange, viz.colors.purple, viz.colors.red];
-                            seedCurves.forEach(function(seed, ci) {
-                                var col = curveColors[ci % curveColors.length];
-                                var fwd = integrateRK4(f, seed.x0, seed.y0, xMax, 0.04);
-                                var bwd = integrateRK4(f, seed.x0, seed.y0, xMin, 0.04);
-                                var pts = bwd.slice().reverse().concat(fwd.slice(1));
-                                ctx.strokeStyle = col;
-                                ctx.lineWidth = 2.5;
-                                ctx.beginPath();
-                                var started = false;
-                                pts.forEach(function(p) {
-                                    var s = viz.toScreen(p[0], p[1]);
-                                    if (p[1] > yMax+1 || p[1] < yMin-1) { started = false; return; }
-                                    if (!started) { ctx.moveTo(s[0],s[1]); started=true; } else ctx.lineTo(s[0],s[1]);
-                                });
-                                ctx.stroke();
-                                viz.drawPoint(seed.x0, seed.y0, col, null, 5);
-                            });
-
-                            viz.screenText('Click canvas to seed a solution curve', viz.width/2, viz.height-14, viz.colors.text, 11);
                         }
 
                         draw();
@@ -432,82 +422,181 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Solve the separable ODE \\(\\dfrac{dy}{dx} = xy\\) with initial condition \\(y(0) = 2\\).',
-                    hint: 'Separate: \\(dy/y = x\\,dx\\). Integrate both sides.',
-                    solution: 'Separating: \\(dy/y = x\\,dx\\). Integrating: \\(\\ln|y| = x^2/2 + C_1\\), so \\(y = Ce^{x^2/2}\\). Applying \\(y(0)=2\\): \\(C=2\\). Solution: \\(y = 2e^{x^2/2}\\).'
+                    question: 'Solve the separable ODE \\(\\frac{dy}{dx} = \\frac{x^2}{1+y^2}\\) with \\(y(0) = 0\\).',
+                    hint: 'Separate to get \\((1+y^2)\\,dy = x^2\\,dx\\). Integrate both sides.',
+                    solution: 'Separating: \\((1+y^2)\\,dy = x^2\\,dx\\). Integrating: \\(y + \\frac{y^3}{3} = \\frac{x^3}{3} + C\\). With \\(y(0)=0\\): \\(C = 0\\). So \\(y + \\frac{y^3}{3} = \\frac{x^3}{3}\\), or equivalently \\(3y + y^3 = x^3\\). This defines \\(y\\) implicitly.'
                 },
                 {
-                    question: 'Find all equilibrium solutions of \\(dy/dx = y^2 - 4\\) and determine their stability.',
-                    hint: 'Set \\(y^2 - 4 = 0\\). Then check the sign of \\(f\'(y)\\) at each equilibrium.',
-                    solution: 'Equilibria: \\(y^2=4\\), so \\(y=\\pm 2\\). Write \\(f(y)=y^2-4\\), \\(f\'(y)=2y\\). At \\(y=2\\): \\(f\'(2)=4>0\\), so \\(y=2\\) is unstable. At \\(y=-2\\): \\(f\'(-2)=-4<0\\), so \\(y=-2\\) is stable (an attractor).'
+                    question: 'Find all solutions of \\(y\' = y^2\\). What happens to the solution with \\(y(0) = 1\\) as \\(x \\to 1^-\\)?',
+                    hint: 'Separate: \\(y^{-2}\\,dy = dx\\). Do not forget the equilibrium \\(y = 0\\).',
+                    solution: 'Separating and integrating: \\(-1/y = x + C\\), so \\(y = -1/(x+C)\\). With \\(y(0)=1\\): \\(C = -1\\), giving \\(y = 1/(1-x)\\). As \\(x \\to 1^-\\), \\(y \\to +\\infty\\): <strong>finite-time blowup</strong>. The equilibrium \\(y \\equiv 0\\) is also a solution.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 3: Separable Examples
+        // SECTION 3: Examples — Separable Equations in Practice
         // ================================================================
         {
             id: 'sec-examples-sep',
-            title: 'Separable Examples',
+            title: 'Worked Examples',
             content: `
-<h2>Separable Examples</h2>
+<h2>Separable Equations in Practice</h2>
 
-<p>We work through four examples that span the range of behavior: clean explicit solutions, implicit solutions, logistic growth, and a case where separation fails (motivating later methods).</p>
+<p>Separation of variables is one of the most widely applicable techniques in differential equations. Let us work through several examples that illustrate common patterns and pitfalls.</p>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.1: Logistic Growth</div>
+    <div class="env-title">Example 2.1: Newton's Law of Cooling</div>
     <div class="env-body">
-        <p>The logistic model \\(dP/dt = rP(1 - P/K)\\) describes a population limited by carrying capacity \\(K\\). This is separable with \\(f(t) = r\\) and \\(g(P) = P(1-P/K)\\).</p>
-        <p>Partial fractions: \\(\\dfrac{dP}{P(1-P/K)} = \\dfrac{dP}{P} + \\dfrac{dP/K}{1-P/K}\\).</p>
-        <p>Integrating: \\(\\ln|P| - \\ln|1-P/K| = rt + C\\), which gives</p>
-        \\[P(t) = \\frac{K}{1 + Ae^{-rt}}, \\quad A = \\frac{K - P_0}{P_0}.\\]
-        <p>As \\(t \\to \\infty\\), \\(P \\to K\\) (the carrying capacity) from below if \\(P_0 < K\\).</p>
+        <p>A body at temperature \\(T\\) cools in an environment at temperature \\(T_e\\). Newton's law states:</p>
+        \\[
+        \\frac{dT}{dt} = -k(T - T_e), \\quad k > 0.
+        \\]
+        <p><strong>Solution.</strong> Let \\(u = T - T_e\\), so \\(du/dt = -ku\\). Separating: \\(du/u = -k\\,dt\\). Integrating: \\(\\ln|u| = -kt + C\\), so \\(u = Ae^{-kt}\\), giving</p>
+        \\[
+        T(t) = T_e + (T_0 - T_e)e^{-kt},
+        \\]
+        <p>where \\(T_0 = T(0)\\). The temperature approaches \\(T_e\\) exponentially.</p>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.2: Orthogonal Trajectories</div>
+    <div class="env-title">Example 2.2: Radioactive Decay Chain</div>
     <div class="env-body">
-        <p>A family of curves satisfies \\(y = Cx^2\\), so \\(y' = 2y/x\\). The orthogonal trajectories satisfy \\(y' = -x/(2y)\\) (negative reciprocal slopes).</p>
-        <p>Separating: \\(2y\\,dy = -x\\,dx\\). Integrating: \\(y^2 = -x^2/2 + C'\\), i.e., \\(x^2/2 + y^2 = C'\\). These are ellipses centered at the origin.</p>
+        <p>A substance decays at a rate proportional to its amount: \\(dy/dt = -\\lambda y\\). This is the same separable form as exponential growth, giving \\(y(t) = y_0 e^{-\\lambda t}\\). The <strong>half-life</strong> is \\(t_{1/2} = \\ln 2/\\lambda\\).</p>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.3: Radioactive Decay</div>
+    <div class="env-title">Example 2.3: A Nonlinear Example</div>
     <div class="env-body">
-        <p>A radioactive substance decays at a rate proportional to the amount present: \\(dA/dt = -kA\\), \\(A(0) = A_0\\).</p>
-        <p>Solution: \\(A(t) = A_0 e^{-kt}\\). The half-life \\(t_{1/2}\\) satisfies \\(A_0/2 = A_0 e^{-kt_{1/2}}\\), giving \\(t_{1/2} = \\ln 2 / k\\).</p>
-        <p>Carbon-14 has half-life \\(\\approx 5730\\) years, so \\(k \\approx 1.21 \\times 10^{-4}\\) yr\\(^{-1}\\).</p>
+        <p>Solve \\(\\frac{dy}{dx} = \\frac{y \\cos x}{1 + 2y^2}\\), \\(y(0) = 1\\).</p>
+        <p><strong>Step 1:</strong> Separate: \\(\\frac{1+2y^2}{y}\\,dy = \\cos x\\,dx\\), i.e., \\(\\left(\\frac{1}{y} + 2y\\right)\\,dy = \\cos x\\,dx\\).</p>
+        <p><strong>Step 2:</strong> Integrate: \\(\\ln|y| + y^2 = \\sin x + C\\).</p>
+        <p><strong>Step 3:</strong> Apply IC: \\(0 + 1 = 0 + C\\), so \\(C = 1\\).</p>
+        <p><strong>Solution:</strong> \\(\\ln|y| + y^2 = \\sin x + 1\\) (implicit).</p>
+        <p>Not every separable equation yields an explicit formula. Implicit solutions are perfectly valid.</p>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.4: Implicit Solution</div>
+    <div class="env-title">Example 2.4: An ODE That Looks Separable But Isn't</div>
     <div class="env-body">
-        <p>Solve \\(dy/dx = (1+y^2)/(1+x^2)\\).</p>
-        <p>Separate: \\(dy/(1+y^2) = dx/(1+x^2)\\). Integrate: \\(\\arctan y = \\arctan x + C\\). This can be written \\(y = \\tan(\\arctan x + C)\\), or using the addition formula:</p>
-        \\[y = \\frac{x + A}{1 - Ax}, \\quad A = \\tan C.\\]
-        <p>Note this blows up when \\(x = 1/A\\), so the solution interval depends on the initial condition.</p>
+        <p>Is \\(y' = x + y\\) separable? No. We cannot write \\(x + y\\) as a product \\(g(x)h(y)\\). The sum structure prevents separation. This equation is linear (Chapter 1 methods apply), but not separable.</p>
+        <p>Contrast with \\(y' = xy\\): here \\(g(x) = x\\) and \\(h(y) = y\\), so it is separable.</p>
     </div>
 </div>
 
-<h3>When Is an Equation Separable?</h3>
+<h3>Orthogonal Trajectories</h3>
 
-<p>Not all ODEs are separable. The equation \\(y' = x + y\\) is linear but not separable (the right side cannot be factored as \\(f(x)g(y)\\) unless \\(f\\) or \\(g\\) is constant). A useful test: fix \\(y_0\\) and see if \\(f(x, y_0) / f(x_0, y_0) = f(x, y_0) / f(x, y_0)\\)... in practice, just try to factor.</p>
+<p>A family of curves \\(F(x,y) = C\\) has, at each point, a tangent slope. The <strong>orthogonal trajectories</strong> are curves that cross the family at right angles. If the family satisfies \\(dy/dx = f(x,y)\\), then the orthogonal trajectories satisfy</p>
+\\[
+\\frac{dy}{dx} = -\\frac{1}{f(x,y)}.
+\\]
+
+<div class="env-block example">
+    <div class="env-title">Example 2.5: Orthogonal Trajectories of Circles</div>
+    <div class="env-body">
+        <p>The family \\(x^2 + y^2 = C\\) consists of circles centered at the origin. Differentiating: \\(2x + 2y\\,y' = 0\\), so \\(y' = -x/y\\). The orthogonal trajectories satisfy</p>
+        \\[
+        y' = \\frac{y}{x}.
+        \\]
+        <p>Separating: \\(dy/y = dx/x\\). Integrating: \\(\\ln|y| = \\ln|x| + C\\), so \\(y = kx\\). The orthogonal trajectories are lines through the origin, exactly as geometry predicts.</p>
+    </div>
+</div>
+
+<div class="viz-placeholder" data-viz="viz-separable-examples"></div>
 `,
-            visualizations: [],
+            visualizations: [
+                {
+                    id: 'viz-separable-examples',
+                    title: 'Separable Equations Gallery',
+                    description: 'Explore solution families for several separable ODEs. Drag the constant \\(C\\) slider to sweep through the family of solutions.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            scale: 40
+                        });
+
+                        var exIdx = 0;
+                        var cVal = 1.0;
+                        var examples = [
+                            {
+                                label: "y' = ky  =>  y = Ce^(kx)",
+                                draw: function(ctx, C) {
+                                    for (var cc = -3; cc <= 3; cc += 0.5) {
+                                        var c = cc || 0.01;
+                                        var col = (Math.abs(c - C) < 0.3) ? viz.colors.teal : viz.colors.blue + '44';
+                                        var lw = (Math.abs(c - C) < 0.3) ? 2.5 : 1;
+                                        viz.drawFunction(function(x) { return c * Math.exp(x); }, -7, 7, col, lw);
+                                    }
+                                }
+                            },
+                            {
+                                label: "y' = -x/y  =>  x\u00B2+y\u00B2 = C (circles)",
+                                draw: function(ctx, C) {
+                                    for (var r = 0.5; r <= 5; r += 0.5) {
+                                        var col = (Math.abs(r - Math.abs(C)) < 0.3) ? viz.colors.teal : viz.colors.blue + '44';
+                                        var lw = (Math.abs(r - Math.abs(C)) < 0.3) ? 2.5 : 1;
+                                        ctx.strokeStyle = col;
+                                        ctx.lineWidth = lw;
+                                        ctx.beginPath();
+                                        ctx.arc(viz.originX, viz.originY, r * viz.scale, 0, Math.PI * 2);
+                                        ctx.stroke();
+                                    }
+                                }
+                            },
+                            {
+                                label: "Logistic: y' = y(1-y/3)",
+                                draw: function(ctx, C) {
+                                    var K = 3;
+                                    for (var y0 = 0.2; y0 <= 5; y0 += 0.4) {
+                                        var col = (Math.abs(y0 - C) < 0.25) ? viz.colors.teal : viz.colors.blue + '44';
+                                        var lw = (Math.abs(y0 - C) < 0.25) ? 2.5 : 1;
+                                        viz.drawFunction(function(x) {
+                                            return K / (1 + (K / y0 - 1) * Math.exp(-x));
+                                        }, -7, 7, col, lw);
+                                    }
+                                    // equilibria
+                                    viz.drawFunction(function(x) { return 0; }, -7, 7, viz.colors.red + '88', 1.5);
+                                    viz.drawFunction(function(x) { return K; }, -7, 7, viz.colors.red + '88', 1.5);
+                                }
+                            }
+                        ];
+
+                        VizEngine.createButton(controls, 'Next Example', function() {
+                            exIdx = (exIdx + 1) % examples.length;
+                            draw();
+                        });
+                        VizEngine.createSlider(controls, 'C', -3, 5, cVal, 0.1, function(v) {
+                            cVal = v;
+                            draw();
+                        });
+
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid();
+                            viz.drawAxes();
+                            var ctx = viz.ctx;
+                            examples[exIdx].draw(ctx, cVal);
+                            viz.screenText(examples[exIdx].label, viz.width / 2, 20, viz.colors.white, 13);
+                        }
+
+                        draw();
+                        return viz;
+                    }
+                }
+            ],
             exercises: [
                 {
-                    question: 'Solve the logistic equation \\(dP/dt = 0.4P(1-P/100)\\) with \\(P(0)=10\\). What is \\(P(5)\\)?',
-                    hint: 'The general logistic solution is \\(P(t) = K/(1+Ae^{-rt})\\) with \\(A = (K-P_0)/P_0\\).',
-                    solution: 'Here \\(r=0.4\\), \\(K=100\\), \\(P_0=10\\), so \\(A=(100-10)/10=9\\). Thus \\(P(t) = 100/(1+9e^{-0.4t})\\). At \\(t=5\\): \\(P(5) = 100/(1+9e^{-2}) \\approx 100/(1+9 \\cdot 0.1353) \\approx 100/2.218 \\approx 45.1\\).'
+                    question: 'Solve \\(\\frac{dy}{dx} = \\frac{e^x}{e^y}\\) with \\(y(0) = 0\\).',
+                    hint: 'Rewrite as \\(e^y\\,dy = e^x\\,dx\\).',
+                    solution: 'Separating: \\(e^y\\,dy = e^x\\,dx\\). Integrating: \\(e^y = e^x + C\\). IC: \\(1 = 1 + C\\), so \\(C = 0\\). Therefore \\(e^y = e^x\\), i.e., \\(y = x\\). (The ODE \\(y\' = e^{x-y}\\) has the trivial solution \\(y = x\\).)'
                 },
                 {
-                    question: 'Find the orthogonal trajectories of the family \\(y = Ce^{-x}\\).',
-                    hint: 'Differentiate to find the slope of the given family, then negate its reciprocal.',
-                    solution: 'From \\(y = Ce^{-x}\\), \\(y\'=-Ce^{-x}=-y\\). Orthogonal trajectories satisfy \\(y\'=1/y\\), i.e., \\(y\\,dy=dx\\). Integrating: \\(y^2/2=x+C\'\\), so \\(y^2 = 2x + C\\) (parabolas opening rightward).'
+                    question: 'Find the orthogonal trajectories of the family \\(y = Cx^2\\) (parabolas).',
+                    hint: 'Differentiate \\(y = Cx^2\\) to eliminate \\(C\\): \\(y\' = 2Cx = 2y/x\\). The orthogonal trajectories satisfy \\(y\' = -x/(2y)\\).',
+                    solution: 'From \\(y = Cx^2\\): \\(C = y/x^2\\), so \\(y\' = 2y/x\\). Orthogonal: \\(y\' = -x/(2y)\\). Separating: \\(2y\\,dy = -x\\,dx\\). Integrating: \\(y^2 = -x^2/2 + C\\), i.e., \\(x^2/2 + y^2 = C\\). These are ellipses with semi-axis ratio \\(\\sqrt{2}:1\\).'
                 }
             ]
         },
@@ -521,59 +610,85 @@ window.CHAPTERS.push({
             content: `
 <h2>Exact Equations</h2>
 
-<p>Consider the differential form \\(M(x,y)\\,dx + N(x,y)\\,dy = 0\\). If there exists a function \\(F(x,y)\\) such that</p>
-
-\\[
-dF = \\frac{\\partial F}{\\partial x}\\,dx + \\frac{\\partial F}{\\partial y}\\,dy = M\\,dx + N\\,dy,
-\\]
-
-<p>then the ODE is equivalent to \\(dF = 0\\), whose solutions are the level curves \\(F(x,y) = C\\). This is the key idea.</p>
+<div class="env-block intuition">
+    <div class="env-title">The Key Insight</div>
+    <div class="env-body">
+        <p>Recall from multivariable calculus: if \\(F(x,y)\\) is a smooth function, its total differential is</p>
+        \\[
+        dF = F_x\\,dx + F_y\\,dy.
+        \\]
+        <p>Setting \\(dF = 0\\) gives the equation \\(F_x\\,dx + F_y\\,dy = 0\\), whose solutions are the level curves \\(F(x,y) = C\\). So if we can recognize an ODE \\(M\\,dx + N\\,dy = 0\\) as a total differential, the solution is immediate: find \\(F\\) with \\(F_x = M\\) and \\(F_y = N\\).</p>
+    </div>
+</div>
 
 <div class="env-block definition">
-    <div class="env-title">Definition (Exact Differential, Exact Equation)</div>
+    <div class="env-title">Definition (Exact Equation)</div>
     <div class="env-body">
-        <p>The expression \\(M\\,dx + N\\,dy\\) is an <strong>exact differential</strong> if there exists \\(F(x,y)\\) with</p>
-        \\[\\frac{\\partial F}{\\partial x} = M \\quad \\text{and} \\quad \\frac{\\partial F}{\\partial y} = N.\\]
-        <p>The equation \\(M\\,dx + N\\,dy = 0\\) is <strong>exact</strong> if \\(M\\,dx + N\\,dy\\) is an exact differential.</p>
+        <p>The equation \\(M(x,y)\\,dx + N(x,y)\\,dy = 0\\) is <strong>exact</strong> if there exists a function \\(F(x,y)\\) such that</p>
+        \\[
+        F_x = M \\quad \\text{and} \\quad F_y = N.
+        \\]
+        <p>The function \\(F\\) is called a <strong>potential function</strong> (or first integral), and the general solution is \\(F(x,y) = C\\).</p>
     </div>
 </div>
+
+<h3>The Exactness Test</h3>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 2.2 (Exactness Test)</div>
+    <div class="env-title">Theorem 2.2 (Exactness Criterion)</div>
     <div class="env-body">
-        <p>Let \\(M, N\\) have continuous first partial derivatives on a simply connected domain \\(D\\). Then \\(M\\,dx + N\\,dy\\) is exact on \\(D\\) if and only if</p>
-        \\[\\frac{\\partial M}{\\partial y} = \\frac{\\partial N}{\\partial x} \\quad \\text{throughout } D.\\]
+        <p>Suppose \\(M\\) and \\(N\\) have continuous first partial derivatives on a simply connected region \\(D\\). Then \\(M\\,dx + N\\,dy = 0\\) is exact if and only if</p>
+        \\[
+        \\frac{\\partial M}{\\partial y} = \\frac{\\partial N}{\\partial x}.
+        \\]
     </div>
 </div>
 
-<p>The necessity is clear: if \\(F\\) exists, then \\(M_y = F_{xy} = F_{yx} = N_x\\) (by Clairaut's theorem, assuming continuity of second partials). Sufficiency requires the domain to be simply connected (no holes), so that a potential function can be reconstructed globally from line integrals.</p>
+<div class="env-block proof">
+    <div class="env-title">Proof sketch</div>
+    <div class="env-body">
+        <p><strong>(\\(\\Rightarrow\\))</strong> If \\(F\\) exists with \\(F_x = M\\) and \\(F_y = N\\), then \\(M_y = F_{xy} = F_{yx} = N_x\\) (equality of mixed partials).</p>
+        <p><strong>(\\(\\Leftarrow\\))</strong> If \\(M_y = N_x\\) on a simply connected region, we construct \\(F\\) explicitly: set</p>
+        \\[
+        F(x,y) = \\int M(x,y)\\,dx + \\phi(y),
+        \\]
+        <p>then determine \\(\\phi(y)\\) from the condition \\(F_y = N\\). The hypothesis \\(M_y = N_x\\) ensures that \\(\\phi'(y)\\) depends only on \\(y\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
 <h3>Finding the Potential Function</h3>
 
-<p>When \\(M_y = N_x\\), we find \\(F\\) by the following algorithm:</p>
+<p>Given that \\(M_y = N_x\\), here is the algorithm:</p>
 
 <ol>
-    <li>Integrate \\(M\\) with respect to \\(x\\) (holding \\(y\\) fixed): \\(F(x,y) = \\int M\\,dx + h(y)\\), where \\(h(y)\\) is an unknown function of \\(y\\) only.</li>
-    <li>Differentiate \\(F\\) with respect to \\(y\\) and set it equal to \\(N\\): \\(\\partial F/\\partial y = N\\).</li>
-    <li>Solve for \\(h'(y)\\), then integrate to get \\(h(y)\\).</li>
-    <li>The general solution is \\(F(x,y) = C\\).</li>
+    <li>Integrate \\(M\\) with respect to \\(x\\) (treating \\(y\\) as constant): \\(F = \\int M\\,dx + \\phi(y)\\).</li>
+    <li>Differentiate the result with respect to \\(y\\) and set it equal to \\(N\\): \\(\\frac{\\partial}{\\partial y}\\left[\\int M\\,dx\\right] + \\phi'(y) = N\\).</li>
+    <li>Solve for \\(\\phi'(y)\\) and integrate to find \\(\\phi(y)\\).</li>
+    <li>The solution is \\(F(x,y) = C\\).</li>
 </ol>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.5: Basic Exact Equation</div>
+    <div class="env-title">Example 2.6</div>
     <div class="env-body">
-        <p>Solve \\((2xy + 3)\\,dx + (x^2 - 4y)\\,dy = 0\\).</p>
-        <p><em>Test:</em> \\(M = 2xy+3\\), \\(N = x^2-4y\\). \\(M_y = 2x\\), \\(N_x = 2x\\). Equal, so exact.</p>
-        <p><em>Find F:</em> \\(F = \\int(2xy+3)\\,dx = x^2y + 3x + h(y)\\).</p>
-        <p><em>Determine h:</em> \\(F_y = x^2 + h'(y) = N = x^2-4y\\), so \\(h'(y) = -4y\\), \\(h(y) = -2y^2\\).</p>
-        <p><em>Solution:</em> \\(x^2y + 3x - 2y^2 = C\\).</p>
+        <p>Solve \\((2xy + 3)\\,dx + (x^2 - 1)\\,dy = 0\\).</p>
+        <p><strong>Check exactness:</strong> \\(M = 2xy + 3\\), \\(N = x^2 - 1\\). Then \\(M_y = 2x\\) and \\(N_x = 2x\\). Since \\(M_y = N_x\\), the equation is exact.</p>
+        <p><strong>Find \\(F\\):</strong></p>
+        \\[F = \\int (2xy + 3)\\,dx = x^2y + 3x + \\phi(y).\\]
+        <p>Differentiate: \\(F_y = x^2 + \\phi'(y) = N = x^2 - 1\\), so \\(\\phi'(y) = -1\\), hence \\(\\phi(y) = -y\\).</p>
+        <p><strong>Solution:</strong> \\(x^2y + 3x - y = C\\).</p>
     </div>
 </div>
 
-<div class="env-block remark">
-    <div class="env-title">Why Simply Connected?</div>
+<div class="env-block example">
+    <div class="env-title">Example 2.7</div>
     <div class="env-body">
-        <p>On a domain with a hole, \\(M_y = N_x\\) does not guarantee exactness. The classic example is \\(M = -y/(x^2+y^2)\\), \\(N = x/(x^2+y^2)\\), which satisfies \\(M_y = N_x\\) everywhere except the origin, yet \\(\\oint M\\,dx + N\\,dy = 2\\pi \\neq 0\\) around any circle enclosing the origin. This is the hallmark of a conservative-but-not-exact form in multiply connected domains.</p>
+        <p>Solve \\((ye^{xy} + 2x)\\,dx + (xe^{xy} - 1)\\,dy = 0\\).</p>
+        <p><strong>Check:</strong> \\(M_y = e^{xy} + xye^{xy}\\) and \\(N_x = e^{xy} + xye^{xy}\\). Exact.</p>
+        <p><strong>Find \\(F\\):</strong> It is easier to integrate \\(N\\) with respect to \\(y\\):</p>
+        \\[F = \\int (xe^{xy} - 1)\\,dy = e^{xy} - y + \\psi(x).\\]
+        <p>Then \\(F_x = ye^{xy} + \\psi'(x) = M = ye^{xy} + 2x\\), so \\(\\psi'(x) = 2x\\), hence \\(\\psi(x) = x^2\\).</p>
+        <p><strong>Solution:</strong> \\(e^{xy} - y + x^2 = C\\).</p>
     </div>
 </div>
 
@@ -583,127 +698,123 @@ dF = \\frac{\\partial F}{\\partial x}\\,dx + \\frac{\\partial F}{\\partial y}\\,
             visualizations: [
                 {
                     id: 'viz-exact-level-curves',
-                    title: 'Level Curves of F(x,y) = C as Implicit Solutions',
-                    description: 'An exact equation dF=0 has solutions F(x,y)=C. Drag the slider to move through the family of level curves. The potential function F is shown as a heatmap with level curves overlaid.',
+                    title: 'Exact Equations: Level Curves of F(x,y)',
+                    description: 'For an exact equation, the solutions are level curves \\(F(x,y) = C\\). The heatmap shows \\(F\\) values; contour lines are solutions. Drag the \\(C\\) slider to highlight a specific level curve.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 420, originX: 310, originY: 210, scale: 55 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            scale: 40
+                        });
 
-                        var exIdx = 0;
-                        var Cval = 2;
-
-                        var examples = [
-                            { label: 'F = x²y + 3x - 2y²',
-                              F: function(x,y){ return x*x*y + 3*x - 2*y*y; },
-                              M: function(x,y){ return 2*x*y+3; }, N: function(x,y){ return x*x-4*y; },
-                              Crange: [-8, 8] },
-                            { label: 'F = x²+y² (circles)',
-                              F: function(x,y){ return x*x+y*y; },
-                              M: function(x,y){ return 2*x; }, N: function(x,y){ return 2*y; },
-                              Crange: [0.5, 10] },
-                            { label: 'F = x³/3 - xy + y³/3',
-                              F: function(x,y){ return x*x*x/3 - x*y + y*y*y/3; },
-                              M: function(x,y){ return x*x-y; }, N: function(x,y){ return -x+y*y; },
-                              Crange: [-4, 4] }
+                        var cVal = 3.0;
+                        var fIdx = 0;
+                        var functions = [
+                            {
+                                label: "F = x\u00B2y + 3x - y",
+                                F: function(x, y) { return x*x*y + 3*x - y; },
+                                range: [-4, 4, -4, 4]
+                            },
+                            {
+                                label: "F = x\u00B2 + y\u00B2 (circles)",
+                                F: function(x, y) { return x*x + y*y; },
+                                range: [-4, 4, -4, 4]
+                            },
+                            {
+                                label: "F = xy + x\u00B2 - y\u00B2",
+                                F: function(x, y) { return x*y + x*x - y*y; },
+                                range: [-4, 4, -4, 4]
+                            }
                         ];
 
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'margin:4px 8px 4px 0;padding:3px 6px;background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;font-size:0.78rem;';
-                        examples.forEach(function(e,i){ var o=document.createElement('option');o.value=i;o.textContent=e.label;sel.appendChild(o); });
-                        sel.addEventListener('change', function(){ exIdx=parseInt(sel.value); draw(); });
-                        controls.appendChild(sel);
-
-                        var ex = function(){ return examples[exIdx]; };
-                        VizEngine.createSlider(controls, 'C', -8, 8, Cval, 0.25, function(v){ Cval=v; draw(); });
-
-                        // draggable C control point
-                        var dragC = viz.addDraggable('c', 1, Cval, viz.colors.blue, 8, function(wx, wy) {
-                            Cval = wy;
+                        VizEngine.createSlider(controls, 'C', -10, 10, cVal, 0.5, function(v) {
+                            cVal = v;
+                            draw();
+                        });
+                        VizEngine.createButton(controls, 'Next F', function() {
+                            fIdx = (fIdx + 1) % functions.length;
                             draw();
                         });
 
-                        function marchingSquaresCurve(F, Cval, xMin, xMax, yMin, yMax, nx, ny) {
-                            // Simple marching squares to extract a level curve F(x,y)=Cval
-                            var dx = (xMax-xMin)/nx, dy = (yMax-yMin)/ny;
-                            var segs = [];
-                            var edgeInterp = function(x1,y1,f1,x2,y2,f2) {
-                                var t = (Cval-f1)/(f2-f1);
-                                return [x1+t*(x2-x1), y1+t*(y2-y1)];
-                            };
-                            for (var i=0;i<nx;i++) {
-                                for (var j=0;j<ny;j++) {
-                                    var x0=xMin+i*dx, y0=yMin+j*dy;
-                                    var f00=F(x0,y0), f10=F(x0+dx,y0), f01=F(x0,y0+dy), f11=F(x0+dx,y0+dy);
-                                    if (!isFinite(f00)||!isFinite(f10)||!isFinite(f01)||!isFinite(f11)) continue;
-                                    var idx = (f00>Cval?8:0)|(f10>Cval?4:0)|(f01>Cval?2:0)|(f11>Cval?1:0);
-                                    if (idx===0||idx===15) continue;
-                                    // edge midpoints
-                                    var eB=edgeInterp(x0,y0,f00,x0+dx,y0,f10);
-                                    var eR=edgeInterp(x0+dx,y0,f10,x0+dx,y0+dy,f11);
-                                    var eT=edgeInterp(x0,y0+dy,f01,x0+dx,y0+dy,f11);
-                                    var eL=edgeInterp(x0,y0,f00,x0,y0+dy,f01);
-                                    var addSeg=function(a,b){ segs.push([a,b]); };
-                                    if (idx===1||idx===14) addSeg(eR,eT);
-                                    else if (idx===2||idx===13) addSeg(eL,eT);
-                                    else if (idx===3||idx===12) addSeg(eL,eR);
-                                    else if (idx===4||idx===11) addSeg(eB,eR);
-                                    else if (idx===5||idx===10) { addSeg(eB,eL); addSeg(eR,eT); }
-                                    else if (idx===6||idx===9) addSeg(eB,eT);
-                                    else if (idx===7||idx===8) addSeg(eB,eL);
-                                }
+                        function draw() {
+                            var fn = functions[fIdx];
+                            var r = fn.range;
+
+                            // heatmap
+                            viz.drawHeatmap(fn.F, [r[0], r[1]], [r[2], r[3]], 'coolwarm');
+
+                            // draw contour lines by marching
+                            var ctx = viz.ctx;
+                            var step = 0.05;
+                            var xMin = r[0], xMax = r[1], yMin = r[2], yMax = r[3];
+
+                            // contour at C
+                            ctx.strokeStyle = viz.colors.white;
+                            ctx.lineWidth = 2.5;
+                            drawContour(ctx, fn.F, cVal, xMin, xMax, yMin, yMax, step);
+
+                            // a few other contours
+                            for (var cc = -10; cc <= 10; cc += 2) {
+                                if (Math.abs(cc - cVal) < 0.5) continue;
+                                ctx.strokeStyle = '#ffffff33';
+                                ctx.lineWidth = 0.8;
+                                drawContour(ctx, fn.F, cc, xMin, xMax, yMin, yMax, step);
                             }
-                            return segs;
+
+                            // axes overlay
+                            ctx.strokeStyle = viz.colors.axis + '88';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(0, viz.originY);
+                            ctx.lineTo(viz.width, viz.originY);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(viz.originX, 0);
+                            ctx.lineTo(viz.originX, viz.height);
+                            ctx.stroke();
+
+                            // labels
+                            ctx.fillStyle = '#000000aa';
+                            ctx.fillRect(0, 0, viz.width, 32);
+                            viz.screenText(fn.label + '  |  C = ' + cVal.toFixed(1), viz.width / 2, 16, viz.colors.white, 13);
                         }
 
-                        function draw() {
-                            viz.clear();
-                            var e = ex();
-                            var xMin=-viz.originX/viz.scale, xMax=(viz.width-viz.originX)/viz.scale;
-                            var yMin=-(viz.height-viz.originY)/viz.scale, yMax=viz.originY/viz.scale;
+                        function drawContour(ctx, F, C, xMin, xMax, yMin, yMax, step) {
+                            // Simple marching squares contour
+                            ctx.beginPath();
+                            var drawn = false;
+                            for (var x = xMin; x < xMax; x += step) {
+                                for (var y = yMin; y < yMax; y += step) {
+                                    var v00 = F(x, y) - C;
+                                    var v10 = F(x + step, y) - C;
+                                    var v01 = F(x, y + step) - C;
+                                    var v11 = F(x + step, y + step) - C;
 
-                            // Heatmap of F
-                            viz.drawHeatmap(e.F, [xMin,xMax], [yMin,yMax], 'coolwarm');
+                                    var edges = [];
+                                    if (v00 * v10 < 0) {
+                                        var t = v00 / (v00 - v10);
+                                        edges.push(viz.toScreen(x + t * step, y));
+                                    }
+                                    if (v10 * v11 < 0) {
+                                        var t = v10 / (v10 - v11);
+                                        edges.push(viz.toScreen(x + step, y + t * step));
+                                    }
+                                    if (v01 * v11 < 0) {
+                                        var t = v01 / (v01 - v11);
+                                        edges.push(viz.toScreen(x + t * step, y + step));
+                                    }
+                                    if (v00 * v01 < 0) {
+                                        var t = v00 / (v00 - v01);
+                                        edges.push(viz.toScreen(x, y + t * step));
+                                    }
 
-                            viz.drawGrid();
-                            viz.drawAxes();
-
-                            var ctx = viz.ctx;
-                            // Ghost level curves
-                            var nGhost = 12;
-                            var cr0 = e.Crange[0], cr1 = e.Crange[1];
-                            for (var gi=0; gi<=nGhost; gi++) {
-                                var gc = cr0 + (cr1-cr0)*gi/nGhost;
-                                var segs = marchingSquaresCurve(e.F, gc, xMin, xMax, yMin, yMax, 80, 80);
-                                ctx.strokeStyle = '#ffffff22';
-                                ctx.lineWidth = 1;
-                                segs.forEach(function(s) {
-                                    var a=viz.toScreen(s[0][0],s[0][1]), b=viz.toScreen(s[1][0],s[1][1]);
-                                    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-                                });
+                                    if (edges.length >= 2) {
+                                        ctx.moveTo(edges[0][0], edges[0][1]);
+                                        ctx.lineTo(edges[1][0], edges[1][1]);
+                                        drawn = true;
+                                    }
+                                }
                             }
-
-                            // Highlighted level curve F=Cval
-                            var segs = marchingSquaresCurve(e.F, Cval, xMin, xMax, yMin, yMax, 120, 120);
-                            ctx.strokeStyle = viz.colors.yellow;
-                            ctx.lineWidth = 2.5;
-                            segs.forEach(function(s) {
-                                var a=viz.toScreen(s[0][0],s[0][1]), b=viz.toScreen(s[1][0],s[1][1]);
-                                ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
-                            });
-
-                            // Update draggable y to track Cval
-                            dragC.y = Math.max(yMin, Math.min(yMax, Cval / 4));
-                            viz.drawDraggables();
-
-                            // Label
-                            ctx.fillStyle = '#0c0c20bb';
-                            ctx.fillRect(8, 8, 280, 44);
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('Potential: ' + e.label, 14, 14);
-                            ctx.fillStyle = viz.colors.yellow;
-                            ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.fillText('Highlighted: F(x,y) = ' + Cval.toFixed(2), 14, 34);
+                            if (drawn) ctx.stroke();
                         }
 
                         draw();
@@ -712,95 +823,106 @@ dF = \\frac{\\partial F}{\\partial x}\\,dx + \\frac{\\partial F}{\\partial y}\\,
                 },
                 {
                     id: 'viz-exactness-test',
-                    title: 'Exactness Test: Compute M_y and N_x',
-                    description: 'Enter M(x,y) and N(x,y). The visualizer numerically computes the partial derivatives M_y and N_x at a grid of points and shows whether they match (exact) or differ (not exact).',
+                    title: 'Exactness Test: M_y vs N_x',
+                    description: 'Enter (or toggle) an equation \\(M\\,dx + N\\,dy = 0\\). The grid shows \\(M_y\\) (blue) and \\(N_x\\) (orange) at sample points. Green means they match (exact); red means mismatch.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 400, originX: 310, originY: 200, scale: 55 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 400,
+                            scale: 50, originX: 280, originY: 200
+                        });
 
-                        var examples = [
-                            { label: 'M=2xy+3, N=x²-4y  (Exact)', M: function(x,y){return 2*x*y+3;}, N: function(x,y){return x*x-4*y;} },
-                            { label: 'M=y+1, N=x  (Exact)', M: function(x,y){return y+1;}, N: function(x,y){return x;} },
-                            { label: 'M=x²+y, N=x+y²  (Not Exact)', M: function(x,y){return x*x+y;}, N: function(x,y){return x+y*y;} },
-                            { label: 'M=y·cos(x), N=sin(x)  (Exact)', M: function(x,y){return y*Math.cos(x);}, N: function(x,y){return Math.sin(x);} },
-                            { label: 'M=eˣ·y, N=eˣ+1  (Not Exact)', M: function(x,y){return Math.exp(x)*y;}, N: function(x,y){return Math.exp(x)+1;} }
+                        var eqIdx = 0;
+                        var eqs = [
+                            {
+                                label: "M = 2xy+3, N = x\u00B2-1  (exact: M_y=N_x=2x)",
+                                M: function(x, y) { return 2*x*y + 3; },
+                                N: function(x, y) { return x*x - 1; },
+                                My: function(x, y) { return 2*x; },
+                                Nx: function(x, y) { return 2*x; },
+                                exact: true
+                            },
+                            {
+                                label: "M = y, N = x\u00B2  (not exact: M_y=1, N_x=2x)",
+                                M: function(x, y) { return y; },
+                                N: function(x, y) { return x*x; },
+                                My: function(x, y) { return 1; },
+                                Nx: function(x, y) { return 2*x; },
+                                exact: false
+                            },
+                            {
+                                label: "M = 2x+y\u00B2, N = 2xy+1  (exact: M_y=N_x=2y)",
+                                M: function(x, y) { return 2*x + y*y; },
+                                N: function(x, y) { return 2*x*y + 1; },
+                                My: function(x, y) { return 2*y; },
+                                Nx: function(x, y) { return 2*y; },
+                                exact: true
+                            },
+                            {
+                                label: "M = x+y, N = x-y  (not exact: M_y=1, N_x=1 ... wait, exact!)",
+                                M: function(x, y) { return x+y; },
+                                N: function(x, y) { return x-y; },
+                                My: function(x, y) { return 1; },
+                                Nx: function(x, y) { return 1; },
+                                exact: true
+                            }
                         ];
 
-                        var exIdx = 0;
-
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'margin:4px 8px 4px 0;padding:3px 6px;background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;font-size:0.78rem;';
-                        examples.forEach(function(e,i){ var o=document.createElement('option'); o.value=i; o.textContent=e.label; sel.appendChild(o); });
-                        sel.addEventListener('change', function(){ exIdx=parseInt(sel.value); draw(); });
-                        controls.appendChild(sel);
-
-                        var h = 1e-5;
+                        VizEngine.createButton(controls, 'Next Equation', function() {
+                            eqIdx = (eqIdx + 1) % eqs.length;
+                            draw();
+                        });
 
                         function draw() {
                             viz.clear();
                             viz.drawGrid();
                             viz.drawAxes();
+                            var ctx = viz.ctx;
+                            var eq = eqs[eqIdx];
 
-                            var e = examples[exIdx];
-                            var M = e.M, N = e.N;
-                            var xMin = -viz.originX/viz.scale, xMax = (viz.width-viz.originX)/viz.scale;
-                            var yMin = -(viz.height-viz.originY)/viz.scale, yMax = viz.originY/viz.scale;
-                            var nx = 18, ny = 14;
-                            var dx = (xMax-xMin)/nx, dy = (yMax-yMin)/ny;
+                            var spacing = 1;
+                            var minX = Math.floor(-viz.originX / viz.scale);
+                            var maxX = Math.ceil((viz.width - viz.originX) / viz.scale);
+                            var minY = Math.floor(-(viz.height - viz.originY) / viz.scale);
+                            var maxY = Math.ceil(viz.originY / viz.scale);
 
-                            var maxDiff = 0;
-                            var diffs = [];
-                            for (var i=0; i<=nx; i++) {
-                                for (var j=0; j<=ny; j++) {
-                                    var x = xMin+i*dx, y = yMin+j*dy;
-                                    var My = (M(x,y+h)-M(x,y-h))/(2*h);
-                                    var Nx = (N(x+h,y)-N(x-h,y))/(2*h);
-                                    if (!isFinite(My)||!isFinite(Nx)) continue;
-                                    var diff = Math.abs(My-Nx);
-                                    maxDiff = Math.max(maxDiff, diff);
-                                    diffs.push({x,y,My,Nx,diff});
+                            for (var x = minX; x <= maxX; x += spacing) {
+                                for (var y = minY; y <= maxY; y += spacing) {
+                                    var my = eq.My(x, y);
+                                    var nx = eq.Nx(x, y);
+                                    var match = Math.abs(my - nx) < 0.01;
+                                    var sp = viz.toScreen(x, y);
+
+                                    // background indicator
+                                    ctx.fillStyle = match ? viz.colors.green + '33' : viz.colors.red + '33';
+                                    ctx.fillRect(sp[0] - 18, sp[1] - 12, 36, 24);
+
+                                    // values
+                                    ctx.font = '9px -apple-system,sans-serif';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'bottom';
+                                    ctx.fillStyle = viz.colors.blue;
+                                    ctx.fillText(my.toFixed(1), sp[0], sp[1] - 1);
+                                    ctx.textBaseline = 'top';
+                                    ctx.fillStyle = viz.colors.orange;
+                                    ctx.fillText(nx.toFixed(1), sp[0], sp[1] + 1);
                                 }
                             }
 
-                            var ctx = viz.ctx;
-                            // Draw colored dots
-                            diffs.forEach(function(d) {
-                                var s = viz.toScreen(d.x, d.y);
-                                var t = maxDiff > 0.001 ? Math.min(1, d.diff/maxDiff) : 0;
-                                var r = Math.round(255*t), g2 = Math.round(255*(1-t)), b = 60;
-                                ctx.fillStyle = 'rgb('+r+','+g2+','+b+')';
-                                ctx.beginPath();
-                                ctx.arc(s[0], s[1], 7, 0, Math.PI*2);
-                                ctx.fill();
-                            });
-
-                            // Global verdict
-                            var isExact = maxDiff < 0.01;
-                            var verdictY = 30;
+                            // Label
                             ctx.fillStyle = '#0c0c20cc';
-                            ctx.fillRect(8, 8, viz.width-16, 52);
-                            ctx.strokeStyle = isExact ? viz.colors.green : viz.colors.red;
-                            ctx.lineWidth = 2;
-                            ctx.strokeRect(8, 8, viz.width-16, 52);
+                            ctx.fillRect(0, 0, viz.width, 36);
+                            viz.screenText(eq.label, viz.width / 2, 12, viz.colors.white, 11);
+                            // Legend
+                            ctx.fillStyle = viz.colors.blue;
+                            ctx.fillRect(10, 22, 8, 8);
+                            viz.screenText('M_y', 30, 26, viz.colors.blue, 10, 'left');
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillRect(60, 22, 8, 8);
+                            viz.screenText('N_x', 80, 26, viz.colors.orange, 10, 'left');
 
-                            ctx.font = 'bold 15px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillStyle = isExact ? viz.colors.green : viz.colors.red;
-                            ctx.fillText(isExact ? 'EXACT: M_y = N_x everywhere' : 'NOT EXACT: M_y \u2260 N_x', viz.width/2, 24);
-
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.fillText(e.label + '  |  max|M_y - N_x| = ' + maxDiff.toFixed(4), viz.width/2, 44);
-
-                            // Color scale legend
-                            var legW = 140, legX = viz.width-legW-12, legY = viz.height-30;
-                            var grad = ctx.createLinearGradient(legX,0,legX+legW,0);
-                            grad.addColorStop(0,'rgb(0,255,60)'); grad.addColorStop(1,'rgb(255,0,60)');
-                            ctx.fillStyle = grad; ctx.fillRect(legX, legY, legW, 12);
-                            ctx.fillStyle = viz.colors.text; ctx.font='10px -apple-system,sans-serif';
-                            ctx.textAlign='left'; ctx.textBaseline='top';
-                            ctx.fillText('M_y = N_x', legX, legY+14);
-                            ctx.textAlign='right';
-                            ctx.fillText('large diff', legX+legW, legY+14);
+                            var verdict = eq.exact ? 'EXACT (M_y = N_x everywhere)' : 'NOT EXACT (M_y \u2260 N_x)';
+                            var vColor = eq.exact ? viz.colors.green : viz.colors.red;
+                            viz.screenText(verdict, viz.width / 2, viz.height - 15, vColor, 13);
                         }
 
                         draw();
@@ -810,14 +932,19 @@ dF = \\frac{\\partial F}{\\partial x}\\,dx + \\frac{\\partial F}{\\partial y}\\,
             ],
             exercises: [
                 {
-                    question: 'Test whether \\((3x^2y + 2xy)\\,dx + (x^3 + x^2)\\,dy = 0\\) is exact, and if so find the general solution.',
+                    question: 'Determine whether \\((3x^2y + y^3)\\,dx + (x^3 + 3xy^2)\\,dy = 0\\) is exact, and if so, solve it.',
                     hint: 'Compute \\(M_y\\) and \\(N_x\\). If they match, integrate \\(M\\) with respect to \\(x\\).',
-                    solution: '\\(M = 3x^2y+2xy\\), \\(N = x^3+x^2\\). \\(M_y = 3x^2+2x\\), \\(N_x = 3x^2+2x\\). Exact. \\(F = \\int M\\,dx = x^3y+x^2y+h(y)\\). Then \\(F_y = x^3+x^2+h\'(y)=N=x^3+x^2\\), so \\(h\'(y)=0\\), \\(h=\\text{const}\\). General solution: \\(x^3y+x^2y = C\\), i.e., \\(y(x^3+x^2)=C\\).'
+                    solution: '\\(M = 3x^2y + y^3\\), \\(N = x^3 + 3xy^2\\). Then \\(M_y = 3x^2 + 3y^2\\) and \\(N_x = 3x^2 + 3y^2\\). Exact! Integrate \\(M\\): \\(F = x^3y + xy^3 + \\phi(y)\\). Then \\(F_y = x^3 + 3xy^2 + \\phi\'(y) = N = x^3 + 3xy^2\\), so \\(\\phi\'(y) = 0\\), \\(\\phi(y) = 0\\). Solution: \\(x^3y + xy^3 = C\\), i.e., \\(xy(x^2 + y^2) = C\\).'
                 },
                 {
-                    question: 'Show that \\(y\\,dx - x\\,dy = 0\\) is not exact, but find the potential function anyway by inspection.',
-                    hint: 'Compute \\(M_y - N_x\\). Then think about what function has \\(F_x = y\\) and \\(F_y = -x\\).',
-                    solution: '\\(M=y\\), \\(N=-x\\). \\(M_y=1\\), \\(N_x=-1\\). Not exact (they differ). However \\(y\\,dx - x\\,dy = 0\\) can be divided by \\(y^2\\): \\(d(x/y)=0\\), so \\(x/y = C\\), i.e., \\(y=kx\\) (lines through origin). The integrating factor \\(1/y^2\\) makes it exact.'
+                    question: 'Is \\((y\\cos x + 2x)\\,dx + (\\sin x + 2y)\\,dy = 0\\) exact? Solve it.',
+                    hint: 'Check: \\(M_y = \\cos x\\) and \\(N_x = ?\\).',
+                    solution: '\\(M_y = \\cos x\\), \\(N_x = \\cos x\\). Exact. \\(F = \\int M\\,dx = y\\sin x + x^2 + \\phi(y)\\). \\(F_y = \\sin x + \\phi\'(y) = \\sin x + 2y\\), so \\(\\phi\'(y) = 2y\\), \\(\\phi(y) = y^2\\). Solution: \\(y\\sin x + x^2 + y^2 = C\\).'
+                },
+                {
+                    question: 'Show that every separable equation \\(g(x)\\,dx + h(y)\\,dy = 0\\) is automatically exact.',
+                    hint: 'What is \\(M_y\\) when \\(M = g(x)\\)?',
+                    solution: '\\(M = g(x)\\), \\(N = h(y)\\). Then \\(M_y = 0\\) and \\(N_x = 0\\), so \\(M_y = N_x = 0\\). Every separable equation is exact. The potential function is \\(F(x,y) = G(x) + H(y)\\) where \\(G\' = g\\) and \\(H\' = h\\). Separable equations are a special case of exact equations.'
                 }
             ]
         },
@@ -827,264 +954,341 @@ dF = \\frac{\\partial F}{\\partial x}\\,dx + \\frac{\\partial F}{\\partial y}\\,
         // ================================================================
         {
             id: 'sec-integrating-factors-exact',
-            title: 'Integrating Factors for Exact Equations',
+            title: 'Integrating Factors',
             content: `
-<h2>Integrating Factors for Exact Equations</h2>
+<h2>Integrating Factors for Non-Exact Equations</h2>
 
-<p>When \\(M_y \\neq N_x\\), the equation is not exact. But sometimes multiplying by a function \\(\\mu(x,y)\\) makes it exact: \\((\\mu M)_y = (\\mu N)_x\\).</p>
+<div class="env-block intuition">
+    <div class="env-title">The Idea</div>
+    <div class="env-body">
+        <p>When \\(M_y \\neq N_x\\), the equation \\(M\\,dx + N\\,dy = 0\\) is not exact. But sometimes we can multiply through by a cleverly chosen function \\(\\mu(x,y)\\) to <em>make</em> it exact. This \\(\\mu\\) is called an <strong>integrating factor</strong>.</p>
+        <p>This is exactly what we did in Chapter 1: for the linear ODE \\(y' + P(x)y = Q(x)\\), the integrating factor \\(\\mu = e^{\\int P\\,dx}\\) turned the left side into \\((\\mu y)'\\). Now we generalize the idea.</p>
+    </div>
+</div>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Integrating Factor)</div>
     <div class="env-body">
-        <p>A function \\(\\mu(x,y)\\) is an <strong>integrating factor</strong> for \\(M\\,dx + N\\,dy = 0\\) if</p>
-        \\[\\mu M\\,dx + \\mu N\\,dy = 0\\]
-        <p>is exact, i.e., \\((\\mu M)_y = (\\mu N)_x\\).</p>
+        <p>A function \\(\\mu(x,y) \\neq 0\\) is an <strong>integrating factor</strong> for \\(M\\,dx + N\\,dy = 0\\) if</p>
+        \\[
+        (\\mu M)\\,dx + (\\mu N)\\,dy = 0
+        \\]
+        <p>is exact, i.e., \\(\\frac{\\partial}{\\partial y}(\\mu M) = \\frac{\\partial}{\\partial x}(\\mu N)\\).</p>
     </div>
 </div>
 
-<p>Expanding the exactness condition for \\(\\mu\\):</p>
+<p>Expanding the exactness condition gives the PDE</p>
 \\[
-\\mu_y M + \\mu M_y = \\mu_x N + \\mu N_x
-\\implies \\mu(M_y - N_x) = \\mu_x N - \\mu_y M.
+\\mu_y M + \\mu M_y = \\mu_x N + \\mu N_x,
 \\]
+<p>which is generally harder to solve than the original ODE. However, two special cases are tractable:</p>
 
-<p>This is a PDE for \\(\\mu\\), which is generally as hard as the original problem. Two tractable special cases:</p>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 2.3 (Special Integrating Factors)</div>
+    <div class="env-body">
+        <ol>
+            <li>If \\(\\displaystyle\\frac{M_y - N_x}{N}\\) depends only on \\(x\\), then \\(\\mu(x) = \\exp\\!\\left(\\int \\frac{M_y - N_x}{N}\\,dx\\right)\\) is an integrating factor.</li>
+            <li>If \\(\\displaystyle\\frac{N_x - M_y}{M}\\) depends only on \\(y\\), then \\(\\mu(y) = \\exp\\!\\left(\\int \\frac{N_x - M_y}{M}\\,dy\\right)\\) is an integrating factor.</li>
+        </ol>
+    </div>
+</div>
 
-<h3>Case 1: \\(\\mu = \\mu(x)\\) depends only on \\(x\\)</h3>
-
-<p>Then \\(\\mu_y = 0\\) and the condition becomes \\(\\mu(M_y - N_x) = \\mu' N\\), so</p>
-
-\\[
-\\frac{\\mu'}{\\mu} = \\frac{M_y - N_x}{N} \\equiv \\phi(x).
-\\]
-
-<p>If the right side is a function of \\(x\\) only, then \\(\\mu(x) = e^{\\int \\phi(x)\\,dx}\\).</p>
-
-<h3>Case 2: \\(\\mu = \\mu(y)\\) depends only on \\(y\\)</h3>
-
-<p>Similarly, if \\((N_x - M_y)/M\\) is a function of \\(y\\) only, then \\(\\mu(y) = e^{\\int [(N_x-M_y)/M]\\,dy}\\).</p>
+<div class="env-block proof">
+    <div class="env-title">Proof of (1)</div>
+    <div class="env-body">
+        <p>If \\(\\mu = \\mu(x)\\), then \\(\\mu_y = 0\\). The exactness condition becomes \\(\\mu M_y = \\mu' N + \\mu N_x\\), i.e.,</p>
+        \\[
+        \\frac{\\mu'}{\\mu} = \\frac{M_y - N_x}{N}.
+        \\]
+        <p>This is a separable ODE in \\(\\mu(x)\\) provided the right side depends only on \\(x\\). Integrating: \\(\\ln|\\mu| = \\int \\frac{M_y - N_x}{N}\\,dx\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.6: Finding an Integrating Factor</div>
+    <div class="env-title">Example 2.8</div>
     <div class="env-body">
-        <p>Solve \\((y^2 + 2xy)\\,dx - x^2\\,dy = 0\\).</p>
-        <p><em>Test:</em> \\(M = y^2+2xy\\), \\(N = -x^2\\). \\(M_y = 2y+2x\\), \\(N_x = -2x\\). Not exact.</p>
-        <p><em>Try \\(\\mu(x)\\):</em> \\((M_y-N_x)/N = (2y+2x+2x)/(-x^2) = (2y+4x)/(-x^2)\\). Depends on \\(y\\), so \\(\\mu(x)\\) won't work.</p>
-        <p><em>Try \\(\\mu(y)\\):</em> \\((N_x-M_y)/M = (-2x-2y-2x)/(y^2+2xy) = (-4x-2y)/(y(y+2x)) = -2/y\\). Function of \\(y\\) only!</p>
-        <p>So \\(\\mu(y) = e^{\\int(-2/y)dy} = e^{-2\\ln y} = y^{-2}\\).</p>
-        <p><em>New equation:</em> \\((1+2x/y)\\,dx - (x^2/y^2)\\,dy = 0\\). Check: \\(\\tilde M_y = -2x/y^2\\), \\(\\tilde N_x = -2x/y^2\\). Exact!</p>
-        <p><em>Find F:</em> \\(F = x + x^2/y + h(y)\\). \\(F_y = -x^2/y^2 + h'(y) = -x^2/y^2\\), so \\(h'=0\\).</p>
-        <p><em>Solution:</em> \\(x + x^2/y = C\\), i.e., \\(xy + x^2 = Cy\\).</p>
+        <p>Solve \\(y\\,dx + (2xy - e^{-2y})\\,dy = 0\\).</p>
+        <p><strong>Check:</strong> \\(M = y\\), \\(N = 2xy - e^{-2y}\\). \\(M_y = 1\\), \\(N_x = 2y\\). Not exact.</p>
+        <p>Try \\(\\frac{N_x - M_y}{M} = \\frac{2y - 1}{y} = 2 - 1/y\\). This depends only on \\(y\\), so</p>
+        \\[
+        \\mu(y) = \\exp\\!\\left(\\int \\left(2 - \\frac{1}{y}\\right)\\,dy\\right) = \\exp(2y - \\ln y) = \\frac{e^{2y}}{y}.
+        \\]
+        <p>Multiplying through: \\(e^{2y}\\,dx + \\left(2xe^{2y} - \\frac{1}{y}\\right)\\,dy = 0\\). Check: \\((\\mu M)_y = 2e^{2y}\\) and \\((\\mu N)_x = 2e^{2y}\\). Exact!</p>
+        <p>\\(F = \\int e^{2y}\\,dx = xe^{2y} + \\phi(y)\\). \\(F_y = 2xe^{2y} + \\phi'(y) = 2xe^{2y} - 1/y\\), so \\(\\phi'(y) = -1/y\\), \\(\\phi(y) = -\\ln|y|\\).</p>
+        <p><strong>Solution:</strong> \\(xe^{2y} - \\ln|y| = C\\).</p>
     </div>
 </div>
 
 <div class="env-block remark">
-    <div class="env-title">Connection to First-Order Linear Equations</div>
+    <div class="env-title">When Neither Special Case Works</div>
     <div class="env-body">
-        <p>The integrating factor \\(\\mu(x) = e^{\\int P(x)dx}\\) from Chapter 1 is exactly the integrating factor that makes \\((P(x)y - Q(x))dx + dy = 0\\) exact. The two approaches are consistent: exactness is the more general framework.</p>
+        <p>If neither \\((M_y - N_x)/N\\) nor \\((N_x - M_y)/M\\) is a function of a single variable, finding an integrating factor is generally difficult. One can try \\(\\mu = x^a y^b\\) and solve for \\(a, b\\), or look for other structured forms. In practice, most equations encountered in coursework fall into the two special cases above.</p>
     </div>
 </div>
 `,
             visualizations: [],
             exercises: [
                 {
-                    question: 'For \\((2y - 6x)\\,dx + (3x - 4x^2/y)\\,dy = 0\\), find an integrating factor of the form \\(\\mu = x^m y^n\\) and solve.',
-                    hint: 'Substitute \\(\\mu=x^my^n\\) into \\((\\mu M)_y=(\\mu N)_x\\) and match powers of \\(x\\) and \\(y\\).',
-                    solution: 'With \\(\\mu=x^my^n\\): \\((\\mu M)_y = (\\mu N)_x\\) gives \\(n\\cdot x^m y^{n-1}(2y-6x) + x^m y^n \\cdot 2 = m\\cdot x^{m-1}y^n(3x-4x^2/y)+x^my^n\\cdot(3-8x/y)\\). Comparing \\(x^m y^n\\) terms: \\(2=3\\) (impossible). Try \\(\\mu=x^m\\): \\((M_y-N_x)/N=(2-3)/(3x-4x^2/y)\\) depends on \\(y\\). Try \\(\\mu=y^n\\): \\((N_x-M_y)/M = (3-8x/y - 2)/(2y-6x)\\) ... this problem requires a more careful approach; an integrating factor \\(\\mu = x\\) works: multiply through, check exactness, then find \\(F = x^2y - 3x^2 \\cdot \\text{(correction)}\\). Full solution: \\(\\mu=x\\) gives \\((2xy-6x^2)dx+(3x^2-4x^3/y)dy=0\\); \\(F = x^2y-2x^3 + h(y)\\); \\(h\'(y)=-4x^3/y\\) ... varies with \\(x\\), so \\(\\mu=x\\) fails. The equation requires the power form; the reader should verify \\(\\mu=xy\\) yields \\((2xy^2-6x^2y)dx+(3x^2y-4x^3)dy=0\\) with \\(M_y=N_x=6xy-12x^2\\) (exact), giving \\(F=x^2y^2-2x^3y=C\\).'
+                    question: 'Show that \\((y^2 + y)\\,dx - x\\,dy = 0\\) is not exact. Find an integrating factor \\(\\mu(x)\\) or \\(\\mu(y)\\) and solve.',
+                    hint: 'Compute \\((M_y - N_x)/N = (2y+1-(-1))/(-x) = -(2y+2)/x\\). Not a function of \\(x\\) alone. Try the other formula: \\((N_x - M_y)/M\\).',
+                    solution: '\\(M = y^2+y\\), \\(N = -x\\). \\(M_y = 2y+1\\), \\(N_x = -1\\). \\((N_x - M_y)/M = (-1 - 2y - 1)/(y^2+y) = -2(y+1)/(y(y+1)) = -2/y\\). Depends only on \\(y\\)! So \\(\\mu(y) = e^{\\int -2/y\\,dy} = y^{-2}\\). Multiply: \\((1+1/y)\\,dx - x/y^2\\,dy = 0\\). Check: \\((\\mu M)_y = -1/y^2\\), \\((\\mu N)_x = -1/y^2\\). Exact. \\(F = x + x/y + \\phi(y)\\). Nope, let us redo: \\(F = \\int (1 + 1/y)\\,dx = x + x/y + \\phi(y)\\). \\(F_y = -x/y^2 + \\phi\'(y) = -x/y^2\\), so \\(\\phi\'(y) = 0\\). Solution: \\(x + x/y = C\\), i.e., \\(x(y+1)/y = C\\).'
+                },
+                {
+                    question: 'The equation \\((3xy + y^2)\\,dx + (x^2 + xy)\\,dy = 0\\) is not exact. Try \\(\\mu = x^a y^b\\) and find \\(a, b\\).',
+                    hint: 'After multiplying by \\(x^a y^b\\), the exactness condition becomes \\((b+1)(3xy+y^2)x^a y^{b-1} \\cdot \\ldots\\). Alternatively, expand \\((\\mu M)_y = (\\mu N)_x\\) and match powers.',
+                    solution: '\\(M = 3xy + y^2\\), \\(N = x^2 + xy\\). \\(M_y = 3x + 2y\\), \\(N_x = 2x + y\\). Multiply by \\(\\mu = x^a y^b\\): exactness requires \\((x^a y^b M)_y = (x^a y^b N)_x\\). Expanding: \\(x^a(b \\cdot y^{b-1}(3xy+y^2) + y^b(3x+2y)) = y^b(a\\cdot x^{a-1}(x^2+xy) + x^a(2x+y))\\). Matching the \\(x^{a+1}y^b\\) terms: \\(3b + 3 = a + 2\\), so \\(a = 3b+1\\). Matching \\(x^a y^{b+1}\\) terms: \\(b + 2 = a + 1\\), so \\(a = b+1\\). From \\(3b+1 = b+1\\): \\(b = 0\\), \\(a = 1\\). So \\(\\mu = x\\). Verify: \\((3x^2y+xy^2)_y = 3x^2+2xy\\) and \\((x^3+x^2y)_x = 3x^2+2xy\\). Exact! \\(F = x^3y + x^2y^2/2\\). Solution: \\(x^3y + \\frac{1}{2}x^2y^2 = C\\).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 6: Substitution Methods
+        // SECTION 6: Substitutions (Homogeneous, Bernoulli)
         // ================================================================
         {
             id: 'sec-substitutions',
-            title: 'Substitution Methods',
+            title: 'Substitutions',
             content: `
-<h2>Substitution Methods</h2>
+<h2>Reduction by Substitution</h2>
 
-<p>Two important classes of nonlinear first-order ODEs can be reduced to separable or linear equations by a clever change of variable.</p>
+<p>Many first-order ODEs that are neither separable nor exact can be <em>reduced</em> to one of those forms by a clever change of variable. Two classical substitutions are the <strong>homogeneous substitution</strong> and the <strong>Bernoulli substitution</strong>.</p>
 
-<h3>Homogeneous Equations: v = y/x</h3>
+<h3>Homogeneous Equations</h3>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Homogeneous ODE)</div>
     <div class="env-body">
-        <p>The ODE \\(dy/dx = f(x,y)\\) is <strong>homogeneous</strong> (of degree zero) if \\(f(tx, ty) = f(x, y)\\) for all \\(t\\). Equivalently, \\(f(x,y) = h(y/x)\\) for some function \\(h\\).</p>
+        <p>A first-order ODE \\(y' = f(x,y)\\) is <strong>homogeneous</strong> (in the sense of Euler) if \\(f(tx, ty) = f(x,y)\\) for all \\(t > 0\\). Equivalently, \\(f\\) can be written as a function of the ratio \\(y/x\\):</p>
+        \\[
+        y' = \\phi\\!\\left(\\frac{y}{x}\\right).
+        \\]
     </div>
 </div>
 
-<p>The substitution \\(v = y/x\\), i.e., \\(y = vx\\), transforms a homogeneous ODE into a separable one:</p>
-\\[
-\\frac{dy}{dx} = v + x\\frac{dv}{dx} = h(v) \\implies \\frac{dv}{h(v)-v} = \\frac{dx}{x}.
-\\]
+<div class="env-block remark">
+    <div class="env-title">Terminology Warning</div>
+    <div class="env-body">
+        <p>"Homogeneous" here means something different from the "homogeneous linear ODE" \\(y' + P(x)y = 0\\) of Chapter 1. The two uses are unfortunately entrenched in the literature. Context always clarifies which meaning is intended.</p>
+    </div>
+</div>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 2.4 (Homogeneous Substitution)</div>
+    <div class="env-body">
+        <p>The substitution \\(v = y/x\\) (so \\(y = vx\\), \\(y' = v + xv'\\)) transforms a homogeneous equation \\(y' = \\phi(y/x)\\) into the separable equation</p>
+        \\[
+        \\frac{dv}{\\phi(v) - v} = \\frac{dx}{x}.
+        \\]
+    </div>
+</div>
+
+<div class="env-block proof">
+    <div class="env-title">Proof</div>
+    <div class="env-body">
+        <p>Substituting \\(y = vx\\) into \\(y' = \\phi(y/x)\\) gives \\(v + xv' = \\phi(v)\\), hence \\(xv' = \\phi(v) - v\\). If \\(\\phi(v) \\neq v\\), separating: \\(\\frac{dv}{\\phi(v) - v} = \\frac{dx}{x}\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.7: Homogeneous ODE</div>
+    <div class="env-title">Example 2.9</div>
     <div class="env-body">
-        <p>Solve \\(dy/dx = (y^2 - x^2)/(2xy)\\).</p>
-        <p>Let \\(v = y/x\\). Then \\(y = vx\\), \\(y' = v + xv'\\), and</p>
-        \\[v + xv' = \\frac{v^2 x^2 - x^2}{2x\\cdot vx} = \\frac{v^2-1}{2v}.\\]
-        \\[xv' = \\frac{v^2-1}{2v} - v = \\frac{v^2-1-2v^2}{2v} = \\frac{-v^2-1}{2v}.\\]
-        <p>Separating: \\(\\dfrac{2v\\,dv}{v^2+1} = -\\dfrac{dx}{x}\\). Integrating: \\(\\ln(v^2+1) = -\\ln|x| + C\\), so \\((v^2+1)|x| = A\\).</p>
-        <p>Substituting back \\(v=y/x\\): \\((y^2/x^2+1)|x| = A\\), i.e., \\((y^2+x^2)/|x| = A\\). Solution: \\(x^2+y^2 = A|x|\\).</p>
+        <p>Solve \\(y' = \\frac{x^2 + y^2}{2xy}\\).</p>
+        <p><strong>Check:</strong> Replace \\((x,y)\\) by \\((tx,ty)\\): \\(\\frac{t^2x^2 + t^2y^2}{2t^2xy} = \\frac{x^2+y^2}{2xy}\\). Homogeneous.</p>
+        <p>Set \\(v = y/x\\): \\(\\phi(v) = \\frac{1+v^2}{2v}\\). Then \\(xv' = \\frac{1+v^2}{2v} - v = \\frac{1-v^2}{2v}\\).</p>
+        <p>Separate: \\(\\frac{2v}{1-v^2}\\,dv = \\frac{dx}{x}\\). Integrate: \\(-\\ln|1-v^2| = \\ln|x| + C\\), so \\(|x(1-v^2)| = A\\).</p>
+        <p>Substituting back: \\(x\\left(1 - \\frac{y^2}{x^2}\\right) = \\frac{x^2 - y^2}{x} = A\\), i.e., \\(x^2 - y^2 = Ax\\).</p>
     </div>
 </div>
 
-<h3>Bernoulli Equations: u = y^{1-n}</h3>
+<h3>Bernoulli Equations</h3>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Bernoulli Equation)</div>
     <div class="env-body">
-        <p>An ODE of the form</p>
-        \\[y' + P(x)y = Q(x)y^n, \\quad n \\neq 0, 1\\]
-        <p>is called a <strong>Bernoulli equation</strong>. For \\(n=0\\) it is linear; for \\(n=1\\) it is separable. For other \\(n\\), the substitution \\(u = y^{1-n}\\) linearizes it.</p>
+        <p>A <strong>Bernoulli equation</strong> is an ODE of the form</p>
+        \\[
+        y' + P(x)y = Q(x)y^n,
+        \\]
+        <p>where \\(n \\neq 0, 1\\). (When \\(n = 0\\) or \\(n = 1\\), the equation is linear.)</p>
     </div>
 </div>
 
-<p>Dividing by \\(y^n\\) and substituting \\(u = y^{1-n}\\) (so \\(u' = (1-n)y^{-n}y'\\)):</p>
-\\[
-u' + (1-n)P(x)u = (1-n)Q(x).
-\\]
-<p>This is a linear first-order ODE in \\(u\\), solvable by the integrating factor method of Chapter 1.</p>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 2.5 (Bernoulli Substitution)</div>
+    <div class="env-body">
+        <p>The substitution \\(w = y^{1-n}\\) transforms the Bernoulli equation into the <strong>linear</strong> equation</p>
+        \\[
+        w' + (1-n)P(x)w = (1-n)Q(x).
+        \\]
+    </div>
+</div>
+
+<div class="env-block proof">
+    <div class="env-title">Proof</div>
+    <div class="env-body">
+        <p>Divide the Bernoulli equation by \\(y^n\\): \\(y^{-n}y' + P(x)y^{1-n} = Q(x)\\). Since \\(w = y^{1-n}\\), we have \\(w' = (1-n)y^{-n}y'\\), so \\(y^{-n}y' = w'/(1-n)\\). Substituting:</p>
+        \\[
+        \\frac{w'}{1-n} + P(x)w = Q(x), \\quad \\text{i.e.,} \\quad w' + (1-n)P(x)w = (1-n)Q(x).
+        \\]
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example 2.8: Bernoulli Equation</div>
+    <div class="env-title">Example 2.10</div>
     <div class="env-body">
-        <p>Solve \\(y' - y = xy^3\\).</p>
-        <p>Here \\(P = -1\\), \\(Q = x\\), \\(n = 3\\). Let \\(u = y^{-2}\\). Then \\(u' = -2y^{-3}y'\\).</p>
-        <p>Divide by \\(y^3\\): \\(y^{-3}y' - y^{-2} = x\\). Multiply by \\(-2\\): \\(u' + 2u = -2x\\).</p>
-        <p>Integrating factor: \\(e^{2x}\\). Solution: \\(ue^{2x} = \\int(-2x)e^{2x}dx = -2\\cdot\\frac{e^{2x}(2x-1)}{4} + C = -\\frac{e^{2x}(2x-1)}{2}+C\\).</p>
-        <p>So \\(u = -(2x-1)/2 + Ce^{-2x} = (1-2x)/2 + Ce^{-2x}\\). Since \\(u = y^{-2} = 1/y^2\\):</p>
-        \\[y^2 = \\frac{1}{(1-2x)/2 + Ce^{-2x}}.\\]
+        <p>Solve \\(y' - y = -y^2\\) (Bernoulli with \\(n = 2\\)).</p>
+        <p>Set \\(w = y^{1-2} = y^{-1}\\). Then \\(w' + (-1)(-1)w = (-1)(-1)\\), i.e., \\(w' + w = 1\\).</p>
+        <p>This is a first-order linear ODE. Integrating factor: \\(e^x\\). Solution: \\(we^x = \\int e^x\\,dx = e^x + C\\), so \\(w = 1 + Ce^{-x}\\).</p>
+        <p>Substituting back: \\(y = 1/w = \\frac{1}{1 + Ce^{-x}}\\). (Compare with the logistic equation!)</p>
     </div>
 </div>
 
-<div class="viz-placeholder" data-viz="viz-bernoulli"></div>
 <div class="viz-placeholder" data-viz="viz-homogeneous-substitution"></div>
+<div class="viz-placeholder" data-viz="viz-bernoulli"></div>
 `,
             visualizations: [
                 {
-                    id: 'viz-bernoulli',
-                    title: 'Bernoulli Equation: Original vs. Linearized',
-                    description: 'Watch the Bernoulli substitution u=y^(1-n) transform the nonlinear equation into a linear one. Both the original and linearized solution curves are shown side by side.',
+                    id: 'viz-homogeneous-substitution',
+                    title: 'Homogeneous Substitution v = y/x',
+                    description: 'Left: the original (x,y)-plane with solution curves. Right: the (x,v)-plane after the substitution \\(v=y/x\\), where the equation becomes separable. Watch how curves transform.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 420, originX: 155, originY: 210, scale: 45 });
-
-                        var nVal = 2; // Bernoulli n
-                        var P = -1, Q = 1; // y' + Py = Qy^n
-
-                        VizEngine.createSlider(controls, 'n (Bernoulli power)', 2, 4, nVal, 1, function(v) {
-                            nVal = Math.round(v); draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 0, originY: 0, scale: 1
                         });
 
-                        function integrateRK4(f, x0, y0, xEnd, h) {
-                            var pts = [[x0,y0]], x=x0, y=y0;
-                            var sign = xEnd>x0?1:-1; h=sign*Math.abs(h);
-                            for (var i=0;i<600;i++) {
-                                if (sign>0&&x>=xEnd) break;
-                                if (sign<0&&x<=xEnd) break;
-                                var k1=f(x,y),k2=f(x+h/2,y+h/2*k1),k3=f(x+h/2,y+h/2*k2),k4=f(x+h,y+h*k3);
-                                y=y+h/6*(k1+2*k2+2*k3+k4); x=x+h;
-                                if (!isFinite(y)||Math.abs(y)>10) break;
-                                pts.push([x,y]);
-                            }
-                            return pts;
-                        }
-
                         var ctx = viz.ctx;
-                        var Cvals = [-2,-1,-0.5,0.5,1,2];
+                        var W = viz.width, H = viz.height;
+                        var halfW = W / 2 - 10;
 
                         function draw() {
                             viz.clear();
-                            var n = nVal;
-                            // Left panel: original Bernoulli y' = Qy^n - Py
-                            var fOrig = function(x,y){ return Q*Math.pow(Math.abs(y),n)*Math.sign(y) - P*y; };
-                            // Right panel: linearized u' + (1-n)Pu = (1-n)Q
-                            var fLin = function(x,u){ return -(1-n)*P*u + (1-n)*Q; };
 
-                            // Panel backgrounds
-                            ctx.fillStyle = '#12122a';
-                            ctx.fillRect(0,0,viz.width/2,viz.height);
-                            ctx.fillRect(viz.width/2,0,viz.width/2,viz.height);
-                            ctx.strokeStyle = '#2a2a4a'; ctx.lineWidth=1;
-                            ctx.beginPath(); ctx.moveTo(viz.width/2,0); ctx.lineTo(viz.width/2,viz.height); ctx.stroke();
-
-                            // Panel labels
-                            ctx.fillStyle = viz.colors.blue;
-                            ctx.font='bold 12px -apple-system,sans-serif';
-                            ctx.textAlign='center'; ctx.textBaseline='top';
-                            ctx.fillText("y' + Py = Qy\u207F  (nonlinear, n=" + n + ")", viz.width/4, 8);
-                            ctx.fillStyle = viz.colors.teal;
-                            ctx.fillText("u' + (1\u2212n)Pu = (1\u2212n)Q  (linear)", 3*viz.width/4, 8);
-
-                            // Axes (left)
-                            var lOX = viz.width/4, lOY = viz.height/2;
-                            ctx.strokeStyle=viz.colors.axis; ctx.lineWidth=1;
-                            ctx.beginPath(); ctx.moveTo(10,lOY); ctx.lineTo(viz.width/2-10,lOY); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(lOX,10); ctx.lineTo(lOX,viz.height-10); ctx.stroke();
-                            ctx.fillStyle=viz.colors.text; ctx.font='10px -apple-system,sans-serif';
-                            ctx.textAlign='center'; ctx.textBaseline='top';
-                            ctx.fillText('x',viz.width/2-16,lOY+4);
-                            ctx.textAlign='left'; ctx.textBaseline='middle';
-                            ctx.fillText('y',lOX+4,18);
-
-                            // Axes (right)
-                            var rOX = 3*viz.width/4, rOY = viz.height/2;
-                            ctx.beginPath(); ctx.moveTo(viz.width/2+10,rOY); ctx.lineTo(viz.width-10,rOY); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(rOX,10); ctx.lineTo(rOX,viz.height-10); ctx.stroke();
-                            ctx.fillText('x',viz.width-16,rOY+4);
-                            ctx.fillText('u=y^'+(1-n),rOX+4,18);
-
-                            var sc = 45;
-                            var colors = [viz.colors.blue,viz.colors.teal,viz.colors.orange,viz.colors.purple,viz.colors.green,viz.colors.pink];
-
-                            Cvals.forEach(function(C,ci) {
-                                var col = colors[ci];
-                                // Original: seed from (0, C^(1/(1-n)) if possible)
-                                var y0 = C > 0 ? Math.pow(C, 1/(1-n)) : -Math.pow(-C, 1/(1-n));
-                                if (!isFinite(y0) || Math.abs(y0) > 5) return;
-                                var fwdO = integrateRK4(fOrig,0,y0,3,0.03);
-                                var bwdO = integrateRK4(fOrig,0,y0,-3,0.03);
-                                var ptsO = bwdO.slice().reverse().concat(fwdO.slice(1));
-
-                                ctx.strokeStyle=col; ctx.lineWidth=2;
-                                ctx.beginPath(); var started=false;
-                                ptsO.forEach(function(p){
-                                    var sx=lOX+p[0]*sc, sy=lOY-p[1]*sc;
-                                    if (Math.abs(p[1])>5||!isFinite(p[1])){started=false;return;}
-                                    if (!started){ctx.moveTo(sx,sy);started=true;}else ctx.lineTo(sx,sy);
-                                });
-                                ctx.stroke();
-
-                                // Linear: seed from (0, C)
-                                var fwdL = integrateRK4(fLin,0,C,3,0.03);
-                                var bwdL = integrateRK4(fLin,0,C,-3,0.03);
-                                var ptsL = bwdL.slice().reverse().concat(fwdL.slice(1));
-
-                                ctx.strokeStyle=col; ctx.lineWidth=2;
-                                ctx.beginPath(); started=false;
-                                ptsL.forEach(function(p){
-                                    var sx=rOX+p[0]*sc, sy=rOY-p[1]*sc;
-                                    if (Math.abs(p[1])>10||!isFinite(p[1])){started=false;return;}
-                                    if (!started){ctx.moveTo(sx,sy);started=true;}else ctx.lineTo(sx,sy);
-                                });
-                                ctx.stroke();
-                            });
-
-                            // Arrow indicating transformation
-                            ctx.strokeStyle=viz.colors.yellow; ctx.lineWidth=2;
-                            ctx.beginPath(); ctx.moveTo(viz.width/2-40,viz.height/2);
-                            ctx.lineTo(viz.width/2+40,viz.height/2); ctx.stroke();
-                            ctx.fillStyle=viz.colors.yellow;
+                            // Left panel: original (x,y) plane
+                            // y' = (x^2 + y^2)/(2xy)  =>  x^2 - y^2 = Ax
+                            ctx.save();
                             ctx.beginPath();
-                            ctx.moveTo(viz.width/2+40,viz.height/2);
-                            ctx.lineTo(viz.width/2+30,viz.height/2-6);
-                            ctx.lineTo(viz.width/2+30,viz.height/2+6);
-                            ctx.closePath(); ctx.fill();
-                            ctx.font='10px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
-                            ctx.fillText('u=y^'+(1-n), viz.width/2, viz.height/2-4);
+                            ctx.rect(0, 0, halfW, H);
+                            ctx.clip();
+
+                            // axes
+                            var ox1 = halfW / 2, oy1 = H / 2, sc1 = 30;
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(0, oy1); ctx.lineTo(halfW, oy1); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(ox1, 0); ctx.lineTo(ox1, H); ctx.stroke();
+
+                            // solution curves: x^2 - y^2 = Ax => x^2 - Ax - y^2 = 0 => (x-A/2)^2 - y^2 = A^2/4
+                            var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green, viz.colors.pink];
+                            var Avals = [-4, -2, -1, 0, 1, 2, 4];
+                            for (var ai = 0; ai < Avals.length; ai++) {
+                                var A = Avals[ai];
+                                var col = colors[ai % colors.length];
+                                ctx.strokeStyle = col;
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                var started = false;
+                                for (var t = -6; t <= 6; t += 0.02) {
+                                    var x = t;
+                                    var disc = x*x - A*x;
+                                    if (disc < 0) { started = false; continue; }
+                                    var y = Math.sqrt(disc);
+                                    var sx = ox1 + x * sc1, sy = oy1 - y * sc1;
+                                    if (sx < -10 || sx > halfW + 10 || sy < -10 || sy > H + 10) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                    else ctx.lineTo(sx, sy);
+                                }
+                                ctx.stroke();
+                                // lower branch
+                                ctx.beginPath();
+                                started = false;
+                                for (var t = -6; t <= 6; t += 0.02) {
+                                    var x = t;
+                                    var disc = x*x - A*x;
+                                    if (disc < 0) { started = false; continue; }
+                                    var y = -Math.sqrt(disc);
+                                    var sx = ox1 + x * sc1, sy = oy1 - y * sc1;
+                                    if (sx < -10 || sx > halfW + 10 || sy < -10 || sy > H + 10) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                    else ctx.lineTo(sx, sy);
+                                }
+                                ctx.stroke();
+                            }
+
+                            ctx.restore();
+
+                            // Divider
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 1;
+                            ctx.setLineDash([4, 4]);
+                            ctx.beginPath();
+                            ctx.moveTo(halfW + 5, 0);
+                            ctx.lineTo(halfW + 5, H);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            // Right panel: (x, v) plane, v = y/x
+                            // xv' = (1-v^2)/(2v), solutions: v^2 = 1 - A/x
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.rect(halfW + 10, 0, halfW, H);
+                            ctx.clip();
+
+                            var ox2 = halfW + 10 + halfW / 2, oy2 = H / 2, sc2 = 40;
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(halfW + 10, oy2); ctx.lineTo(W, oy2); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(ox2, 0); ctx.lineTo(ox2, H); ctx.stroke();
+
+                            for (var ai = 0; ai < Avals.length; ai++) {
+                                var A = Avals[ai];
+                                var col = colors[ai % colors.length];
+                                ctx.strokeStyle = col;
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                var started = false;
+                                for (var x = -5; x <= 5; x += 0.02) {
+                                    if (Math.abs(x) < 0.05) { started = false; continue; }
+                                    var v2 = 1 - A / x;
+                                    if (v2 < 0) { started = false; continue; }
+                                    var v = Math.sqrt(v2);
+                                    var sx = ox2 + x * sc2, sy = oy2 - v * sc2;
+                                    if (sx < halfW + 10 || sx > W || sy < 0 || sy > H) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                    else ctx.lineTo(sx, sy);
+                                }
+                                ctx.stroke();
+                                ctx.beginPath();
+                                started = false;
+                                for (var x = -5; x <= 5; x += 0.02) {
+                                    if (Math.abs(x) < 0.05) { started = false; continue; }
+                                    var v2 = 1 - A / x;
+                                    if (v2 < 0) { started = false; continue; }
+                                    var v = -Math.sqrt(v2);
+                                    var sx = ox2 + x * sc2, sy = oy2 - v * sc2;
+                                    if (sx < halfW + 10 || sx > W || sy < 0 || sy > H) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                    else ctx.lineTo(sx, sy);
+                                }
+                                ctx.stroke();
+                            }
+
+                            ctx.restore();
+
+                            // Labels
+                            viz.screenText('(x, y)-plane', halfW / 2, 18, viz.colors.white, 13);
+                            viz.screenText("y' = (x\u00B2+y\u00B2)/(2xy)", halfW / 2, 36, viz.colors.text, 10);
+                            viz.screenText('(x, v)-plane, v = y/x', halfW + 10 + halfW / 2, 18, viz.colors.white, 13);
+                            viz.screenText("xv' = (1-v\u00B2)/(2v)", halfW + 10 + halfW / 2, 36, viz.colors.text, 10);
+
+                            // Arrow
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.font = 'bold 18px -apple-system,sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('\u2192', halfW + 5, H / 2);
                         }
 
                         draw();
@@ -1092,130 +1296,118 @@ u' + (1-n)P(x)u = (1-n)Q(x).
                     }
                 },
                 {
-                    id: 'viz-homogeneous-substitution',
-                    title: 'Homogeneous ODE: v = y/x Coordinate Change',
-                    description: 'See how the substitution v=y/x transforms homogeneous equations. The left panel shows solution curves in (x,y) coordinates; the right panel shows the same curves in (x,v) space where the equation becomes separable.',
+                    id: 'viz-bernoulli',
+                    title: 'Bernoulli Transform: Side by Side',
+                    description: 'Left: solution curves of the Bernoulli equation \\(y\' - y = -y^2\\). Right: the transformed linear equation \\(w\' + w = 1\\) (where \\(w = 1/y\\)). The nonlinear equation becomes linear!',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 420, originX: 155, originY: 210, scale: 45 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 0, originY: 0, scale: 1
+                        });
 
-                        var exIdx = 0;
-                        var examples = [
-                            { label: "dy/dx = (x+y)/x  [v'= 1/x]",
-                              f: function(x,y){ return x===0?0:(x+y)/x; },
-                              fv: function(x,v){ return x===0?0:1/x; } },
-                            { label: "dy/dx = (y²-x²)/(2xy)",
-                              f: function(x,y){ return (x===0||y===0)?0:(y*y-x*x)/(2*x*y); },
-                              fv: function(x,v){ return x===0?0:-(v*v+1)/(2*v*x); } },
-                            { label: "dy/dx = (x+2y)/(2x+y)",
-                              f: function(x,y){ return (2*x+y)===0?0:(x+2*y)/(2*x+y); },
-                              fv: function(x,v){ return (2+v)===0?0:(v*v-1)/((2+v)*x); } }
-                        ];
-
-                        var sel = document.createElement('select');
-                        sel.style.cssText = 'margin:4px 8px 4px 0;padding:3px 6px;background:#1a1a40;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;font-size:0.78rem;';
-                        examples.forEach(function(e,i){ var o=document.createElement('option');o.value=i;o.textContent=e.label;sel.appendChild(o); });
-                        sel.addEventListener('change', function(){ exIdx=parseInt(sel.value); draw(); });
-                        controls.appendChild(sel);
-
-                        function integrateRK4(f, x0, y0, xEnd, h) {
-                            var pts=[[x0,y0]],x=x0,y=y0;
-                            var sign=xEnd>x0?1:-1; h=sign*Math.abs(h);
-                            for (var i=0;i<500;i++) {
-                                if (sign>0&&x>=xEnd) break;
-                                if (sign<0&&x<=xEnd) break;
-                                var k1=f(x,y),k2=f(x+h/2,y+h/2*k1),k3=f(x+h/2,y+h/2*k2),k4=f(x+h,y+h*k3);
-                                y=y+h/6*(k1+2*k2+2*k3+k4); x=x+h;
-                                if (!isFinite(y)||Math.abs(y)>10) break;
-                                pts.push([x,y]);
-                            }
-                            return pts;
-                        }
-
-                        var seeds = [
-                            {x:0.5,y:-2},{x:0.5,y:-1},{x:0.5,y:-0.3},{x:0.5,y:0.5},{x:0.5,y:1},{x:0.5,y:2}
-                        ];
-
-                        var colors = [viz.colors.blue,viz.colors.teal,viz.colors.orange,viz.colors.purple,viz.colors.green,viz.colors.pink];
+                        var ctx = viz.ctx;
+                        var W = viz.width, H = viz.height;
+                        var halfW = W / 2 - 10;
 
                         function draw() {
                             viz.clear();
-                            var e = examples[exIdx];
-                            var ctx = viz.ctx;
 
-                            // Panel backgrounds
-                            ctx.fillStyle='#12122a'; ctx.fillRect(0,0,viz.width/2,viz.height);
-                            ctx.fillRect(viz.width/2,0,viz.width/2,viz.height);
-                            ctx.strokeStyle='#2a2a4a'; ctx.lineWidth=1;
-                            ctx.beginPath(); ctx.moveTo(viz.width/2,0); ctx.lineTo(viz.width/2,viz.height); ctx.stroke();
+                            // Left: y' - y = -y^2,  y = 1/(1 + Ce^{-x})
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.rect(0, 0, halfW, H);
+                            ctx.clip();
 
-                            ctx.font='bold 11px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
-                            ctx.fillStyle=viz.colors.blue;
-                            ctx.fillText('(x, y) plane', viz.width/4, 8);
-                            ctx.fillStyle=viz.colors.teal;
-                            ctx.fillText('(x, v=y/x) plane — separable', 3*viz.width/4, 8);
+                            var ox1 = halfW * 0.35, oy1 = H * 0.6, sc1 = 40;
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(0, oy1); ctx.lineTo(halfW, oy1); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(ox1, 0); ctx.lineTo(ox1, H); ctx.stroke();
 
-                            var sc=45;
-                            var lOX=viz.width/4, lOY=viz.height/2;
-                            var rOX=3*viz.width/4, rOY=viz.height/2;
-
-                            // Axes
-                            [lOX,rOX].forEach(function(ox,pi){
-                                var oy=pi===0?lOY:rOY;
-                                ctx.strokeStyle=viz.colors.axis; ctx.lineWidth=1;
-                                ctx.beginPath(); ctx.moveTo(pi===0?10:viz.width/2+10,oy); ctx.lineTo(pi===0?viz.width/2-10:viz.width-10,oy); ctx.stroke();
-                                ctx.beginPath(); ctx.moveTo(ox,28); ctx.lineTo(ox,viz.height-10); ctx.stroke();
-                            });
-
-                            ctx.fillStyle=viz.colors.text; ctx.font='10px -apple-system,sans-serif';
-                            ctx.textAlign='center'; ctx.textBaseline='top';
-                            ctx.fillText('x',viz.width/2-16,lOY+4);
-                            ctx.fillText('x',viz.width-16,rOY+4);
-                            ctx.textAlign='left'; ctx.textBaseline='middle';
-                            ctx.fillText('y',lOX+4,28);
-                            ctx.fillText('v',rOX+4,28);
-
-                            seeds.forEach(function(seed,ci){
-                                var col = colors[ci];
-                                // xy-plane curve
-                                var fwd=integrateRK4(e.f,seed.x,seed.y,4,0.04);
-                                var bwd=integrateRK4(e.f,seed.x,seed.y,0.05,0.04);
-                                var pts=bwd.slice().reverse().concat(fwd.slice(1));
-                                ctx.strokeStyle=col; ctx.lineWidth=2;
-                                ctx.beginPath(); var started=false;
-                                pts.forEach(function(p){
-                                    var sx=lOX+p[0]*sc, sy=lOY-p[1]*sc;
-                                    if (!isFinite(p[1])||Math.abs(p[1])>5){started=false;return;}
-                                    if (!started){ctx.moveTo(sx,sy);started=true;}else ctx.lineTo(sx,sy);
-                                });
+                            var Cvals = [-5, -3, -1, -0.5, 0, 0.5, 1, 2, 3, 5, 10];
+                            var colors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green, viz.colors.pink];
+                            for (var ci = 0; ci < Cvals.length; ci++) {
+                                var C = Cvals[ci];
+                                var col = colors[ci % colors.length];
+                                ctx.strokeStyle = col + '99';
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                var started = false;
+                                for (var t = -3; t <= 8; t += 0.03) {
+                                    var denom = 1 + C * Math.exp(-t);
+                                    if (Math.abs(denom) < 0.01) { started = false; continue; }
+                                    var y = 1 / denom;
+                                    if (Math.abs(y) > 8) { started = false; continue; }
+                                    var sx = ox1 + t * sc1, sy = oy1 - y * sc1;
+                                    if (sx < -5 || sx > halfW + 5 || sy < -5 || sy > H + 5) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                    else ctx.lineTo(sx, sy);
+                                }
                                 ctx.stroke();
+                            }
 
-                                // xv-plane curve (v=y/x)
-                                var vSeed = seed.y/seed.x;
-                                var fwdV=integrateRK4(e.fv,seed.x,vSeed,4,0.04);
-                                var bwdV=integrateRK4(e.fv,seed.x,vSeed,0.05,0.04);
-                                var ptsV=bwdV.slice().reverse().concat(fwdV.slice(1));
-                                ctx.strokeStyle=col; ctx.lineWidth=2;
-                                ctx.beginPath(); started=false;
-                                ptsV.forEach(function(p){
-                                    var sx=rOX+p[0]*sc, sy=rOY-p[1]*sc;
-                                    if (!isFinite(p[1])||Math.abs(p[1])>5){started=false;return;}
-                                    if (!started){ctx.moveTo(sx,sy);started=true;}else ctx.lineTo(sx,sy);
-                                });
+                            // equilibria
+                            ctx.strokeStyle = viz.colors.red + '88'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+                            ctx.beginPath(); ctx.moveTo(0, oy1); ctx.lineTo(halfW, oy1); ctx.stroke(); // y=0
+                            var sy1 = oy1 - 1 * sc1;
+                            ctx.beginPath(); ctx.moveTo(0, sy1); ctx.lineTo(halfW, sy1); ctx.stroke(); // y=1
+                            ctx.setLineDash([]);
+
+                            ctx.restore();
+
+                            // Divider
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+                            ctx.beginPath(); ctx.moveTo(halfW + 5, 0); ctx.lineTo(halfW + 5, H); ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            // Right: w' + w = 1,  w = 1 + Ce^{-x}
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.rect(halfW + 10, 0, halfW, H);
+                            ctx.clip();
+
+                            var ox2 = halfW + 10 + halfW * 0.35, oy2 = H * 0.6, sc2 = 40;
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(halfW + 10, oy2); ctx.lineTo(W, oy2); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(ox2, 0); ctx.lineTo(ox2, H); ctx.stroke();
+
+                            for (var ci = 0; ci < Cvals.length; ci++) {
+                                var C = Cvals[ci];
+                                var col = colors[ci % colors.length];
+                                ctx.strokeStyle = col + '99';
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                var started = false;
+                                for (var t = -3; t <= 8; t += 0.03) {
+                                    var w = 1 + C * Math.exp(-t);
+                                    if (Math.abs(w) > 8) { started = false; continue; }
+                                    var sx = ox2 + t * sc2, sy = oy2 - w * sc2;
+                                    if (sx < halfW + 10 || sx > W || sy < -5 || sy > H + 5) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
+                                    else ctx.lineTo(sx, sy);
+                                }
                                 ctx.stroke();
+                            }
 
-                                viz.drawScreenPoint(lOX+seed.x*sc, lOY-seed.y*sc, col, 4);
-                                viz.drawScreenPoint(rOX+seed.x*sc, rOY-vSeed*sc, col, 4);
-                            });
+                            // equilibrium w=1
+                            ctx.strokeStyle = viz.colors.red + '88'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+                            var sw1 = oy2 - 1 * sc2;
+                            ctx.beginPath(); ctx.moveTo(halfW + 10, sw1); ctx.lineTo(W, sw1); ctx.stroke();
+                            ctx.setLineDash([]);
 
-                            // Label: substitution
-                            ctx.fillStyle='#0c0c20cc'; ctx.fillRect(viz.width/2-70,viz.height/2-22,140,44);
-                            ctx.strokeStyle=viz.colors.yellow; ctx.lineWidth=1.5;
-                            ctx.strokeRect(viz.width/2-70,viz.height/2-22,140,44);
-                            ctx.fillStyle=viz.colors.yellow; ctx.font='bold 11px -apple-system,sans-serif';
-                            ctx.textAlign='center'; ctx.textBaseline='middle';
-                            ctx.fillText('v = y/x', viz.width/2, viz.height/2-8);
-                            ctx.fillStyle=viz.colors.text; ctx.font='10px -apple-system,sans-serif';
-                            ctx.fillText('y = vx, y\' = v+xv\'', viz.width/2, viz.height/2+8);
+                            ctx.restore();
+
+                            // Labels
+                            viz.screenText("Bernoulli: y' - y = -y\u00B2", halfW / 2, 18, viz.colors.white, 12);
+                            viz.screenText('y = 1/(1+Ce\u207B\u02E3)', halfW / 2, 36, viz.colors.text, 10);
+                            viz.screenText("Linear: w' + w = 1", halfW + 10 + halfW / 2, 18, viz.colors.white, 12);
+                            viz.screenText('w = 1 + Ce\u207B\u02E3', halfW + 10 + halfW / 2, 36, viz.colors.text, 10);
+
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.font = 'bold 14px -apple-system,sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('w = 1/y', halfW + 5, H / 2 - 15);
+                            ctx.fillText('\u2192', halfW + 5, H / 2);
                         }
 
                         draw();
@@ -1225,91 +1417,118 @@ u' + (1-n)P(x)u = (1-n)Q(x).
             ],
             exercises: [
                 {
-                    question: 'Classify and solve \\(dy/dx = (y - x)/(y + x)\\).',
-                    hint: 'Check if this is homogeneous by testing \\(f(tx,ty)=f(x,y)\\). If so, let \\(v=y/x\\).',
-                    solution: '\\(f(tx,ty)=(ty-tx)/(ty+tx)=(y-x)/(y+x)=f(x,y)\\). Homogeneous. Let \\(v=y/x\\): \\(v+xv\'=(vx-x)/(vx+x)=(v-1)/(v+1)\\). Then \\(xv\'=(v-1)/(v+1)-v=(-v^2-1)/(v+1)\\). Separate: \\(\\frac{(v+1)dv}{v^2+1}=-\\frac{dx}{x}\\). \\(\\frac{1}{2}\\ln(v^2+1)+\\arctan v=-\\ln|x|+C\\). Substituting \\(v=y/x\\): \\(\\frac{1}{2}\\ln(y^2/x^2+1)+\\arctan(y/x)=-\\ln|x|+C\\), which simplifies to \\(\\frac{1}{2}\\ln(x^2+y^2)+\\arctan(y/x)=C\\).'
+                    question: 'Solve \\(y\' = \\frac{x+y}{x}\\) using the homogeneous substitution.',
+                    hint: 'Write as \\(y\' = 1 + y/x\\). Set \\(v = y/x\\).',
+                    solution: '\\(y\' = 1 + v\\), and \\(y\' = v + xv\'\\), so \\(xv\' = 1\\), i.e., \\(dv = dx/x\\). Integrating: \\(v = \\ln|x| + C\\). Back-substitute: \\(y = x(\\ln|x| + C)\\).'
                 },
                 {
-                    question: 'Solve the Bernoulli equation \\(y\' + (1/x)y = x^2 y^3\\).',
-                    hint: 'Here \\(n=3\\). Let \\(u=y^{1-3}=y^{-2}\\). Find \\(u\' + P(x)u = Q(x)\\).',
-                    solution: '\\(n=3\\), \\(u=y^{-2}\\), \\(u\'=-2y^{-3}y\'\\). Divide by \\(y^3\\): \\(y^{-3}y\'+y^{-2}/x=x^2\\). Multiply by \\(-2\\): \\(u\'-2u/x=-2x^2\\). Integrating factor: \\(e^{-\\int 2/x\\,dx}=x^{-2}\\). \\((ux^{-2})\'=-2\\). \\(ux^{-2}=-2x+C\\). \\(u=y^{-2}=Cx^2-2x^3\\). Solution: \\(y^2=1/(Cx^2-2x^3)\\).'
+                    question: 'Solve the Bernoulli equation \\(y\' + \\frac{1}{x}y = xy^3\\).',
+                    hint: 'Here \\(n = 3\\). Substitute \\(w = y^{-2}\\).',
+                    solution: 'Set \\(w = y^{-2}\\), \\(w\' = -2y^{-3}y\'\\). Divide the ODE by \\(y^3\\): \\(y^{-3}y\' + x^{-1}y^{-2} = x\\), so \\(-\\frac{1}{2}w\' + \\frac{1}{x}w = x\\), i.e., \\(w\' - \\frac{2}{x}w = -2x\\). Linear ODE! Integrating factor: \\(\\mu = e^{-2\\ln|x|} = x^{-2}\\). \\((x^{-2}w)\' = -2/x\\). Integrate: \\(x^{-2}w = -2\\ln|x| + C\\), so \\(w = -2x^2\\ln|x| + Cx^2\\). Back-substitute: \\(y^{-2} = x^2(C - 2\\ln|x|)\\).'
+                },
+                {
+                    question: 'Show that the equation \\(y\' = \\frac{2x + 3y}{3x + 2y}\\) is homogeneous. Find the general solution.',
+                    hint: 'Check: \\(f(tx, ty) = f(x,y)\\). Then set \\(v = y/x\\).',
+                    solution: '\\(f(tx,ty) = \\frac{2tx+3ty}{3tx+2ty} = \\frac{2x+3y}{3x+2y} = f(x,y)\\). Set \\(v = y/x\\): \\(\\phi(v) = \\frac{2+3v}{3+2v}\\). Then \\(xv\' = \\frac{2+3v}{3+2v} - v = \\frac{2+3v-3v-2v^2}{3+2v} = \\frac{2-2v^2}{3+2v} = \\frac{2(1-v^2)}{3+2v}\\). Separating: \\(\\frac{3+2v}{2(1-v)(1+v)}\\,dv = \\frac{dx}{x}\\). Partial fractions: \\(\\frac{3+2v}{2(1-v)(1+v)} = \\frac{1/2}{1-v} + \\frac{5/2}{2(1+v)}\\). ... Integrate and back-substitute for the general solution in implicit form.'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 7: Bridge
+        // SECTION 7: Bridge to Existence & Uniqueness
         // ================================================================
         {
             id: 'sec-bridge',
-            title: 'Bridge to Chapter 3',
+            title: 'Looking Ahead',
             content: `
-<h2>Bridge to Chapter 3: Existence & Uniqueness</h2>
+<h2>The Bridge to Chapter 3</h2>
 
-<p>We have now met three solution techniques: separation, exactness, and substitution. Each works when the equation belongs to the right structural class. But a natural question lurks behind all of them: <em>does a solution always exist, and if it does, is it unique?</em></p>
-
-<h3>What We Have Solved</h3>
-
-<p>Every technique in this chapter reduces the ODE to one or more integrals. The solutions we found are <em>general solutions</em>: families parametrized by a constant \\(C\\). Imposing an initial condition \\(y(x_0) = y_0\\) pins down \\(C\\) and produces a <em>particular solution</em>.</p>
-
-<p>But observe:</p>
-
-<ul>
-    <li>For the separable ODE \\(y' = y^{2/3}\\), \\(y(0)=0\\) has two solutions: \\(y \equiv 0\\) and \\(y = (x/3)^3\\). Uniqueness fails.</li>
-    <li>For \\(y' = \sqrt{1-x^2}/\sqrt{1-y^2}\\), the solution only exists for \\(|x|<1\\), \\(|y|<1\\). Existence is local, not global.</li>
-    <li>For exact equations with a multiply connected domain, the potential function may not exist globally even when \\(M_y = N_x\\) everywhere.</li>
-</ul>
-
-<h3>The Picard-Lindelof Theorem (Preview)</h3>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem (Existence & Uniqueness, informal)</div>
+<div class="env-block intuition">
+    <div class="env-title">What We Can and Cannot Do</div>
     <div class="env-body">
-        <p>If \\(f(x,y)\\) is continuous and Lipschitz in \\(y\\) near \\((x_0, y_0)\\), then the IVP \\(y' = f(x,y)\\), \\(y(x_0)=y_0\\) has a unique solution on some interval \\((x_0 - h, x_0 + h)\\).</p>
-        <p>"Lipschitz in \\(y\\)" means \\(|f(x,y_1)-f(x,y_2)| \\leq L|y_1-y_2|\\) for some constant \\(L\\). This rules out \\(f = y^{2/3}\\) near \\(y=0\\), explaining the non-uniqueness above.</p>
+        <p>This chapter gave us a toolkit for <em>solving</em> first-order ODEs: separation, exactness, integrating factors, and substitutions. But several questions remain unanswered:</p>
+        <ul>
+            <li>When an equation is not separable, not exact, and no obvious substitution works, does a solution even <em>exist</em>?</li>
+            <li>When it exists, is it <em>unique</em>? (We saw that separable equations can have singular solutions that the method misses.)</li>
+            <li>On what interval is the solution valid?</li>
+        </ul>
+        <p>These are the questions of <strong>existence and uniqueness theory</strong>, the subject of Chapter 3.</p>
     </div>
 </div>
 
-<h3>A Conceptual Map</h3>
+<h3>A Cautionary Tale</h3>
 
-<table>
-<thead><tr><th>Question</th><th>Answer source</th></tr></thead>
+<p>Consider the ODE \\(y' = 3y^{2/3}\\), \\(y(0) = 0\\). This is separable:</p>
+\\[
+y^{-2/3}\\,dy = 3\\,dx \\implies 3y^{1/3} = 3x + C \\implies y = (x + C)^3.
+\\]
+<p>With \\(y(0) = 0\\): \\(C = 0\\), giving \\(y = x^3\\). But \\(y \\equiv 0\\) is also a solution (the equilibrium). In fact, for any \\(a \\geq 0\\), the function</p>
+\\[
+y(x) = \\begin{cases} 0 & x \\leq a \\\\ (x-a)^3 & x > a \\end{cases}
+\\]
+<p>is also a solution. There are <em>infinitely many</em> solutions through the origin!</p>
+
+<p>What went wrong? The function \\(f(x,y) = 3y^{2/3}\\) has \\(\\partial f/\\partial y = 2y^{-1/3}\\), which blows up at \\(y = 0\\). The Picard-Lindel&ouml;f theorem (Chapter 3) guarantees uniqueness only when \\(\\partial f/\\partial y\\) is bounded (Lipschitz continuous). Where that condition fails, uniqueness can break down.</p>
+
+<h3>Summary of Techniques</h3>
+
+<table style="width:100%;border-collapse:collapse;margin:1em 0;">
+<thead>
+<tr style="border-bottom:2px solid #30363d;">
+    <th style="text-align:left;padding:6px 8px;color:#c9d1d9;">Type</th>
+    <th style="text-align:left;padding:6px 8px;color:#c9d1d9;">Form</th>
+    <th style="text-align:left;padding:6px 8px;color:#c9d1d9;">Method</th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Does a solution exist locally?</td><td>Peano theorem (continuity of \\(f\\) suffices)</td></tr>
-<tr><td>Is it unique?</td><td>Picard-Lindelof (Lipschitz condition)</td></tr>
-<tr><td>Does it exist globally?</td><td>Gronwall inequality, boundedness conditions</td></tr>
-<tr><td>How do we find it?</td><td>This chapter's methods (when \\(f\\) has special structure)</td></tr>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:6px 8px;">Separable</td>
+    <td style="padding:6px 8px;">\\(y' = g(x)h(y)\\)</td>
+    <td style="padding:6px 8px;">Separate and integrate</td>
+</tr>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:6px 8px;">Exact</td>
+    <td style="padding:6px 8px;">\\(M_y = N_x\\)</td>
+    <td style="padding:6px 8px;">Find potential \\(F\\) with \\(F_x = M, F_y = N\\)</td>
+</tr>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:6px 8px;">Non-exact</td>
+    <td style="padding:6px 8px;">\\(M_y \\neq N_x\\)</td>
+    <td style="padding:6px 8px;">Find integrating factor \\(\\mu\\), then solve as exact</td>
+</tr>
+<tr style="border-bottom:1px solid #21262d;">
+    <td style="padding:6px 8px;">Homogeneous</td>
+    <td style="padding:6px 8px;">\\(y' = \\phi(y/x)\\)</td>
+    <td style="padding:6px 8px;">Substitute \\(v = y/x\\), separate</td>
+</tr>
+<tr>
+    <td style="padding:6px 8px;">Bernoulli</td>
+    <td style="padding:6px 8px;">\\(y' + Py = Qy^n\\)</td>
+    <td style="padding:6px 8px;">Substitute \\(w = y^{1-n}\\), solve linear ODE</td>
+</tr>
 </tbody>
 </table>
 
-<p>Chapter 3 will make all of this rigorous. The techniques here are most valuable when they work; the theory tells us when to trust the answer and when to worry about singular behavior.</p>
-
-<div class="env-block intuition">
+<div class="env-block remark">
     <div class="env-title">The Big Picture</div>
     <div class="env-body">
-        <p>The hierarchy is: existence (does a solution exist?) comes before uniqueness (is it the only one?), which comes before explicit form (can we write it down?). Most ODEs do not have closed-form solutions. Knowing that a solution exists and is unique is often more useful than an explicit formula that only works for special cases. Chapters 3 onward develop the qualitative theory that works even when explicit solutions are unavailable.</p>
+        <p>Chapters 0-2 have equipped us with three distinct strategies for first-order ODEs: the integrating-factor method for linear equations, separation of variables for separable equations, and the exactness framework (with integrating factors and substitutions) for a broader class. Chapter 3 will step back from computation and ask: <em>when can we be sure a solution exists, and when is it unique?</em> This theoretical foundation is essential for trusting the solutions we compute and understanding their limitations.</p>
     </div>
 </div>
 `,
             visualizations: [],
             exercises: [
                 {
-                    question: 'The IVP \\(dy/dx = y^{1/3}\\), \\(y(0) = 0\\) has two solutions. Find both and explain why the Picard-Lindelof theorem does not guarantee uniqueness here.',
-                    hint: 'One solution is trivial. For the other, separate variables. Then check the Lipschitz condition for \\(f(x,y)=y^{1/3}\\) near \\(y=0\\).',
-                    solution: 'Solution 1: \\(y \\equiv 0\\). Solution 2: separate \\(y^{-1/3}dy=dx\\), integrate to \\(\\frac{3}{2}y^{2/3}=x+C\\), apply \\(y(0)=0\\) to get \\(C=0\\), so \\(y=(2x/3)^{3/2}\\) for \\(x\\geq 0\\). Picard-Lindelof requires \\(|f(x,y_1)-f(x,y_2)|\\leq L|y_1-y_2|\\). But \\(\\partial f/\\partial y = \\frac{1}{3}y^{-2/3}\\to\\infty\\) as \\(y\\to 0\\), so no finite Lipschitz constant \\(L\\) exists near \\(y=0\\). The theorem does not apply, and uniqueness can fail.'
+                    question: 'Classify each ODE as separable, exact, Bernoulli, homogeneous, linear, or some combination: (a) \\(y\' = xe^{-y}\\), (b) \\((2xy)\\,dx + (x^2 + 1)\\,dy = 0\\), (c) \\(y\' + y = e^x y^{1/2}\\), (d) \\(y\' = (x^2 + xy)/(x^2)\\).',
+                    hint: 'Check each definition systematically. Some equations may belong to more than one category.',
+                    solution: '(a) \\(y\' = x \\cdot e^{-y}\\): separable (\\(g(x) = x\\), \\(h(y) = e^{-y}\\)). (b) \\(M = 2xy\\), \\(N = x^2+1\\). \\(M_y = 2x\\), \\(N_x = 2x\\): exact (and also separable since \\(M/N\\) can be written appropriately). (c) Bernoulli with \\(n = 1/2\\). (d) \\(y\' = 1 + y/x\\): homogeneous (and also linear: \\(y\' - y/x = 1\\)).'
                 },
                 {
-                    question: '(Synthesis) Solve \\((2x\\sin y)\\,dx + (x^2\\cos y - 3y^2)\\,dy = 0\\) by finding the potential function.',
-                    hint: 'First verify exactness, then integrate \\(M\\) with respect to \\(x\\).',
-                    solution: '\\(M=2x\\sin y\\), \\(N=x^2\\cos y-3y^2\\). \\(M_y=2x\\cos y\\), \\(N_x=2x\\cos y\\). Exact. \\(F=\\int 2x\\sin y\\,dx = x^2\\sin y+h(y)\\). \\(F_y=x^2\\cos y+h\'(y)=N=x^2\\cos y-3y^2\\). So \\(h\'(y)=-3y^2\\), \\(h=-y^3\\). General solution: \\(x^2\\sin y - y^3 = C\\).'
-                },
-                {
-                    question: 'Find the general solution of \\(\\dfrac{dy}{dx} + \\dfrac{2y}{x} = x^2 y^2\\).',
-                    hint: 'This is a Bernoulli equation with \\(n=2\\). Substitute \\(u = y^{-1}\\).',
-                    solution: '\\(n=2\\), \\(u=y^{-1}\\), \\(u\'=-y^{-2}y\'\\). Divide by \\(y^2\\): \\(y^{-2}y\'+2y^{-1}/x=x^2\\). Multiply by \\(-1\\): \\(u\'-2u/x=-x^2\\). Integrating factor \\(e^{-\\int 2/x\\,dx}=x^{-2}\\). \\((x^{-2}u)\'=-1\\). \\(x^{-2}u=-x+C\\). \\(u=y^{-1}=Cx^2-x^3\\). Solution: \\(y=1/(Cx^2-x^3)=1/(x^2(C-x))\\).'
+                    question: 'Verify that \\(y = x^3\\) and \\(y \\equiv 0\\) both solve \\(y\' = 3y^{2/3}\\), \\(y(0) = 0\\). Then verify the "stitched" solution \\(y(x) = 0\\) for \\(x \\leq 1\\), \\(y(x) = (x-1)^3\\) for \\(x > 1\\). What does this say about uniqueness?',
+                    hint: 'Check that each piece satisfies the ODE and that \\(y\\) is continuous and differentiable at the junction.',
+                    solution: 'For \\(y = x^3\\): \\(y\' = 3x^2 = 3(x^3)^{2/3} = 3y^{2/3}\\). For \\(y = 0\\): \\(y\' = 0 = 3 \\cdot 0^{2/3}\\). For the stitched solution at \\(x = 1\\): left derivative = 0, right derivative = \\(3(1-1)^2 = 0\\), and \\(y(1) = 0\\). So it is \\(C^1\\) and satisfies the ODE everywhere. Uniqueness fails because \\(\\partial f/\\partial y = 2y^{-1/3} \\to \\infty\\) at \\(y = 0\\), violating the Lipschitz condition.'
                 }
             ]
         }
-
-    ] // end sections
+    ]
 });
