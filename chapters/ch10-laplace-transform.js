@@ -6,50 +6,45 @@ window.CHAPTERS.push({
     subtitle: 'Turning differential equations into algebra',
     sections: [
         // ================================================================
-        // SECTION 1: From Calculus to Algebra
+        // SECTION 1: Motivation
         // ================================================================
         {
             id: 'sec-motivation',
-            title: 'From Calculus to Algebra',
+            title: 'Motivation',
             content: `
-<h2>From Calculus to Algebra</h2>
+<h2>Why the Laplace Transform?</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">The Central Idea</div>
+    <div class="env-title">The Core Idea</div>
     <div class="env-body">
-        <p>Solving a differential equation directly means working with derivatives, integrals, and trial solutions. The Laplace transform offers a different path: <strong>convert the entire differential equation into an algebraic equation</strong>, solve that algebraic equation for the transform of the solution, then convert back. Differentiation becomes multiplication; integration becomes division. Calculus becomes algebra.</p>
+        <p>Solving a differential equation directly means working with derivatives, which can be messy. The Laplace transform converts derivatives into polynomial multiplication: a differential equation in \\(t\\) becomes an algebraic equation in \\(s\\). Solve the algebra, then convert back. It is the same strategy as using logarithms to turn multiplication into addition, or using Fourier transforms to turn convolutions into products.</p>
     </div>
 </div>
 
-<p>This idea appears elsewhere in mathematics. Logarithms convert multiplication into addition: \\(\\log(ab) = \\log a + \\log b\\). You work in log-space, then exponentiate back. The Laplace transform does something analogous for differential equations, but in a function space.</p>
+<p>Throughout Chapters 4--7, we solved linear ODEs with constant coefficients by guessing solution forms (characteristic equations, undetermined coefficients, variation of parameters). These methods work beautifully for homogeneous equations and simple forcing terms. But they struggle with:</p>
+
+<ul>
+    <li><strong>Discontinuous forcing:</strong> A switch flipped at \\(t = 5\\), or a square wave input. Undetermined coefficients has no "guess" for a step function.</li>
+    <li><strong>Impulsive forcing:</strong> A hammer strike at a single instant (the Dirac delta). Classical methods cannot even write this as a function.</li>
+    <li><strong>Initial value problems directly:</strong> With the characteristic equation approach, we find the general solution first, then impose initial conditions. The Laplace transform incorporates initial conditions from the start.</li>
+</ul>
+
+<p>The Laplace transform provides a systematic, almost mechanical, method: transform the ODE, solve the resulting algebraic equation for the transform of the unknown, then invert to recover the solution. No guessing, no case-splitting.</p>
 
 <h3>The Transform Pipeline</h3>
 
-<p>Given an initial-value problem such as</p>
-\\[y'' + 3y' + 2y = e^{-t}, \\quad y(0) = 0,\\; y'(0) = 1,\\]
-<p>the Laplace method proceeds in three steps:</p>
+<p>The strategy has three steps:</p>
+
 <ol>
-    <li><strong>Transform:</strong> Apply \\(\\mathcal{L}\\{\\cdot\\}\\) to both sides. Each derivative becomes a polynomial in the transform variable \\(s\\), and the initial conditions enter automatically.</li>
-    <li><strong>Solve algebraically:</strong> The result is an equation for \\(Y(s) = \\mathcal{L}\\{y(t)\\}\\) that involves only algebra — no derivatives.</li>
-    <li><strong>Invert:</strong> Find \\(y(t) = \\mathcal{L}^{-1}\\{Y(s)\\}\\) using a table of known transforms and partial fractions.</li>
+    <li><strong>Transform:</strong> Apply \\(\\mathcal{L}\\) to both sides of the ODE. Derivatives become polynomials in \\(s\\), and initial conditions appear automatically.</li>
+    <li><strong>Solve:</strong> The transformed equation is algebraic in \\(s\\). Solve for \\(Y(s) = \\mathcal{L}\\{y\\}(s)\\).</li>
+    <li><strong>Invert:</strong> Recover \\(y(t)\\) from \\(Y(s)\\) using a table of transforms and partial fractions.</li>
 </ol>
-
-<p>This chapter builds each piece of that pipeline.</p>
-
-<h3>When Is the Laplace Transform Useful?</h3>
-
-<p>The Laplace transform is especially powerful for:</p>
-<ul>
-    <li><strong>Constant-coefficient linear ODEs</strong> — the class where it works exactly.</li>
-    <li><strong>Discontinuous forcing</strong> — step functions and impulses that are awkward to handle with variation of parameters.</li>
-    <li><strong>Initial-value problems</strong> — initial conditions are absorbed into the algebra automatically, unlike the method of undetermined coefficients which handles them separately.</li>
-    <li><strong>Systems of ODEs</strong> — each equation transforms independently, reducing a system to linear algebra.</li>
-</ul>
 
 <div class="env-block remark">
     <div class="env-title">Historical Note</div>
     <div class="env-body">
-        <p>Pierre-Simon Laplace introduced the transform bearing his name around 1782 in his work on probability theory. The British engineer Oliver Heaviside independently developed operational calculus in the 1890s to solve telegraph equations, using techniques that were later justified rigorously by the Laplace transform. The transform was systematized for engineering use in the early 20th century and remains the standard tool in control systems, signal processing, and circuit analysis.</p>
+        <p>Pierre-Simon Laplace introduced a version of this transform in the 1780s while studying probability generating functions. Oliver Heaviside independently developed an operational calculus in the 1890s to solve telegraph equations, though his methods lacked rigorous justification at the time. The modern treatment, connecting Laplace's integral transform with Heaviside's operational rules, was established by Bromwich, Carson, and Doetsch in the early 20th century.</p>
     </div>
 </div>
 
@@ -58,174 +53,194 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-ode-pipeline',
-                    title: 'The Laplace Pipeline: ODE to Algebra and Back',
-                    description: 'An animated diagram of the three-step Laplace method. Watch how the ODE in t-space transforms to an algebraic equation in s-space, gets solved, and then inverts back to the solution y(t).',
+                    title: 'The Laplace Transform Pipeline',
+                    description: 'Watch the three-step process: transform the ODE into algebra, solve, and invert back. Click "Step" to advance through the pipeline for a sample IVP.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 300, originX: 0, originY: 0, scale: 1 });
-                        var phase = 0;
-                        var t = 0;
-                        var running = true;
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 0, originY: 0, scale: 1
+                        });
 
-                        VizEngine.createButton(controls, 'Restart', function() { phase = 0; t = 0; running = true; });
+                        var step = 0;
+                        var maxStep = 4;
 
-                        var boxes = [
-                            { label: 'ODE in t-space', sub: "y'' + 3y' + 2y = e^{-t}", x: 60, color: '#58a6ff' },
-                            { label: 'Algebraic in s-space', sub: '(s²+3s+2)Y(s) = 1/(s+1) + 1', x: 240, color: '#3fb9a0' },
-                            { label: 'Solved Y(s)', sub: 'Y(s) = [1+s+1] / [(s+1)(s+2)]', x: 420, color: '#f0883e' },
-                            { label: 'Solution y(t)', sub: 'y(t) = e^{-t} - e^{-2t}', x: 580, color: '#3fb950' }
+                        VizEngine.createButton(controls, 'Step', function() {
+                            step = (step + 1) % (maxStep + 1);
+                            draw();
+                        });
+                        VizEngine.createButton(controls, 'Reset', function() {
+                            step = 0;
+                            draw();
+                        });
+
+                        var stages = [
+                            { label: "ODE + IC", eq: "y'' + 3y' + 2y = e^{-t},  y(0)=1, y'(0)=0", color: viz.colors.blue },
+                            { label: "Apply L", eq: "s\u00b2Y - s - 0 + 3(sY - 1) + 2Y = 1/(s+1)", color: viz.colors.teal },
+                            { label: "Algebra", eq: "Y(s) = (s\u00b2 + 4s + 4) / [(s+1)(s+1)(s+2)]", color: viz.colors.orange },
+                            { label: "Partial Fractions", eq: "Y = 1/(s+1) + t\u00b7e^{-t} via table", color: viz.colors.purple },
+                            { label: "Solution", eq: "y(t) = (1 + t)e^{-t}", color: viz.colors.green }
                         ];
-                        var arrows = [
-                            { from: 0, to: 1, label: 'L{·}', color: '#bc8cff' },
-                            { from: 1, to: 2, label: 'algebra', color: '#f778ba' },
-                            { from: 2, to: 3, label: 'L^{-1}{·}', color: '#d29922' }
-                        ];
 
-                        function drawBox(b, alpha) {
-                            var ctx = viz.ctx;
-                            var bw = 140, bh = 70;
-                            var bx = b.x - bw / 2, by = 115 - bh / 2;
-                            ctx.globalAlpha = alpha;
-                            ctx.fillStyle = b.color + '22';
-                            ctx.strokeStyle = b.color;
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 8) : ctx.rect(bx, by, bw, bh);
-                            ctx.fill(); ctx.stroke();
-                            ctx.fillStyle = b.color;
-                            ctx.font = 'bold 11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillText(b.label, b.x, 100);
-                            ctx.fillStyle = '#c9d1d9';
-                            ctx.font = '9px -apple-system,sans-serif';
-                            ctx.fillText(b.sub, b.x, 122);
-                            ctx.globalAlpha = 1;
-                        }
-
-                        function drawArrow(from, to, label, color, progress) {
-                            var ctx = viz.ctx;
-                            var x1 = boxes[from].x + 70, x2 = boxes[to].x - 70;
-                            var xEnd = x1 + (x2 - x1) * Math.min(1, progress);
-                            var y = 115;
-                            ctx.strokeStyle = color; ctx.lineWidth = 2.5;
-                            ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(xEnd, y); ctx.stroke();
-                            if (progress >= 1) {
-                                ctx.fillStyle = color;
-                                ctx.beginPath();
-                                ctx.moveTo(x2, y);
-                                ctx.lineTo(x2 - 10, y - 6);
-                                ctx.lineTo(x2 - 10, y + 6);
-                                ctx.closePath(); ctx.fill();
-                                ctx.fillStyle = color;
-                                ctx.font = 'bold 11px -apple-system,sans-serif';
-                                ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-                                ctx.fillText(label, (x1 + x2) / 2, y - 6);
-                            }
-                        }
-
-                        viz.animate(function(ts) {
-                            if (!running) return;
-                            t += 0.016;
+                        function draw() {
                             viz.clear();
                             var ctx = viz.ctx;
 
-                            // Title
-                            ctx.fillStyle = '#f0f6fc';
-                            ctx.font = 'bold 14px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillText('The Laplace Pipeline', viz.width / 2, 30);
+                            viz.screenText('The Laplace Transform Pipeline', viz.width / 2, 22, viz.colors.white, 16);
 
-                            // Steps: each box appears after 1.5s, each arrow animates over 0.8s
-                            var STEP = 1.5;
-                            var numBoxes = Math.min(4, Math.floor(t / STEP) + 1);
-                            var arrowPhase = (t % STEP) / 0.8;
+                            // Draw pipeline boxes
+                            var boxW = 460;
+                            var boxH = 44;
+                            var startX = (viz.width - boxW) / 2;
+                            var startY = 55;
+                            var gap = 58;
 
-                            for (var i = 0; i < numBoxes; i++) {
-                                var alpha = i < numBoxes - 1 ? 1 : Math.min(1, (t - (numBoxes - 1) * STEP) / 0.5);
-                                drawBox(boxes[i], alpha);
+                            for (var i = 0; i <= maxStep; i++) {
+                                var yy = startY + i * gap;
+                                var active = (i <= step);
+                                var current = (i === step);
+
+                                // Box
+                                ctx.strokeStyle = active ? stages[i].color : viz.colors.grid;
+                                ctx.lineWidth = current ? 2.5 : 1;
+                                ctx.fillStyle = active ? stages[i].color + '18' : 'transparent';
+                                ctx.beginPath();
+                                ctx.roundRect(startX, yy, boxW, boxH, 8);
+                                ctx.fill();
+                                ctx.stroke();
+
+                                // Stage label
+                                ctx.fillStyle = active ? stages[i].color : viz.colors.text + '55';
+                                ctx.font = 'bold 12px -apple-system,sans-serif';
+                                ctx.textAlign = 'left';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(stages[i].label, startX + 12, yy + boxH / 2);
+
+                                // Equation text
+                                ctx.font = '12px -apple-system,sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.fillStyle = active ? viz.colors.white : viz.colors.text + '44';
+                                ctx.fillText(stages[i].eq, viz.width / 2 + 30, yy + boxH / 2);
+
+                                // Arrow between boxes
+                                if (i < maxStep) {
+                                    var arrowY = yy + boxH + 4;
+                                    var arrowBot = arrowY + gap - boxH - 8;
+                                    ctx.strokeStyle = (i < step) ? stages[i].color + '88' : viz.colors.grid;
+                                    ctx.lineWidth = 1.5;
+                                    ctx.beginPath();
+                                    ctx.moveTo(viz.width / 2, arrowY);
+                                    ctx.lineTo(viz.width / 2, arrowBot);
+                                    ctx.stroke();
+                                    // arrowhead
+                                    if (i < step) {
+                                        ctx.fillStyle = stages[i].color + '88';
+                                        ctx.beginPath();
+                                        ctx.moveTo(viz.width / 2, arrowBot + 4);
+                                        ctx.lineTo(viz.width / 2 - 5, arrowBot - 4);
+                                        ctx.lineTo(viz.width / 2 + 5, arrowBot - 4);
+                                        ctx.closePath();
+                                        ctx.fill();
+                                    }
+                                }
                             }
 
-                            for (var j = 0; j < numBoxes - 1; j++) {
-                                var ap = j < numBoxes - 2 ? 1 : Math.min(1, arrowPhase);
-                                drawArrow(j, j + 1, arrows[j].label, arrows[j].color, ap);
-                            }
-
-                            // Step labels below
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                            var stepLabels = ['Step 1: Transform', 'Step 2: Solve', 'Step 3: Invert'];
-                            var stepX = [150, 330, 500];
-                            for (var k = 0; k < Math.min(3, numBoxes - 1); k++) {
-                                ctx.fillStyle = arrows[k].color;
-                                ctx.fillText(stepLabels[k], stepX[k], 160);
-                            }
-
-                            if (numBoxes >= 4 && t > 4 * STEP + 1) running = false;
-                        });
+                            // Status text
+                            var statusLabels = [
+                                'Start with the IVP in the time domain',
+                                'Apply Laplace transform to both sides',
+                                'Rearrange into Y(s) = ...',
+                                'Decompose using partial fractions',
+                                'Invert each term using the transform table'
+                            ];
+                            viz.screenText(statusLabels[step], viz.width / 2, viz.height - 20, stages[step].color, 13);
+                        }
+                        draw();
                         return viz;
                     }
                 }
             ],
-            exercises: [
-                {
-                    question: 'The Laplace transform converts an ODE into what kind of equation? Why is this advantageous?',
-                    hint: 'Think about what happens to derivatives under the transform.',
-                    solution: 'The Laplace transform converts an ODE into an algebraic equation in the variable \\(s\\). This is advantageous because algebraic equations are generally much easier to solve than differential equations — they involve only arithmetic operations and factoring, not differentiation or integration.'
-                },
-                {
-                    question: 'List two types of forcing functions for which the Laplace transform is particularly convenient compared to variation of parameters.',
-                    hint: 'Think about discontinuous or instantaneous inputs.',
-                    solution: 'The Laplace transform is particularly convenient for (1) step functions (Heaviside), which model switches that turn on at some time \\(t = a\\), and (2) impulse functions (Dirac delta), which model instantaneous impacts or shocks. Both are awkward to handle with variation of parameters but have clean, well-defined Laplace transforms.'
-                }
-            ]
+            exercises: []
         },
 
         // ================================================================
-        // SECTION 2: Definition & Basic Properties
+        // SECTION 2: Definition
         // ================================================================
         {
             id: 'sec-definition',
-            title: 'Definition & Basic Properties',
+            title: 'Definition & First Examples',
             content: `
-<h2>Definition &amp; Basic Properties</h2>
+<h2>The Laplace Transform: Definition</h2>
 
 <div class="env-block definition">
     <div class="env-title">Definition (Laplace Transform)</div>
     <div class="env-body">
-        <p>The <strong>Laplace transform</strong> of a function \\(f(t)\\) defined for \\(t \\geq 0\\) is</p>
-        \\[F(s) = \\mathcal{L}\\{f(t)\\} = \\int_0^{\\infty} e^{-st} f(t)\\, dt,\\]
-        <p>provided this improper integral converges. The variable \\(s\\) is in general a complex number, but in most ODE applications it is treated as a real number larger than some threshold.</p>
+        <p>Let \\(f(t)\\) be defined for \\(t \\geq 0\\). The <strong>Laplace transform</strong> of \\(f\\) is the function</p>
+        \\[F(s) = \\mathcal{L}\\{f\\}(s) = \\int_0^\\infty e^{-st} f(t)\\, dt,\\]
+        <p>defined for all \\(s\\) for which this improper integral converges.</p>
     </div>
 </div>
 
-<p>The transform \\(F(s)\\) is a function of \\(s\\); we say \\(f(t)\\) lives in the <em>time domain</em> and \\(F(s)\\) lives in the <em>s-domain</em> (or frequency domain). Capital letters conventionally denote transforms: \\(Y(s) = \\mathcal{L}\\{y(t)\\}\\), \\(G(s) = \\mathcal{L}\\{g(t)\\}\\), and so on.</p>
+<p>The variable \\(s\\) is typically real (or complex), and \\(t\\) represents time. The transform converts a time-domain function \\(f(t)\\) into a frequency-domain function \\(F(s)\\). The exponential kernel \\(e^{-st}\\) acts as a "weighting" or "dampening" factor: for large \\(s\\), only behavior near \\(t = 0\\) matters.</p>
 
-<h3>Existence Conditions</h3>
+<h3>Computing Transforms from the Definition</h3>
 
-<p>The integral \\(\\int_0^\\infty e^{-st}f(t)\\,dt\\) converges when \\(e^{-st}\\) damps \\(f(t)\\) fast enough. This holds when \\(f\\) is <em>piecewise continuous</em> and of <em>exponential order</em>: there exist constants \\(M, c, T > 0\\) such that \\(|f(t)| \\leq M e^{ct}\\) for all \\(t > T\\). Then \\(\\mathcal{L}\\{f\\}\\) exists for all \\(s > c\\).</p>
-
-<h3>A First Calculation: \\(f(t) = 1\\)</h3>
-
-<p>For \\(f(t) = 1\\):</p>
-\\[\\mathcal{L}\\{1\\} = \\int_0^{\\infty} e^{-st} \\cdot 1\\, dt = \\left[\\frac{e^{-st}}{-s}\\right]_0^{\\infty} = 0 - \\frac{1}{-s} = \\frac{1}{s}, \\quad s > 0.\\]
-
-<h3>A Second Calculation: \\(f(t) = e^{at}\\)</h3>
-
-\\[\\mathcal{L}\\{e^{at}\\} = \\int_0^{\\infty} e^{-st} e^{at}\\, dt = \\int_0^{\\infty} e^{-(s-a)t}\\, dt = \\frac{1}{s-a}, \\quad s > a.\\]
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem 10.1 (Linearity)</div>
+<div class="env-block example">
+    <div class="env-title">Example: \\(\\mathcal{L}\\{1\\}\\)</div>
     <div class="env-body">
-        <p>The Laplace transform is linear: for constants \\(c_1, c_2\\),</p>
-        \\[\\mathcal{L}\\{c_1 f(t) + c_2 g(t)\\} = c_1 \\mathcal{L}\\{f(t)\\} + c_2 \\mathcal{L}\\{g(t)\\}.\\]
-        <p>This follows immediately from linearity of the integral.</p>
+        <p>For \\(f(t) = 1\\):</p>
+        \\[\\mathcal{L}\\{1\\} = \\int_0^\\infty e^{-st}\\, dt = \\left[-\\frac{e^{-st}}{s}\\right]_0^\\infty = \\frac{1}{s}, \\quad s > 0.\\]
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example</div>
+    <div class="env-title">Example: \\(\\mathcal{L}\\{e^{at}\\}\\)</div>
     <div class="env-body">
-        <p>Find \\(\\mathcal{L}\\{3 + 5e^{2t}\\}\\).</p>
-        <p>By linearity: \\(\\mathcal{L}\\{3 + 5e^{2t}\\} = 3 \\cdot \\frac{1}{s} + 5 \\cdot \\frac{1}{s-2} = \\frac{3}{s} + \\frac{5}{s-2}\\), valid for \\(s > 2\\).</p>
+        <p>For \\(f(t) = e^{at}\\):</p>
+        \\[\\mathcal{L}\\{e^{at}\\} = \\int_0^\\infty e^{-st} e^{at}\\, dt = \\int_0^\\infty e^{-(s-a)t}\\, dt = \\frac{1}{s - a}, \\quad s > a.\\]
+        <p>The integral converges only when the effective exponent \\(s - a > 0\\).</p>
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: \\(\\mathcal{L}\\{t^n\\}\\)</div>
+    <div class="env-body">
+        <p>By integrating by parts \\(n\\) times (or using the substitution \\(u = st\\)):</p>
+        \\[\\mathcal{L}\\{t^n\\} = \\frac{n!}{s^{n+1}}, \\quad s > 0.\\]
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: \\(\\mathcal{L}\\{\\sin(\\omega t)\\}\\)</div>
+    <div class="env-body">
+        <p>Two integrations by parts (or writing \\(\\sin(\\omega t) = \\text{Im}(e^{i\\omega t})\\) and using the exponential formula) give:</p>
+        \\[\\mathcal{L}\\{\\sin(\\omega t)\\} = \\frac{\\omega}{s^2 + \\omega^2}, \\quad s > 0.\\]
+    </div>
+</div>
+
+<h3>Existence: Exponential Order</h3>
+
+<div class="env-block definition">
+    <div class="env-title">Definition (Exponential Order)</div>
+    <div class="env-body">
+        <p>A function \\(f(t)\\) is of <strong>exponential order</strong> \\(c\\) if there exist constants \\(M > 0\\) and \\(T \\geq 0\\) such that</p>
+        \\[|f(t)| \\leq M e^{ct} \\quad \\text{for all } t \\geq T.\\]
+        <p>Informally, \\(f\\) does not grow faster than some exponential.</p>
+    </div>
+</div>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 10.1 (Existence of the Laplace Transform)</div>
+    <div class="env-body">
+        <p>If \\(f\\) is piecewise continuous on \\([0, \\infty)\\) and of exponential order \\(c\\), then \\(\\mathcal{L}\\{f\\}(s)\\) exists for all \\(s > c\\) and satisfies</p>
+        \\[|F(s)| \\leq \\frac{M}{s - c} \\quad \\text{for } s > c.\\]
+        <p>In particular, \\(\\lim_{s \\to \\infty} F(s) = 0\\).</p>
+    </div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">Functions without a Laplace Transform</div>
+    <div class="env-body">
+        <p>The function \\(f(t) = e^{t^2}\\) grows faster than any exponential and has no Laplace transform. Functions like \\(1/t\\) fail piecewise continuity at \\(t = 0\\). In practice, nearly all functions arising in ODE applications satisfy the conditions of Theorem 10.1.</p>
     </div>
 </div>
 
@@ -234,47 +249,35 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-laplace-integral',
-                    title: 'The Laplace Integral: e^{-st}f(t) and Its Area F(s)',
-                    description: 'Watch how the integrand e^{-st}f(t) changes as s varies. For large s, the exponential damps f quickly; for small s, it damps slowly. The shaded area is F(s). Choose f(t) and drag s to see F(s) update.',
+                    title: 'The Laplace Integral: Animated Integrand',
+                    description: 'See how the integrand \\(e^{-st}f(t)\\) behaves for different values of \\(s\\). The shaded area is \\(F(s)\\). Increase \\(s\\) to see the exponential damping kill the integrand faster.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 360, originX: 60, originY: 280, scale: 50 });
-                        var sVal = 1.5;
-                        var fChoice = 0; // 0=1, 1=e^t, 2=sin(t), 3=t
-                        var fNames = ['f(t) = 1', 'f(t) = e^{0.5t}', 'f(t) = sin(t)', 'f(t) = t'];
-                        var fFuncs = [
-                            function(t) { return 1; },
-                            function(t) { return Math.exp(0.5 * t); },
-                            function(t) { return Math.sin(t); },
-                            function(t) { return t; }
-                        ];
-                        var fTransforms = [
-                            function(s) { return s > 0 ? 1 / s : null; },
-                            function(s) { return s > 0.5 ? 1 / (s - 0.5) : null; },
-                            function(s) { return s > 0 ? 1 / (s * s + 1) : null; },
-                            function(s) { return s > 0 ? 1 / (s * s) : null; }
-                        ];
-
-                        VizEngine.createSlider(controls, 's', 0.2, 4, sVal, 0.05, function(v) { sVal = v; draw(); });
-
-                        // Buttons for f choice
-                        var fDiv = document.createElement('div');
-                        fDiv.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;';
-                        controls.appendChild(fDiv);
-                        fNames.forEach(function(name, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = name;
-                            btn.style.cssText = 'padding:3px 8px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.78rem;cursor:pointer;';
-                            btn.addEventListener('click', function() { fChoice = i; draw(); });
-                            fDiv.appendChild(btn);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 60, originY: 280, scale: 50
                         });
 
-                        function numericalIntegral(f, tMax, steps) {
-                            var dt = tMax / steps, sum = 0;
-                            for (var i = 0; i < steps; i++) {
-                                var ti = (i + 0.5) * dt;
-                                sum += f(ti) * dt;
-                            }
-                            return sum;
+                        var sVal = 1.0;
+                        var funcChoice = 0; // 0: sin(2t), 1: t, 2: e^t
+                        var funcNames = ['sin(2t)', 't', 'exp(0.5t)'];
+
+                        VizEngine.createSlider(controls, 's', 0.2, 5, sVal, 0.1, function(v) {
+                            sVal = v;
+                            draw();
+                        });
+
+                        VizEngine.createButton(controls, 'sin(2t)', function() { funcChoice = 0; draw(); });
+                        VizEngine.createButton(controls, 't', function() { funcChoice = 1; draw(); });
+                        VizEngine.createButton(controls, 'exp(0.5t)', function() { funcChoice = 2; draw(); });
+
+                        function f(t) {
+                            if (funcChoice === 0) return Math.sin(2 * t);
+                            if (funcChoice === 1) return t;
+                            return Math.exp(0.5 * t);
+                        }
+
+                        function integrand(t) {
+                            return Math.exp(-sVal * t) * f(t);
                         }
 
                         function draw() {
@@ -282,57 +285,56 @@ window.CHAPTERS.push({
                             viz.drawGrid(1);
                             viz.drawAxes();
 
-                            var f = fFuncs[fChoice];
-                            var integrand = function(t) { return Math.exp(-sVal * t) * f(t); };
-                            var tMax = Math.min(10, 8 / sVal);
+                            var ctx = viz.ctx;
 
-                            // Shade area under integrand
-                            viz.shadeBetween(integrand, function() { return 0; }, 0, tMax, viz.colors.blue + '33', 400);
+                            // Shade the integral area
+                            var tMax = 8;
+                            var steps = 300;
+                            ctx.fillStyle = viz.colors.teal + '33';
+                            ctx.beginPath();
+                            var sx0 = viz.toScreen(0, 0);
+                            ctx.moveTo(sx0[0], sx0[1]);
+                            for (var i = 0; i <= steps; i++) {
+                                var t = tMax * i / steps;
+                                var val = integrand(t);
+                                if (!isFinite(val) || Math.abs(val) > 20) break;
+                                var sp = viz.toScreen(t, val);
+                                ctx.lineTo(sp[0], sp[1]);
+                            }
+                            // close back to axis
+                            var lastT = tMax * Math.min(i, steps) / steps;
+                            var spEnd = viz.toScreen(lastT, 0);
+                            ctx.lineTo(spEnd[0], spEnd[1]);
+                            ctx.closePath();
+                            ctx.fill();
 
-                            // Draw original f(t) (faint)
-                            viz.drawFunction(f, 0, Math.min(4, tMax), viz.colors.orange + '66', 1.5, 200);
+                            // Draw f(t)
+                            viz.drawFunction(f, 0, tMax, viz.colors.blue, 2, 300);
 
                             // Draw integrand e^{-st}f(t)
-                            viz.drawFunction(integrand, 0, tMax, viz.colors.blue, 2.5, 400);
+                            viz.drawFunction(integrand, 0, tMax, viz.colors.teal, 2.5, 300);
 
                             // Draw e^{-st} envelope
-                            viz.drawFunction(function(t) { return Math.exp(-sVal * t); }, 0, tMax, viz.colors.purple + '88', 1, 200);
+                            viz.drawFunction(function(t) { return Math.exp(-sVal * t); }, 0, tMax, viz.colors.orange + '88', 1, 200);
+                            viz.drawFunction(function(t) { return -Math.exp(-sVal * t); }, 0, tMax, viz.colors.orange + '44', 1, 200);
+
+                            // Numerical integral estimate
+                            var integral = 0;
+                            var dt = 0.01;
+                            for (var t = 0; t < 30; t += dt) {
+                                var v = integrand(t);
+                                if (!isFinite(v)) break;
+                                integral += v * dt;
+                            }
 
                             // Labels
-                            var ctx = viz.ctx;
-                            ctx.fillStyle = viz.colors.blue;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-                            ctx.fillText('e^{-st}f(t)', 8, 40);
-                            ctx.fillStyle = viz.colors.orange + 'aa';
-                            ctx.fillText('f(t)', 8, 58);
-                            ctx.fillStyle = viz.colors.purple + 'aa';
-                            ctx.fillText('e^{-st}', 8, 76);
+                            viz.screenText('f(t) = ' + funcNames[funcChoice], viz.width - 100, 30, viz.colors.blue, 13);
+                            viz.screenText('e^{-st}f(t)', viz.width - 100, 50, viz.colors.teal, 13);
+                            viz.screenText('F(' + sVal.toFixed(1) + ') \u2248 ' + integral.toFixed(3), viz.width / 2, 20, viz.colors.white, 14);
 
                             // Axis labels
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('t', viz.width - 16, viz.originY - 8);
-                            ctx.textAlign = 'right';
-                            ctx.fillText('y', viz.originX + 16, 16);
-
-                            // Compute F(s)
-                            var Fs = fTransforms[fChoice](sVal);
-                            var FsNum = numericalIntegral(integrand, tMax + 5, 600);
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = 'bold 13px -apple-system,sans-serif';
-                            ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-                            var display = Fs !== null ? 'F(' + sVal.toFixed(2) + ') = ' + Fs.toFixed(3) + '  (exact)' : 'F(s) undefined at s=' + sVal.toFixed(2);
-                            ctx.fillText(display, viz.width - 10, 10);
-                            ctx.fillStyle = viz.colors.teal;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.fillText('Numerical: ' + FsNum.toFixed(3), viz.width - 10, 28);
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = 'bold 12px -apple-system,sans-serif';
-                            ctx.fillText('s = ' + sVal.toFixed(2) + ',  ' + fNames[fChoice], viz.width - 10, 46);
+                            viz.screenText('t', viz.width - 15, viz.originY + 4, viz.colors.text, 12);
                         }
-
                         draw();
                         return viz;
                     }
@@ -340,14 +342,14 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Compute \\(\\mathcal{L}\\{e^{-3t}\\}\\) directly from the definition.',
-                    hint: 'Use the formula \\(\\int_0^\\infty e^{-st} e^{-3t}\\,dt = \\int_0^\\infty e^{-(s+3)t}\\,dt\\).',
-                    solution: '\\[\\mathcal{L}\\{e^{-3t}\\} = \\int_0^\\infty e^{-st} e^{-3t}\\,dt = \\int_0^\\infty e^{-(s+3)t}\\,dt = \\frac{1}{s+3}, \\quad s > -3.\\]'
+                    question: 'Compute \\(\\mathcal{L}\\{t\\, e^{2t}\\}\\) directly from the definition.',
+                    hint: 'Write out the integral \\(\\int_0^\\infty e^{-st} \\cdot t \\, e^{2t}\\, dt = \\int_0^\\infty t \\, e^{-(s-2)t}\\, dt\\) and integrate by parts once.',
+                    solution: '\\(\\int_0^\\infty t \\, e^{-(s-2)t}\\, dt\\). Let \\(u = t\\), \\(dv = e^{-(s-2)t}dt\\). Then \\(du = dt\\), \\(v = -\\frac{1}{s-2}e^{-(s-2)t}\\). The boundary term vanishes for \\(s > 2\\), and the remaining integral gives \\(\\frac{1}{(s-2)^2}\\). So \\(\\mathcal{L}\\{te^{2t}\\} = \\frac{1}{(s-2)^2}\\) for \\(s > 2\\).'
                 },
                 {
-                    question: 'Using linearity, find \\(\\mathcal{L}\\{4 - 2e^{5t}\\}\\).',
-                    hint: 'Apply the transform term by term.',
-                    solution: '\\[\\mathcal{L}\\{4 - 2e^{5t}\\} = 4 \\cdot \\frac{1}{s} - 2 \\cdot \\frac{1}{s-5} = \\frac{4}{s} - \\frac{2}{s-5}, \\quad s > 5.\\]'
+                    question: 'Show that \\(\\mathcal{L}\\{\\cos(\\omega t)\\} = \\frac{s}{s^2 + \\omega^2}\\) by writing \\(\\cos(\\omega t) = \\text{Re}(e^{i\\omega t})\\) and using the exponential transform.',
+                    hint: 'Compute \\(\\mathcal{L}\\{e^{i\\omega t}\\} = \\frac{1}{s - i\\omega}\\) and take the real part.',
+                    solution: '\\(\\mathcal{L}\\{e^{i\\omega t}\\} = \\frac{1}{s - i\\omega} = \\frac{s + i\\omega}{s^2 + \\omega^2}\\). Taking the real part: \\(\\mathcal{L}\\{\\cos(\\omega t)\\} = \\text{Re}\\left(\\frac{s + i\\omega}{s^2 + \\omega^2}\\right) = \\frac{s}{s^2 + \\omega^2}\\). Taking the imaginary part recovers \\(\\mathcal{L}\\{\\sin(\\omega t)\\} = \\frac{\\omega}{s^2 + \\omega^2}\\).'
                 }
             ]
         },
@@ -357,40 +359,79 @@ window.CHAPTERS.push({
         // ================================================================
         {
             id: 'sec-table',
-            title: 'Transform Table',
+            title: 'Table of Transforms',
             content: `
-<h2>Transform Table</h2>
+<h2>The Transform Table</h2>
 
-<p>In practice, Laplace transforms are looked up in a table rather than computed from scratch. Below are the most important entries.</p>
+<p>In practice, we rarely compute Laplace transforms from the definition. Instead, we build a table of known transforms and use properties (linearity, shifting, differentiation) to handle new functions. The table below collects the essential transforms.</p>
 
-<h3>Core Transforms</h3>
-
-<table style="width:100%;border-collapse:collapse;margin:1em 0;">
-    <thead>
-        <tr style="background:#1a1a40;color:#58a6ff;">
-            <th style="padding:8px;text-align:left;border-bottom:1px solid #30363d;">\\(f(t)\\)</th>
-            <th style="padding:8px;text-align:left;border-bottom:1px solid #30363d;">\\(F(s) = \\mathcal{L}\\{f(t)\\}\\)</th>
-            <th style="padding:8px;text-align:left;border-bottom:1px solid #30363d;">Condition</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(1\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{1}{s}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > 0\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(t^n\\) (\\(n = 0,1,2,\\ldots\\))</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{n!}{s^{n+1}}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > 0\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(e^{at}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{1}{s-a}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > a\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\sin(\\omega t)\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{\\omega}{s^2 + \\omega^2}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > 0\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\cos(\\omega t)\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{s}{s^2 + \\omega^2}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > 0\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(e^{at}\\sin(\\omega t)\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{\\omega}{(s-a)^2 + \\omega^2}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > a\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(e^{at}\\cos(\\omega t)\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{s-a}{(s-a)^2 + \\omega^2}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > a\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(u_c(t)\\) (Heaviside step at \\(c\\))</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\dfrac{e^{-cs}}{s}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(s > 0\\)</td></tr>
-        <tr><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(\\delta(t - c)\\) (Dirac delta at \\(c\\))</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(e^{-cs}\\)</td><td style="padding:6px 8px;border-bottom:1px solid #21262d;">\\(c \\geq 0\\)</td></tr>
-        <tr><td style="padding:6px 8px;">\\(t^n e^{at}\\)</td><td style="padding:6px 8px;">\\(\\dfrac{n!}{(s-a)^{n+1}}\\)</td><td style="padding:6px 8px;">\\(s > a\\)</td></tr>
-    </tbody>
-</table>
+<div class="env-block definition">
+    <div class="env-title">Standard Laplace Transform Table</div>
+    <div class="env-body">
+        <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9em;">
+            <tr style="border-bottom:2px solid var(--border-default);">
+                <th style="padding:8px; text-align:center;">\\(f(t)\\)</th>
+                <th style="padding:8px; text-align:center;">\\(F(s) = \\mathcal{L}\\{f\\}(s)\\)</th>
+                <th style="padding:8px; text-align:center;">Domain</th>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(1\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{1}{s}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > 0\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(t^n\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{n!}{s^{n+1}}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > 0\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(e^{at}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{1}{s - a}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > a\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(t^n e^{at}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{n!}{(s-a)^{n+1}}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > a\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(\\sin(\\omega t)\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{\\omega}{s^2 + \\omega^2}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > 0\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(\\cos(\\omega t)\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{s}{s^2 + \\omega^2}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > 0\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(e^{at}\\sin(\\omega t)\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{\\omega}{(s-a)^2 + \\omega^2}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > a\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(e^{at}\\cos(\\omega t)\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{s - a}{(s-a)^2 + \\omega^2}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > a\\)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+                <td style="padding:6px; text-align:center;">\\(u_c(t) = u(t - c)\\)</td>
+                <td style="padding:6px; text-align:center;">\\(\\dfrac{e^{-cs}}{s}\\)</td>
+                <td style="padding:6px; text-align:center;">\\(s > 0\\)</td>
+            </tr>
+            <tr>
+                <td style="padding:6px; text-align:center;">\\(\\delta(t - c)\\)</td>
+                <td style="padding:6px; text-align:center;">\\(e^{-cs}\\)</td>
+                <td style="padding:6px; text-align:center;">all \\(s\\)</td>
+            </tr>
+        </table>
+    </div>
+</div>
 
 <div class="env-block remark">
-    <div class="env-title">How to Derive These</div>
+    <div class="env-title">Reading the Table</div>
     <div class="env-body">
-        <p>All entries in the table follow from the definition by direct integration, often using integration by parts repeatedly. For example, \\(\\mathcal{L}\\{t^n\\}\\) is derived by repeated integration by parts, yielding the recursive formula \\(\\mathcal{L}\\{t^n\\} = \\frac{n}{s} \\mathcal{L}\\{t^{n-1}\\}\\), which telescopes to \\(n!/s^{n+1}\\).</p>
+        <p>The table is used in both directions. <strong>Forward:</strong> given \\(f(t)\\), look up \\(F(s)\\). <strong>Inverse:</strong> given \\(F(s)\\), find which \\(f(t)\\) produces it. The "Domain" column tells you for which \\(s\\) the transform is valid. Most ODE applications only require the forward direction during the transform step and the inverse direction during the inversion step.</p>
     </div>
 </div>
 
@@ -399,120 +440,145 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-transform-table',
-                    title: 'Interactive Transform Pair Explorer',
-                    description: 'Click any function in the table to see its time-domain graph on the left and its s-domain transform on the right. Watch how the shape of f(t) determines the shape of F(s).',
+                    title: 'Interactive Transform Table',
+                    description: 'Click on a function to see both its time-domain graph \\(f(t)\\) and its transform \\(F(s)\\) plotted side by side.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 640, height: 340, originX: 0, originY: 0, scale: 1 });
-                        var selected = 0;
-
-                        var entries = [
-                            { name: '1', f: function(t) { return 1; }, F: function(s) { return 1/s; }, fLabel: 'f(t) = 1', FLabel: 'F(s) = 1/s' },
-                            { name: 't', f: function(t) { return t; }, F: function(s) { return 1/(s*s); }, fLabel: 'f(t) = t', FLabel: 'F(s) = 1/s²' },
-                            { name: 't²', f: function(t) { return t*t; }, F: function(s) { return 2/(s*s*s); }, fLabel: 'f(t) = t²', FLabel: 'F(s) = 2/s³' },
-                            { name: 'e^{t}', f: function(t) { return Math.exp(t); }, F: function(s) { return s > 1 ? 1/(s-1) : null; }, fLabel: 'f(t) = e^t', FLabel: 'F(s) = 1/(s−1), s>1' },
-                            { name: 'e^{-t}', f: function(t) { return Math.exp(-t); }, F: function(s) { return 1/(s+1); }, fLabel: 'f(t) = e^{-t}', FLabel: 'F(s) = 1/(s+1)' },
-                            { name: 'sin(t)', f: function(t) { return Math.sin(t); }, F: function(s) { return 1/(s*s+1); }, fLabel: 'f(t) = sin(t)', FLabel: 'F(s) = 1/(s²+1)' },
-                            { name: 'cos(t)', f: function(t) { return Math.cos(t); }, F: function(s) { return s/(s*s+1); }, fLabel: 'f(t) = cos(t)', FLabel: 'F(s) = s/(s²+1)' },
-                            { name: 'u(t-2)', f: function(t) { return t >= 2 ? 1 : 0; }, F: function(s) { return Math.exp(-2*s)/s; }, fLabel: 'f(t) = u(t−2)', FLabel: 'F(s) = e^{-2s}/s' }
-                        ];
-
-                        // Selector row
-                        var selDiv = document.createElement('div');
-                        selDiv.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;';
-                        controls.appendChild(selDiv);
-                        entries.forEach(function(e, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = e.name;
-                            btn.style.cssText = 'padding:3px 9px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.8rem;cursor:pointer;';
-                            btn.addEventListener('click', function() { selected = i; draw(); });
-                            selDiv.appendChild(btn);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 0, originY: 0, scale: 1
                         });
 
-                        function drawPanel(offsetX, width, height, xMax, yMax, fn, color, xlabel, ylabel, title) {
-                            var ctx = viz.ctx;
-                            var padL = 40, padB = 30, padT = 30;
-                            var plotW = width - padL - 20, plotH = height - padT - padB;
+                        var selected = 0;
+                        var entries = [
+                            { name: '1', ft: function(t) { return 1; }, Fs: function(s) { return 1/s; }, label: 'F(s) = 1/s' },
+                            { name: 't', ft: function(t) { return t; }, Fs: function(s) { return 1/(s*s); }, label: 'F(s) = 1/s\u00b2' },
+                            { name: 'e^t', ft: function(t) { return Math.exp(t); }, Fs: function(s) { return 1/(s-1); }, label: 'F(s) = 1/(s-1)' },
+                            { name: 'sin(t)', ft: function(t) { return Math.sin(t); }, Fs: function(s) { return 1/(s*s+1); }, label: 'F(s) = 1/(s\u00b2+1)' },
+                            { name: 'cos(t)', ft: function(t) { return Math.cos(t); }, Fs: function(s) { return s/(s*s+1); }, label: 'F(s) = s/(s\u00b2+1)' },
+                            { name: 't\u00b2', ft: function(t) { return t*t; }, Fs: function(s) { return 2/(s*s*s); }, label: 'F(s) = 2/s\u00b3' },
+                            { name: 'e^{-t}sin(2t)', ft: function(t) { return Math.exp(-t)*Math.sin(2*t); }, Fs: function(s) { return 2/((s+1)*(s+1)+4); }, label: 'F(s) = 2/((s+1)\u00b2+4)' }
+                        ];
 
-                            // Background
-                            ctx.fillStyle = '#0f1117';
-                            ctx.fillRect(offsetX, padT, width, plotH);
-
-                            // Grid
-                            ctx.strokeStyle = '#1a1a40'; ctx.lineWidth = 0.5;
-                            for (var gx = 0; gx <= 4; gx++) {
-                                var px = offsetX + padL + gx * plotW / 4;
-                                ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
-                            }
-                            for (var gy = 0; gy <= 4; gy++) {
-                                var py = padT + gy * plotH / 4;
-                                ctx.beginPath(); ctx.moveTo(offsetX + padL, py); ctx.lineTo(offsetX + padL + plotW, py); ctx.stroke();
-                            }
-
-                            // Axes
-                            var axisY = padT + plotH * yMax / (yMax + 0.2 * yMax + 0.1);
-                            axisY = padT + plotH * 0.85;
-                            ctx.strokeStyle = '#4a4a7a'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.moveTo(offsetX + padL, axisY); ctx.lineTo(offsetX + padL + plotW, axisY); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(offsetX + padL, padT); ctx.lineTo(offsetX + padL, padT + plotH); ctx.stroke();
-
-                            // Title
-                            ctx.fillStyle = '#8b949e'; ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillText(title, offsetX + padL + plotW / 2, padT / 2 + 2);
-
-                            // Axis labels
-                            ctx.fillStyle = '#8b949e'; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText(xlabel, offsetX + padL + plotW, axisY + 14);
-                            ctx.textAlign = 'right';
-                            ctx.fillText(ylabel, offsetX + padL - 4, padT + 6);
-
-                            // Plot function
-                            ctx.strokeStyle = color; ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            var started = false;
-                            var steps = 300;
-                            for (var i = 0; i <= steps; i++) {
-                                var x = xMax * i / steps;
-                                var y = fn(x);
-                                if (y === null || !isFinite(y) || y > yMax * 2) { started = false; continue; }
-                                var screenX = offsetX + padL + x / xMax * plotW;
-                                var screenY = axisY - (y / yMax) * (axisY - padT - 10);
-                                if (!started) { ctx.moveTo(screenX, screenY); started = true; }
-                                else { ctx.lineTo(screenX, screenY); }
-                            }
-                            ctx.stroke();
-
-                            // x-axis tick labels
-                            ctx.fillStyle = '#8b949e'; ctx.font = '9px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                            for (var tick = 1; tick <= 4; tick++) {
-                                var tv = Math.round(xMax * tick / 4 * 10) / 10;
-                                ctx.fillText(tv, offsetX + padL + tick * plotW / 4, axisY + 4);
-                            }
+                        for (var i = 0; i < entries.length; i++) {
+                            (function(idx) {
+                                VizEngine.createButton(controls, entries[idx].name, function() {
+                                    selected = idx;
+                                    draw();
+                                });
+                            })(i);
                         }
 
                         function draw() {
                             viz.clear();
-                            var e = entries[selected];
-                            var half = viz.width / 2;
-                            drawPanel(0, half, viz.height, 5, 2, e.f, viz.colors.blue, 't', 'y', e.fLabel);
-                            drawPanel(half, half, viz.height, 5, 2, e.F, viz.colors.orange, 's', 'F', e.FLabel);
-
-                            // Divider
                             var ctx = viz.ctx;
-                            ctx.strokeStyle = '#30363d'; ctx.lineWidth = 1;
-                            ctx.beginPath(); ctx.moveTo(half, 0); ctx.lineTo(half, viz.height); ctx.stroke();
+                            var e = entries[selected];
 
-                            // Arrow
-                            ctx.fillStyle = viz.colors.teal;
-                            ctx.font = 'bold 16px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillText('L{·}', half, viz.height / 2 + 10);
-                            ctx.font = '9px -apple-system,sans-serif';
-                            ctx.fillText('\u2192', half + 18, viz.height / 2 + 10);
+                            // Left panel: f(t) in time domain
+                            var lx = 30, ly = 40, lw = 240, lh = 300;
+                            var rx = 300, ry = 40, rw = 240, rh = 300;
+
+                            // Title
+                            viz.screenText('f(t) = ' + e.name, lx + lw/2, 22, viz.colors.blue, 14);
+                            viz.screenText(e.label, rx + rw/2, 22, viz.colors.teal, 14);
+
+                            // Left axes
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(lx, ly + lh); ctx.lineTo(lx + lw, ly + lh); ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + lh); ctx.stroke();
+
+                            // Right axes
+                            ctx.beginPath();
+                            ctx.moveTo(rx, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.stroke();
+                            ctx.beginPath();
+                            ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + rh); ctx.stroke();
+
+                            // Plot f(t) for t in [0, 8]
+                            var tMin = 0, tMax = 8;
+                            var fvals = [];
+                            var fMax = 0;
+                            for (var i = 0; i <= 200; i++) {
+                                var t = tMin + (tMax - tMin) * i / 200;
+                                var v = e.ft(t);
+                                if (isFinite(v)) { fvals.push({t:t, v:v}); fMax = Math.max(fMax, Math.abs(v)); }
+                            }
+                            if (fMax < 0.5) fMax = 1;
+
+                            ctx.strokeStyle = viz.colors.blue;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            var started = false;
+                            for (var j = 0; j < fvals.length; j++) {
+                                var px = lx + (fvals[j].t - tMin) / (tMax - tMin) * lw;
+                                var py = ly + lh/2 - (fvals[j].v / fMax) * (lh/2 - 10);
+                                if (py < ly || py > ly + lh) { started = false; continue; }
+                                if (!started) { ctx.moveTo(px, py); started = true; }
+                                else ctx.lineTo(px, py);
+                            }
+                            ctx.stroke();
+
+                            // Zero line for left
+                            ctx.strokeStyle = viz.colors.axis + '44';
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(lx, ly + lh/2);
+                            ctx.lineTo(lx + lw, ly + lh/2);
+                            ctx.stroke();
+
+                            // Plot F(s) for s in [0.1, 6]
+                            var sMin = 0.1, sMax = 6;
+                            var Fvals = [];
+                            var FMax = 0;
+                            for (var i = 0; i <= 200; i++) {
+                                var s = sMin + (sMax - sMin) * i / 200;
+                                var v = e.Fs(s);
+                                if (isFinite(v) && Math.abs(v) < 50) { Fvals.push({s:s, v:v}); FMax = Math.max(FMax, Math.abs(v)); }
+                            }
+                            if (FMax < 0.5) FMax = 1;
+
+                            ctx.strokeStyle = viz.colors.teal;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            started = false;
+                            for (var j = 0; j < Fvals.length; j++) {
+                                var px = rx + (Fvals[j].s - sMin) / (sMax - sMin) * rw;
+                                var py = ry + rh/2 - (Fvals[j].v / FMax) * (rh/2 - 10);
+                                if (py < ry || py > ry + rh) { started = false; continue; }
+                                if (!started) { ctx.moveTo(px, py); started = true; }
+                                else ctx.lineTo(px, py);
+                            }
+                            ctx.stroke();
+
+                            // Zero line for right
+                            ctx.strokeStyle = viz.colors.axis + '44';
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(rx, ry + rh/2);
+                            ctx.lineTo(rx + rw, ry + rh/2);
+                            ctx.stroke();
+
+                            // Axis labels
+                            viz.screenText('t', lx + lw - 5, ly + lh + 15, viz.colors.text, 11);
+                            viz.screenText('s', rx + rw - 5, ry + rh + 15, viz.colors.text, 11);
+
+                            // Arrow between panels
+                            ctx.strokeStyle = viz.colors.orange;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(lx + lw + 5, ly + lh/2);
+                            ctx.lineTo(rx - 5, ry + rh/2);
+                            ctx.stroke();
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.beginPath();
+                            ctx.moveTo(rx - 5, ry + rh/2);
+                            ctx.lineTo(rx - 14, ry + rh/2 - 5);
+                            ctx.lineTo(rx - 14, ry + rh/2 + 5);
+                            ctx.closePath();
+                            ctx.fill();
+                            viz.screenText('L', (lx + lw + rx) / 2, ly + lh/2 - 12, viz.colors.orange, 14);
                         }
-
                         draw();
                         return viz;
                     }
@@ -520,14 +586,14 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Using the table, find \\(\\mathcal{L}\\{t^3\\}\\).',
-                    hint: 'Use the formula \\(\\mathcal{L}\\{t^n\\} = n!/s^{n+1}\\).',
-                    solution: '\\(\\mathcal{L}\\{t^3\\} = 3!/s^4 = 6/s^4\\), for \\(s > 0\\).'
+                    question: 'Using the table, find \\(\\mathcal{L}\\{3t^2 - 5e^{-2t} + 7\\sin(3t)\\}\\).',
+                    hint: 'Use linearity and look up each term individually.',
+                    solution: 'By linearity: \\(\\mathcal{L}\\{3t^2\\} - 5\\mathcal{L}\\{e^{-2t}\\} + 7\\mathcal{L}\\{\\sin(3t)\\} = \\frac{3 \\cdot 2!}{s^3} - \\frac{5}{s+2} + \\frac{7 \\cdot 3}{s^2 + 9} = \\frac{6}{s^3} - \\frac{5}{s+2} + \\frac{21}{s^2+9}\\).'
                 },
                 {
-                    question: 'Find \\(\\mathcal{L}\\{\\sin(3t)\\}\\) and \\(\\mathcal{L}\\{\\cos(3t)\\}\\).',
-                    hint: 'Use \\(\\omega = 3\\) in the sine and cosine entries.',
-                    solution: '\\(\\mathcal{L}\\{\\sin(3t)\\} = \\dfrac{3}{s^2 + 9}\\) and \\(\\mathcal{L}\\{\\cos(3t)\\} = \\dfrac{s}{s^2 + 9}\\), both for \\(s > 0\\).'
+                    question: 'Find the inverse Laplace transform: \\(\\mathcal{L}^{-1}\\left\\{\\frac{3}{s^4}\\right\\}\\).',
+                    hint: 'The table says \\(\\mathcal{L}\\{t^n\\} = n!/s^{n+1}\\). Match the form.',
+                    solution: '\\(\\frac{3}{s^4} = \\frac{3}{3!} \\cdot \\frac{3!}{s^4}\\). Since \\(\\mathcal{L}\\{t^3\\} = 3!/s^4 = 6/s^4\\), we get \\(\\mathcal{L}^{-1}\\{3/s^4\\} = \\frac{3}{6}t^3 = \\frac{t^3}{2}\\).'
                 }
             ]
         },
@@ -541,233 +607,336 @@ window.CHAPTERS.push({
             content: `
 <h2>Properties of the Laplace Transform</h2>
 
-<p>The transform table becomes far more powerful when combined with a handful of algebraic properties. These let you build up complex transforms from simple pieces.</p>
+<p>The power of the Laplace transform comes from its interaction with the basic operations of calculus: addition, differentiation, shifting, and convolution.</p>
 
-<h3>Derivative Rule</h3>
+<h3>Linearity</h3>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 10.2 (Transform of Derivatives)</div>
+    <div class="env-title">Theorem 10.2 (Linearity)</div>
+    <div class="env-body">
+        <p>For any constants \\(a, b\\) and functions \\(f, g\\):</p>
+        \\[\\mathcal{L}\\{a\\,f + b\\,g\\} = a\\,\\mathcal{L}\\{f\\} + b\\,\\mathcal{L}\\{g\\}.\\]
+    </div>
+</div>
+
+<h3>Differentiation in \\(t\\): The Key Property</h3>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 10.3 (Transform of Derivatives)</div>
+    <div class="env-body">
+        <p>If \\(\\mathcal{L}\\{f\\} = F(s)\\), then:</p>
+        \\[\\mathcal{L}\\{f'\\} = sF(s) - f(0),\\]
+        \\[\\mathcal{L}\\{f''\\} = s^2 F(s) - sf(0) - f'(0),\\]
+        <p>and in general:</p>
+        \\[\\mathcal{L}\\{f^{(n)}\\} = s^n F(s) - s^{n-1}f(0) - s^{n-2}f'(0) - \\cdots - f^{(n-1)}(0).\\]
+    </div>
+</div>
+
+<div class="env-block proof">
+    <div class="env-title">Proof (First Derivative)</div>
+    <div class="env-body">
+        <p>By integration by parts with \\(u = e^{-st}\\), \\(dv = f'(t)\\,dt\\):</p>
+        \\[\\mathcal{L}\\{f'\\} = \\int_0^\\infty e^{-st} f'(t)\\, dt = \\left[e^{-st}f(t)\\right]_0^\\infty + s\\int_0^\\infty e^{-st} f(t)\\, dt = -f(0) + sF(s).\\]
+        <p>The boundary term at \\(\\infty\\) vanishes by the exponential order condition.</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
+
+<p>This is the central miracle: differentiation in \\(t\\) becomes multiplication by \\(s\\) (plus initial conditions). A second-order ODE like \\(y'' + ay' + by = g(t)\\) becomes</p>
+\\[(s^2Y - sy_0 - y_0') + a(sY - y_0) + bY = G(s),\\]
+<p>which is simply a linear equation for \\(Y(s)\\).</p>
+
+<h3>\\(s\\)-Shifting (First Shifting Theorem)</h3>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 10.4 (First Shifting Theorem)</div>
     <div class="env-body">
         <p>If \\(\\mathcal{L}\\{f(t)\\} = F(s)\\), then</p>
-        \\[\\mathcal{L}\\{f'(t)\\} = sF(s) - f(0),\\]
-        \\[\\mathcal{L}\\{f''(t)\\} = s^2 F(s) - sf(0) - f'(0).\\]
-        <p>In general, \\(\\mathcal{L}\\{f^{(n)}(t)\\} = s^n F(s) - s^{n-1}f(0) - \\cdots - f^{(n-1)}(0)\\).</p>
+        \\[\\mathcal{L}\\{e^{at}f(t)\\} = F(s - a).\\]
+        <p>Multiplying by \\(e^{at}\\) in the time domain shifts \\(F\\) by \\(a\\) in the \\(s\\)-domain.</p>
     </div>
 </div>
 
-<p>This is the key theorem for solving ODEs. Differentiation in the time domain becomes multiplication by \\(s\\) (minus initial conditions) in the \\(s\\)-domain. The initial conditions enter automatically.</p>
-
-<h3>First Shifting Theorem (s-Shifting)</h3>
+<h3>\\(t\\)-Shifting (Second Shifting Theorem)</h3>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 10.3 (First Shifting Theorem)</div>
+    <div class="env-title">Theorem 10.5 (Second Shifting Theorem)</div>
     <div class="env-body">
         <p>If \\(\\mathcal{L}\\{f(t)\\} = F(s)\\), then</p>
-        \\[\\mathcal{L}\\{e^{at} f(t)\\} = F(s - a).\\]
+        \\[\\mathcal{L}\\{u_c(t)\\, f(t - c)\\} = e^{-cs} F(s),\\]
+        <p>where \\(u_c(t)\\) is the Heaviside step function (\\(u_c(t) = 0\\) for \\(t < c\\), \\(u_c(t) = 1\\) for \\(t \\geq c\\)).</p>
+        <p>Delaying a signal by \\(c\\) units in time corresponds to multiplying its transform by \\(e^{-cs}\\).</p>
     </div>
 </div>
 
-<p>Multiplying \\(f(t)\\) by \\(e^{at}\\) shifts the transform \\(F(s)\\) to the right by \\(a\\). This is how entries like \\(e^{at}\\sin(\\omega t)\\) arise in the table.</p>
-
-<h3>Second Shifting Theorem (t-Shifting)</h3>
+<h3>Differentiation in \\(s\\)</h3>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 10.4 (Second Shifting Theorem)</div>
+    <div class="env-title">Theorem 10.6 (Multiplication by \\(t\\))</div>
     <div class="env-body">
-        <p>If \\(\\mathcal{L}\\{f(t)\\} = F(s)\\), then for \\(c \\geq 0\\),</p>
-        \\[\\mathcal{L}\\{u_c(t) f(t-c)\\} = e^{-cs} F(s),\\]
-        <p>where \\(u_c(t) = u(t-c)\\) is the Heaviside step function turned on at \\(t = c\\).</p>
+        <p>If \\(\\mathcal{L}\\{f(t)\\} = F(s)\\), then</p>
+        \\[\\mathcal{L}\\{t\\, f(t)\\} = -F'(s),\\]
+        <p>and more generally, \\(\\mathcal{L}\\{t^n f(t)\\} = (-1)^n F^{(n)}(s)\\).</p>
     </div>
 </div>
 
-<p>Delaying a signal by \\(c\\) units in time multiplies its transform by \\(e^{-cs}\\). This is the basis for handling piecewise-defined forcing functions.</p>
+<h3>Convolution</h3>
 
-<h3>Convolution Theorem</h3>
-
-<div class="env-block theorem">
-    <div class="env-title">Theorem 10.5 (Convolution Theorem)</div>
+<div class="env-block definition">
+    <div class="env-title">Definition (Convolution)</div>
     <div class="env-body">
         <p>The <strong>convolution</strong> of \\(f\\) and \\(g\\) is</p>
-        \\[(f * g)(t) = \\int_0^t f(\\tau) g(t - \\tau)\\, d\\tau.\\]
-        <p>Then \\(\\mathcal{L}\\{f * g\\} = F(s) \\cdot G(s)\\). Conversely, \\(\\mathcal{L}^{-1}\\{F(s) G(s)\\} = (f * g)(t)\\).</p>
+        \\[(f * g)(t) = \\int_0^t f(\\tau)\\, g(t - \\tau)\\, d\\tau.\\]
     </div>
 </div>
 
-<p>Convolution in time corresponds to multiplication in the \\(s\\)-domain. This makes the convolution theorem extremely useful for inverting products of transforms.</p>
-
-<div class="env-block example">
-    <div class="env-title">Example: Using the Derivative Rule</div>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 10.7 (Convolution Theorem)</div>
     <div class="env-body">
-        <p>Suppose \\(\\mathcal{L}\\{y\\} = Y(s)\\) and \\(y(0) = 1\\), \\(y'(0) = -2\\). Then</p>
-        \\[\\mathcal{L}\\{y''\\} = s^2 Y(s) - s \\cdot 1 - (-2) = s^2 Y(s) - s + 2.\\]
+        <p>If \\(\\mathcal{L}\\{f\\} = F(s)\\) and \\(\\mathcal{L}\\{g\\} = G(s)\\), then</p>
+        \\[\\mathcal{L}\\{f * g\\} = F(s) \\cdot G(s).\\]
+        <p>Convolution in the time domain becomes multiplication in the \\(s\\)-domain.</p>
     </div>
 </div>
 
-<div class="viz-placeholder" data-viz="viz-step-function"></div>
+<div class="viz-placeholder" data-viz="viz-s-plane"></div>
 `,
             visualizations: [
                 {
-                    id: 'viz-step-function',
-                    title: 'Heaviside Step Function and t-Shifted Signals',
-                    description: 'Explore the Heaviside step function u(t-c), ramp functions, and how shifting in time multiplies the transform by e^{-cs}. Drag the shift parameter c.',
+                    id: 'viz-s-plane',
+                    title: 'Poles in the s-Plane and Time-Domain Behavior',
+                    description: 'Drag a pole in the complex s-plane and see the corresponding time-domain function. Poles in the left half-plane give decaying solutions; poles on the imaginary axis give oscillations; poles in the right half-plane give growth.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 620, height: 320, originX: 70, originY: 230, scale: 55 });
-                        var cVal = 1.5;
-                        var mode = 0; // 0=step, 1=ramp, 2=shifted sin, 3=rectangular pulse
-
-                        VizEngine.createSlider(controls, 'shift c', 0, 3, cVal, 0.05, function(v) { cVal = v; draw(); });
-
-                        var modeDiv = document.createElement('div');
-                        modeDiv.style.cssText = 'display:flex;gap:6px;margin-top:6px;';
-                        controls.appendChild(modeDiv);
-                        ['Step u(t-c)', 'Ramp r(t-c)', 'Shifted sin', 'Rect pulse'].forEach(function(name, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = name;
-                            btn.style.cssText = 'padding:3px 8px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.78rem;cursor:pointer;';
-                            btn.addEventListener('click', function() { mode = i; draw(); });
-                            modeDiv.appendChild(btn);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 160, originY: 190, scale: 40
                         });
 
-                        function getFunc() {
-                            if (mode === 0) return {
-                                f: function(t) { return t >= cVal ? 1 : 0; },
-                                label: 'u(t-' + cVal.toFixed(2) + ')',
-                                Fs: 'e^{-' + cVal.toFixed(2) + 's}/s'
-                            };
-                            if (mode === 1) return {
-                                f: function(t) { return t >= cVal ? (t - cVal) : 0; },
-                                label: '(t-' + cVal.toFixed(2) + ')u(t-' + cVal.toFixed(2) + ')',
-                                Fs: 'e^{-cs}/s²'
-                            };
-                            if (mode === 2) return {
-                                f: function(t) { return t >= cVal ? Math.sin(t - cVal) : 0; },
-                                label: 'sin(t-' + cVal.toFixed(2) + ')u(t-' + cVal.toFixed(2) + ')',
-                                Fs: 'e^{-cs}/(s²+1)'
-                            };
-                            return {
-                                f: function(t) { return (t >= cVal && t < cVal + 1) ? 1 : 0; },
-                                label: 'rect pulse at c=' + cVal.toFixed(2),
-                                Fs: 'e^{-cs}(1-e^{-s})/s'
-                            };
-                        }
+                        var poleX = -0.5;
+                        var poleY = 2.0;
+
+                        var drag = viz.addDraggable('pole', poleX, poleY, viz.colors.red, 8, function(x, y) {
+                            poleX = x; poleY = y;
+                        });
 
                         function draw() {
                             viz.clear();
+                            var ctx = viz.ctx;
+
+                            // s-plane (left half)
+                            // Shade left half-plane
+                            var sOriginX = viz.originX;
+                            ctx.fillStyle = viz.colors.green + '0a';
+                            ctx.fillRect(0, 0, sOriginX, viz.height);
+                            ctx.fillStyle = viz.colors.red + '0a';
+                            ctx.fillRect(sOriginX, 0, viz.width * 0.55 - sOriginX, viz.height);
+
                             viz.drawGrid(1);
                             viz.drawAxes();
 
-                            var entry = getFunc();
-                            var f = entry.f;
+                            // Labels on s-plane
+                            viz.screenText('Im(s)', viz.originX + 15, 15, viz.colors.text, 10);
+                            viz.screenText('Re(s)', viz.originX + 110, viz.originY + 15, viz.colors.text, 10);
+                            viz.screenText('Stable', 40, viz.height - 15, viz.colors.green, 10);
+                            viz.screenText('Unstable', viz.originX + 50, viz.height - 15, viz.colors.red, 10);
 
-                            // Draw the function
-                            var ctx = viz.ctx;
-                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            var steps = 500;
-                            var tMax = 5;
-                            var prevY = null;
-                            for (var i = 0; i <= steps; i++) {
-                                var t = tMax * i / steps;
-                                var y = f(t);
-                                var [sx, sy] = viz.toScreen(t, y);
-                                if (i === 0) { ctx.moveTo(sx, sy); }
-                                else {
-                                    // detect discontinuity
-                                    if (prevY !== null && Math.abs(y - prevY) > 0.5) {
-                                        var [sx2] = viz.toScreen(t, prevY);
-                                        ctx.lineTo(sx2, sy);
-                                    }
-                                    ctx.lineTo(sx, sy);
+                            // Draw pole
+                            var sigma = drag.x;
+                            var omega = drag.y;
+                            viz.drawPoint(sigma, omega, viz.colors.red, null, 6);
+                            // Draw conjugate pole
+                            if (Math.abs(omega) > 0.1) {
+                                viz.drawPoint(sigma, -omega, viz.colors.red + '88', null, 5);
+                                // cross marks
+                                var sp1 = viz.toScreen(sigma, omega);
+                                var sp2 = viz.toScreen(sigma, -omega);
+                                ctx.strokeStyle = viz.colors.red;
+                                ctx.lineWidth = 2;
+                                var cs = 6;
+                                ctx.beginPath(); ctx.moveTo(sp1[0]-cs, sp1[1]-cs); ctx.lineTo(sp1[0]+cs, sp1[1]+cs); ctx.stroke();
+                                ctx.beginPath(); ctx.moveTo(sp1[0]+cs, sp1[1]-cs); ctx.lineTo(sp1[0]-cs, sp1[1]+cs); ctx.stroke();
+                                ctx.strokeStyle = viz.colors.red + '88';
+                                ctx.beginPath(); ctx.moveTo(sp2[0]-cs, sp2[1]-cs); ctx.lineTo(sp2[0]+cs, sp2[1]+cs); ctx.stroke();
+                                ctx.beginPath(); ctx.moveTo(sp2[0]+cs, sp2[1]-cs); ctx.lineTo(sp2[0]-cs, sp2[1]+cs); ctx.stroke();
+                            } else {
+                                var sp = viz.toScreen(sigma, omega);
+                                ctx.strokeStyle = viz.colors.red;
+                                ctx.lineWidth = 2;
+                                var cs = 6;
+                                ctx.beginPath(); ctx.moveTo(sp[0]-cs, sp[1]-cs); ctx.lineTo(sp[0]+cs, sp[1]+cs); ctx.stroke();
+                                ctx.beginPath(); ctx.moveTo(sp[0]+cs, sp[1]-cs); ctx.lineTo(sp[0]-cs, sp[1]+cs); ctx.stroke();
+                            }
+
+                            // Time domain plot (right panel)
+                            var rpX = 310, rpY = 30, rpW = 230, rpH = 320;
+                            ctx.strokeStyle = viz.colors.axis;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(rpX, rpY + rpH/2); ctx.lineTo(rpX + rpW, rpY + rpH/2); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(rpX, rpY); ctx.lineTo(rpX, rpY + rpH); ctx.stroke();
+                            viz.screenText('t', rpX + rpW - 5, rpY + rpH/2 + 15, viz.colors.text, 10);
+                            viz.screenText('y(t)', rpX + 15, rpY + 10, viz.colors.text, 10);
+
+                            // Compute time-domain signal: e^{sigma*t} * cos(omega*t) if omega != 0, else e^{sigma*t}
+                            var tMax = 8;
+                            var vals = [];
+                            var yMax = 0;
+                            for (var i = 0; i <= 200; i++) {
+                                var t = tMax * i / 200;
+                                var v;
+                                if (Math.abs(omega) > 0.1) {
+                                    v = Math.exp(sigma * t) * Math.cos(omega * t);
+                                } else {
+                                    v = Math.exp(sigma * t);
                                 }
-                                prevY = y;
+                                if (!isFinite(v) || Math.abs(v) > 100) v = (v > 0 ? 100 : -100);
+                                vals.push(v);
+                                yMax = Math.max(yMax, Math.abs(v));
+                            }
+                            if (yMax < 0.5) yMax = 1;
+
+                            // Draw envelope
+                            if (Math.abs(omega) > 0.1) {
+                                ctx.strokeStyle = viz.colors.orange + '44';
+                                ctx.lineWidth = 1;
+                                ctx.setLineDash([4, 3]);
+                                ctx.beginPath();
+                                var envStarted = false;
+                                for (var i = 0; i <= 200; i++) {
+                                    var t = tMax * i / 200;
+                                    var env = Math.exp(sigma * t);
+                                    if (!isFinite(env) || Math.abs(env) > 100) env = 100;
+                                    var px = rpX + t / tMax * rpW;
+                                    var py = rpY + rpH/2 - (env / yMax) * (rpH/2 - 10);
+                                    if (py < rpY || py > rpY + rpH) { envStarted = false; continue; }
+                                    if (!envStarted) { ctx.moveTo(px, py); envStarted = true; } else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+                                ctx.beginPath();
+                                envStarted = false;
+                                for (var i = 0; i <= 200; i++) {
+                                    var t = tMax * i / 200;
+                                    var env = -Math.exp(sigma * t);
+                                    if (!isFinite(env) || Math.abs(env) > 100) env = -100;
+                                    var px = rpX + t / tMax * rpW;
+                                    var py = rpY + rpH/2 - (env / yMax) * (rpH/2 - 10);
+                                    if (py < rpY || py > rpY + rpH) { envStarted = false; continue; }
+                                    if (!envStarted) { ctx.moveTo(px, py); envStarted = true; } else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                            }
+
+                            // Draw signal
+                            ctx.strokeStyle = viz.colors.blue;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            var started = false;
+                            for (var i = 0; i <= 200; i++) {
+                                var px = rpX + (tMax * i / 200) / tMax * rpW;
+                                var py = rpY + rpH/2 - (vals[i] / yMax) * (rpH/2 - 10);
+                                if (py < rpY || py > rpY + rpH) { started = false; continue; }
+                                if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
                             }
                             ctx.stroke();
 
-                            // Mark c with dashed vertical line
-                            var [csx] = viz.toScreen(cVal, 0);
-                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
-                            ctx.beginPath(); ctx.moveTo(csx, 0); ctx.lineTo(csx, viz.height); ctx.stroke();
-                            ctx.setLineDash([]);
+                            // Info
+                            var info = '\u03c3 = ' + sigma.toFixed(2) + ', \u03c9 = ' + Math.abs(omega).toFixed(2);
+                            var behavior;
+                            if (sigma < -0.05) behavior = 'Decaying';
+                            else if (sigma > 0.05) behavior = 'Growing';
+                            else behavior = 'Marginal';
+                            if (Math.abs(omega) > 0.1) behavior += ' oscillation';
+                            else behavior += ' exponential';
+                            viz.screenText(info, rpX + rpW/2, rpY + rpH + 10, viz.colors.white, 12);
+                            viz.screenText(behavior, rpX + rpW/2, rpY + rpH + 28, viz.colors.teal, 11);
 
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-                            ctx.fillText('c = ' + cVal.toFixed(2), csx, viz.originY - 5);
-
-                            // Labels
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = 'bold 12px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('f(t) = ' + entry.label, 80, 10);
-                            ctx.fillStyle = viz.colors.teal;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.fillText('L{f} = ' + entry.Fs, 80, 28);
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.fillText('t', viz.width - 12, viz.originY - 15);
+                            viz.drawDraggables();
                         }
 
-                        draw();
+                        viz.animate(function() { draw(); });
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'If \\(y(0) = 2\\), \\(y\'(0) = 0\\), and \\(\\mathcal{L}\\{y\\} = Y(s)\\), express \\(\\mathcal{L}\\{y\'\' + 4y\\}\\) in terms of \\(Y(s)\\).',
-                    hint: 'Apply the derivative rule to \\(y\'\'\\) and use linearity.',
-                    solution: '\\(\\mathcal{L}\\{y\'\'\\} = s^2 Y(s) - s \\cdot 2 - 0 = s^2 Y(s) - 2s\\). Therefore \\(\\mathcal{L}\\{y\'\' + 4y\\} = s^2 Y(s) - 2s + 4Y(s) = (s^2 + 4)Y(s) - 2s\\).'
+                    question: 'Use the first shifting theorem to find \\(\\mathcal{L}\\{e^{-3t}\\cos(2t)\\}\\).',
+                    hint: 'Start with \\(\\mathcal{L}\\{\\cos(2t)\\} = s/(s^2+4)\\) and replace \\(s\\) with \\(s+3\\).',
+                    solution: 'By the first shifting theorem with \\(a = -3\\): \\(\\mathcal{L}\\{e^{-3t}\\cos(2t)\\} = F(s+3)\\) where \\(F(s) = s/(s^2+4)\\). So the answer is \\(\\frac{s+3}{(s+3)^2 + 4}\\).'
                 },
                 {
-                    question: 'Use the first shifting theorem to find \\(\\mathcal{L}\\{e^{-2t}\\cos(3t)\\}\\).',
-                    hint: 'Start from \\(\\mathcal{L}\\{\\cos(3t)\\} = s/(s^2+9)\\) and shift \\(s \\to s+2\\).',
-                    solution: '\\(\\mathcal{L}\\{\\cos(3t)\\} = \\dfrac{s}{s^2+9}\\). Replacing \\(s\\) by \\(s+2\\): \\(\\mathcal{L}\\{e^{-2t}\\cos(3t)\\} = \\dfrac{s+2}{(s+2)^2+9}\\).'
+                    question: 'Prove the convolution theorem: if \\(F = \\mathcal{L}\\{f\\}\\) and \\(G = \\mathcal{L}\\{g\\}\\), show \\(\\mathcal{L}\\{f*g\\} = FG\\).',
+                    hint: 'Write out the double integral \\(\\int_0^\\infty e^{-st}\\int_0^t f(\\tau)g(t-\\tau)\\,d\\tau\\,dt\\), switch the order of integration, then substitute \\(u = t - \\tau\\).',
+                    solution: '\\(\\mathcal{L}\\{f*g\\} = \\int_0^\\infty e^{-st}\\int_0^t f(\\tau)g(t-\\tau)\\,d\\tau\\,dt\\). Switching order: \\(= \\int_0^\\infty f(\\tau)\\int_\\tau^\\infty e^{-st}g(t-\\tau)\\,dt\\,d\\tau\\). Let \\(u = t - \\tau\\): \\(= \\int_0^\\infty f(\\tau)e^{-s\\tau}\\int_0^\\infty e^{-su}g(u)\\,du\\,d\\tau = \\int_0^\\infty f(\\tau)e^{-s\\tau}\\,d\\tau \\cdot G(s) = F(s)G(s)\\).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 5: Inverse Transform
+        // SECTION 5: Inverse Transform & Partial Fractions
         // ================================================================
         {
             id: 'sec-inverse',
-            title: 'Inverse Transform',
+            title: 'Inverse Transform & Partial Fractions',
             content: `
-<h2>Inverse Laplace Transform</h2>
+<h2>Inverting the Laplace Transform</h2>
 
-<p>Given \\(F(s)\\), finding \\(f(t) = \\mathcal{L}^{-1}\\{F(s)\\}\\) is the inverse problem. In principle, this requires a contour integral in the complex plane (the Bromwich integral), but in practice for rational \\(F(s)\\) it reduces to <strong>partial fraction decomposition</strong> followed by table lookup.</p>
+<p>After solving the algebraic equation for \\(Y(s)\\), we need to recover \\(y(t)\\). The tool for this is <strong>partial fraction decomposition</strong>, which breaks a complicated rational function into simple pieces that match table entries.</p>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 10.8 (Uniqueness of the Inverse)</div>
+    <div class="env-body">
+        <p>If \\(f\\) and \\(g\\) are piecewise continuous, of exponential order, and \\(\\mathcal{L}\\{f\\} = \\mathcal{L}\\{g\\}\\), then \\(f(t) = g(t)\\) at all points of continuity. In particular, continuous functions are uniquely determined by their Laplace transforms.</p>
+    </div>
+</div>
 
 <h3>Partial Fraction Decomposition</h3>
 
-<p>If \\(F(s) = P(s)/Q(s)\\) is a ratio of polynomials with \\(\\deg P < \\deg Q\\), decompose \\(F(s)\\) into simpler fractions whose inverses are in the table.</p>
+<p>The strategy depends on the type of factors in the denominator of \\(Y(s)\\).</p>
 
-<div class="env-block example">
-    <div class="env-title">Example: Distinct Linear Factors</div>
+<div class="env-block definition">
+    <div class="env-title">Partial Fraction Rules</div>
     <div class="env-body">
-        <p>Find \\(\\mathcal{L}^{-1}\\left\\{\\dfrac{2s+1}{s^2-s-2}\\right\\}\\).</p>
-        <p>Factor the denominator: \\(s^2 - s - 2 = (s-2)(s+1)\\). Write</p>
-        \\[\\frac{2s+1}{(s-2)(s+1)} = \\frac{A}{s-2} + \\frac{B}{s+1}.\\]
-        <p>Multiply both sides by \\((s-2)(s+1)\\):</p>
-        \\[2s + 1 = A(s+1) + B(s-2).\\]
-        <p>Set \\(s = 2\\): \\(5 = 3A \\Rightarrow A = 5/3\\). Set \\(s = -1\\): \\(-1 = -3B \\Rightarrow B = 1/3\\).</p>
-        <p>Therefore \\(\\mathcal{L}^{-1}\\{F(s)\\} = \\frac{5}{3}e^{2t} + \\frac{1}{3}e^{-t}\\).</p>
+        <p>For a proper rational function \\(P(s)/Q(s)\\) (degree of \\(P <\\) degree of \\(Q\\)):</p>
+        <ol>
+            <li><strong>Distinct real roots:</strong> If \\(Q(s) = (s - r_1)(s - r_2)\\cdots(s - r_n)\\) with all \\(r_i\\) distinct, then
+            \\[\\frac{P(s)}{Q(s)} = \\frac{A_1}{s - r_1} + \\frac{A_2}{s - r_2} + \\cdots + \\frac{A_n}{s - r_n}.\\]
+            Each term inverts to \\(A_i e^{r_i t}\\).</li>
+            <li><strong>Repeated real roots:</strong> A factor \\((s - r)^m\\) contributes
+            \\[\\frac{A_1}{s - r} + \\frac{A_2}{(s - r)^2} + \\cdots + \\frac{A_m}{(s - r)^m}.\\]
+            These invert to \\(A_k \\frac{t^{k-1}}{(k-1)!} e^{rt}\\).</li>
+            <li><strong>Complex conjugate pairs:</strong> An irreducible quadratic \\((s - \\alpha)^2 + \\beta^2\\) contributes
+            \\[\\frac{A(s - \\alpha) + B\\beta}{(s - \\alpha)^2 + \\beta^2},\\]
+            which inverts to \\(e^{\\alpha t}(A\\cos(\\beta t) + B\\sin(\\beta t))\\).</li>
+        </ol>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example: Repeated Factors</div>
+    <div class="env-title">Example: Step-by-Step Partial Fractions</div>
     <div class="env-body">
-        <p>For \\(F(s) = \\dfrac{1}{(s+2)^2}\\), note this is \\(\\dfrac{1!}{(s-(-2))^{1+1}}\\), matching \\(\\mathcal{L}\\{te^{-2t}\\}\\). So \\(\\mathcal{L}^{-1}\\{F(s)\\} = te^{-2t}\\).</p>
+        <p>Find \\(\\mathcal{L}^{-1}\\left\\{\\frac{5s + 3}{(s+1)(s-2)}\\right\\}\\).</p>
+        <p><strong>Step 1:</strong> Decompose: \\(\\frac{5s+3}{(s+1)(s-2)} = \\frac{A}{s+1} + \\frac{B}{s-2}\\).</p>
+        <p><strong>Step 2:</strong> Multiply both sides by \\((s+1)(s-2)\\): \\(5s + 3 = A(s-2) + B(s+1)\\).</p>
+        <p><strong>Step 3:</strong> Set \\(s = -1\\): \\(-2 = -3A\\), so \\(A = 2/3\\). Set \\(s = 2\\): \\(13 = 3B\\), so \\(B = 13/3\\).</p>
+        <p><strong>Step 4:</strong> Invert: \\(y(t) = \\frac{2}{3}e^{-t} + \\frac{13}{3}e^{2t}\\).</p>
     </div>
 </div>
 
 <div class="env-block example">
-    <div class="env-title">Example: Irreducible Quadratic</div>
+    <div class="env-title">Example: Repeated Root</div>
     <div class="env-body">
-        <p>Find \\(\\mathcal{L}^{-1}\\left\\{\\dfrac{3s+5}{s^2+2s+5}\\right\\}\\).</p>
-        <p>Complete the square: \\(s^2+2s+5 = (s+1)^2 + 4\\). Write</p>
-        \\[\\frac{3s+5}{(s+1)^2+4} = \\frac{3(s+1)+2}{(s+1)^2+4} = \\frac{3(s+1)}{(s+1)^2+4} + \\frac{2}{(s+1)^2+4}.\\]
-        <p>Using the first shifting theorem with \\(a = -1\\), \\(\\omega = 2\\):</p>
-        \\[f(t) = 3e^{-t}\\cos(2t) + e^{-t}\\sin(2t).\\]
+        <p>Find \\(\\mathcal{L}^{-1}\\left\\{\\frac{2s + 5}{(s+1)^2}\\right\\}\\).</p>
+        <p>Write \\(\\frac{2s+5}{(s+1)^2} = \\frac{A}{s+1} + \\frac{B}{(s+1)^2}\\). Multiplying through: \\(2s + 5 = A(s+1) + B\\).</p>
+        <p>Set \\(s = -1\\): \\(3 = B\\). Compare \\(s\\)-coefficients: \\(2 = A\\). So</p>
+        \\[y(t) = 2e^{-t} + 3te^{-t}.\\]
+    </div>
+</div>
+
+<div class="env-block warning">
+    <div class="env-title">Completing the Square</div>
+    <div class="env-body">
+        <p>When the denominator has an irreducible quadratic \\(s^2 + bs + c\\), always complete the square first: \\(s^2 + bs + c = (s + b/2)^2 + (c - b^2/4)\\). Then match to the shifted sine/cosine forms in the table.</p>
     </div>
 </div>
 
@@ -776,349 +945,166 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-partial-fractions',
-                    title: 'Partial Fraction Decomposition: Step-by-Step',
-                    description: 'Choose from several F(s) examples and watch the decomposition animate: the combined fraction splits into simpler pieces, each matched to a table entry, and the pieces recombine in time domain.',
+                    title: 'Partial Fraction Decomposition: Step by Step',
+                    description: 'See how a rational function is decomposed into simple fractions, and how each fraction inverts to a time-domain term. Adjust the roots to see different decompositions.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 640, height: 360, originX: 0, originY: 0, scale: 1 });
-                        var example = 0;
-                        var animT = 0;
-                        var animRunning = false;
-                        var animId = null;
-
-                        var examples = [
-                            {
-                                Fs: '1 / [(s-1)(s+2)]',
-                                steps: [
-                                    'F(s) = 1 / [(s−1)(s+2)]',
-                                    '     = A/(s−1) + B/(s+2)',
-                                    'Set s=1:  1 = 3A  →  A = 1/3',
-                                    'Set s=-2: 1 = -3B  →  B = -1/3',
-                                    'F(s) = (1/3)/(s−1) − (1/3)/(s+2)',
-                                    'f(t) = (1/3)e^t − (1/3)e^{-2t}'
-                                ],
-                                f: function(t) { return (1/3)*Math.exp(t) - (1/3)*Math.exp(-2*t); },
-                                fLabel: '(1/3)e^t − (1/3)e^{-2t}'
-                            },
-                            {
-                                Fs: '(2s+3) / (s²+3s+2)',
-                                steps: [
-                                    'F(s) = (2s+3) / (s²+3s+2)',
-                                    '     = (2s+3) / [(s+1)(s+2)]',
-                                    '     = A/(s+1) + B/(s+2)',
-                                    'Set s=-1: 1 = A(-1+2) = A  →  A = 1',
-                                    'Set s=-2: -1 = B(-2+1) = -B  →  B = 1',
-                                    'f(t) = e^{-t} + e^{-2t}'
-                                ],
-                                f: function(t) { return Math.exp(-t) + Math.exp(-2*t); },
-                                fLabel: 'e^{-t} + e^{-2t}'
-                            },
-                            {
-                                Fs: '1 / (s²+4)',
-                                steps: [
-                                    'F(s) = 1 / (s²+4)',
-                                    '     = (1/2) · 2 / (s²+4)',
-                                    'Matches L{sin(2t)} = 2/(s²+4)',
-                                    'F(s) = (1/2) · L{sin(2t)}',
-                                    '  — no partial fractions needed —',
-                                    'f(t) = (1/2)sin(2t)'
-                                ],
-                                f: function(t) { return 0.5*Math.sin(2*t); },
-                                fLabel: '(1/2)sin(2t)'
-                            }
-                        ];
-
-                        var exDiv = document.createElement('div');
-                        exDiv.style.cssText = 'display:flex;gap:6px;margin-bottom:8px;';
-                        controls.appendChild(exDiv);
-                        examples.forEach(function(ex, i) {
-                            var btn = document.createElement('button');
-                            btn.textContent = 'Example ' + (i+1);
-                            btn.style.cssText = 'padding:3px 10px;border:1px solid #30363d;border-radius:4px;background:#1a1a40;color:#c9d1d9;font-size:0.8rem;cursor:pointer;';
-                            btn.addEventListener('click', function() { example = i; animT = 0; animRunning = true; draw(0); });
-                            exDiv.appendChild(btn);
-                        });
-                        VizEngine.createButton(controls, 'Animate', function() { animT = 0; animRunning = true; });
-
-                        function draw(t) {
-                            viz.clear();
-                            var ctx = viz.ctx;
-                            var ex = examples[example];
-                            var numSteps = Math.min(ex.steps.length, Math.floor(animT / 0.9) + 1);
-
-                            // Left panel: algebra steps
-                            ctx.fillStyle = '#0f1117';
-                            ctx.fillRect(0, 0, 300, viz.height);
-
-                            ctx.fillStyle = viz.colors.teal;
-                            ctx.font = 'bold 12px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-                            ctx.fillText('Partial Fractions:', 16, 24);
-
-                            for (var i = 0; i < numSteps; i++) {
-                                var alpha = i < numSteps - 1 ? 1 : Math.min(1, (animT - i * 0.9) / 0.5);
-                                ctx.globalAlpha = alpha;
-                                var isResult = (i === ex.steps.length - 1);
-                                ctx.fillStyle = isResult ? viz.colors.orange : viz.colors.white;
-                                ctx.font = (isResult ? 'bold ' : '') + '11px -apple-system,sans-serif';
-                                ctx.fillText(ex.steps[i], 16, 55 + i * 42);
-                                ctx.globalAlpha = 1;
-                            }
-
-                            // Right panel: time-domain graph
-                            var px = 320, py = 30, pw = 280, ph = 240;
-                            ctx.fillStyle = '#0f1117';
-                            ctx.fillRect(px, py, pw, ph);
-
-                            // Axes
-                            var axY = py + ph * 0.6;
-                            ctx.strokeStyle = '#4a4a7a'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.moveTo(px + 20, axY); ctx.lineTo(px + pw - 10, axY); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(px + 20, py + 10); ctx.lineTo(px + 20, py + ph - 10); ctx.stroke();
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.fillText('t', px + pw - 8, axY + 12);
-                            ctx.textAlign = 'right'; ctx.fillText('y', px + 28, py + 15);
-
-                            var tMax = 3, yMax = 2;
-                            if (numSteps >= ex.steps.length) {
-                                ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2.5;
-                                ctx.beginPath();
-                                var started = false;
-                                for (var j = 0; j <= 300; j++) {
-                                    var tval = tMax * j / 300;
-                                    var yval = ex.f(tval);
-                                    if (!isFinite(yval)) { started = false; continue; }
-                                    var sx = px + 20 + tval / tMax * (pw - 30);
-                                    var sy = axY - (yval / yMax) * (axY - py - 20);
-                                    if (!started) { ctx.moveTo(sx, sy); started = true; }
-                                    else ctx.lineTo(sx, sy);
-                                }
-                                ctx.stroke();
-                                ctx.fillStyle = viz.colors.orange;
-                                ctx.font = 'bold 11px -apple-system,sans-serif';
-                                ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                                ctx.fillText('f(t) = ' + ex.fLabel, px + pw / 2, py + ph + 6);
-                            } else {
-                                ctx.fillStyle = viz.colors.text;
-                                ctx.font = '11px -apple-system,sans-serif';
-                                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                                ctx.fillText('Solving...', px + pw / 2, py + ph / 2);
-                            }
-                        }
-
-                        viz.animate(function() {
-                            if (animRunning) {
-                                animT += 0.03;
-                                if (animT > examples[example].steps.length * 0.9 + 1) animRunning = false;
-                            }
-                            draw(animT);
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 0, originY: 0, scale: 1
                         });
 
-                        draw(0);
-                        return viz;
-                    }
-                }
-            ],
-            exercises: [
-                {
-                    question: 'Find \\(\\mathcal{L}^{-1}\\left\\{\\dfrac{3}{(s+1)(s-2)}\\right\\}\\).',
-                    hint: 'Decompose into \\(A/(s+1) + B/(s-2)\\), find \\(A\\) and \\(B\\) by cover-up.',
-                    solution: '\\(\\dfrac{3}{(s+1)(s-2)} = \\dfrac{A}{s+1} + \\dfrac{B}{s-2}\\). Cover-up: \\(A = 3/(-1-2) = -1\\), \\(B = 3/(2+1) = 1\\). Therefore \\(f(t) = -e^{-t} + e^{2t}\\).'
-                },
-                {
-                    question: 'Find \\(\\mathcal{L}^{-1}\\left\\{\\dfrac{s+3}{s^2+2s+10}\\right\\}\\).',
-                    hint: 'Complete the square in the denominator: \\(s^2+2s+10 = (s+1)^2+9\\). Then write \\(s+3 = (s+1)+2\\).',
-                    solution: '\\(\\dfrac{s+3}{(s+1)^2+9} = \\dfrac{(s+1)+2}{(s+1)^2+9} = \\dfrac{s+1}{(s+1)^2+9} + \\dfrac{2}{(s+1)^2+9} = \\dfrac{s+1}{(s+1)^2+9} + \\dfrac{2}{3} \\cdot \\dfrac{3}{(s+1)^2+9}\\). So \\(f(t) = e^{-t}\\cos(3t) + \\dfrac{2}{3}e^{-t}\\sin(3t)\\).'
-                }
-            ]
-        },
+                        var r1 = -1;
+                        var r2 = 2;
 
-        // ================================================================
-        // SECTION 6: Solving ODEs
-        // ================================================================
-        {
-            id: 'sec-ode-solving',
-            title: 'Solving ODEs',
-            content: `
-<h2>Solving ODEs with the Laplace Transform</h2>
-
-<p>We now put the full method together. The procedure is:</p>
-<ol>
-    <li>Take \\(\\mathcal{L}\\) of both sides of the ODE.</li>
-    <li>Substitute initial conditions (they appear automatically from the derivative rule).</li>
-    <li>Solve the resulting algebraic equation for \\(Y(s) = \\mathcal{L}\\{y(t)\\}\\).</li>
-    <li>Decompose \\(Y(s)\\) by partial fractions (if needed) and invert.</li>
-</ol>
-
-<div class="env-block example">
-    <div class="env-title">Example 1: First-Order ODE</div>
-    <div class="env-body">
-        <p>Solve \\(y' - 2y = 4\\), \\(y(0) = 1\\).</p>
-        <p><strong>Step 1:</strong> \\(\\mathcal{L}\\{y'\\} - 2\\mathcal{L}\\{y\\} = \\mathcal{L}\\{4\\}\\)</p>
-        \\[[sY(s) - 1] - 2Y(s) = \\frac{4}{s}\\]
-        <p><strong>Step 2:</strong> Solve for \\(Y(s)\\):</p>
-        \\[(s-2)Y(s) = \\frac{4}{s} + 1 = \\frac{4+s}{s} \\quad \\Rightarrow \\quad Y(s) = \\frac{s+4}{s(s-2)}.\\]
-        <p><strong>Step 3:</strong> Partial fractions: \\(\\dfrac{s+4}{s(s-2)} = \\dfrac{A}{s} + \\dfrac{B}{s-2}\\). Cover-up: \\(A = 4/(-2) = -2\\), \\(B = 6/2 = 3\\).</p>
-        \\[Y(s) = \\frac{-2}{s} + \\frac{3}{s-2}\\]
-        <p><strong>Step 4:</strong> Invert: \\(y(t) = -2 + 3e^{2t}\\).</p>
-    </div>
-</div>
-
-<div class="env-block example">
-    <div class="env-title">Example 2: Second-Order ODE</div>
-    <div class="env-body">
-        <p>Solve \\(y'' + 4y = \\cos(2t)\\), \\(y(0) = 0\\), \\(y'(0) = 1\\).</p>
-        <p><strong>Step 1:</strong> \\([s^2 Y - s(0) - 1] + 4Y = \\dfrac{s}{s^2+4}\\)</p>
-        \\[(s^2+4)Y(s) = \\frac{s}{s^2+4} + 1 \\quad \\Rightarrow \\quad Y(s) = \\frac{s}{(s^2+4)^2} + \\frac{1}{s^2+4}.\\]
-        <p>From the table: \\(\\mathcal{L}^{-1}\\{1/(s^2+4)\\} = \\frac{1}{2}\\sin(2t)\\). The term \\(s/(s^2+4)^2\\) corresponds to \\(\\frac{t}{4}\\sin(2t)\\) (a standard entry via differentiation of the transform). Thus:</p>
-        \\[y(t) = \\frac{t}{4}\\sin(2t) + \\frac{1}{2}\\sin(2t).\\]
-    </div>
-</div>
-
-<div class="env-block example">
-    <div class="env-title">Example 3: Discontinuous Forcing</div>
-    <div class="env-body">
-        <p>Solve \\(y' + y = u(t-2)\\), \\(y(0) = 0\\), where \\(u(t-2)\\) is the Heaviside step at \\(t=2\\).</p>
-        \\[sY + Y = \\frac{e^{-2s}}{s} \\quad \\Rightarrow \\quad Y(s) = \\frac{e^{-2s}}{s(s+1)} = e^{-2s} \\cdot \\frac{1}{s(s+1)}.\\]
-        <p>Partial fractions: \\(\\dfrac{1}{s(s+1)} = \\dfrac{1}{s} - \\dfrac{1}{s+1}\\), so \\(\\mathcal{L}^{-1}\\{1/(s(s+1))\\} = 1 - e^{-t}\\).</p>
-        <p>By the second shifting theorem (the \\(e^{-2s}\\) factor delays by 2):</p>
-        \\[y(t) = u(t-2)\\left[1 - e^{-(t-2)}\\right].\\]
-        <p>The system is at rest until \\(t=2\\), then responds to the step input.</p>
-    </div>
-</div>
-
-<div class="viz-placeholder" data-viz="viz-delta-function"></div>
-`,
-            visualizations: [
-                {
-                    id: 'viz-delta-function',
-                    title: 'Dirac Delta as a Limit and Its Impulse Response',
-                    description: 'Watch the delta function emerge as the limit of narrow, tall Gaussian pulses as width goes to zero. On the right, see the impulse response y(t) of a simple ODE driven by delta(t-c).',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 640, height: 340, originX: 0, originY: 0, scale: 1 });
-                        var epsilon = 0.5;
-                        var cVal = 1.5;
-                        var animating = false;
-
-                        VizEngine.createSlider(controls, 'width ε', 0.05, 1.0, epsilon, 0.01, function(v) { epsilon = v; draw(); });
-                        VizEngine.createSlider(controls, 'shift c', 0, 3, cVal, 0.1, function(v) { cVal = v; draw(); });
-                        VizEngine.createButton(controls, 'Shrink!', function() {
-                            animating = true;
-                            epsilon = 1.0;
-                            var interval = setInterval(function() {
-                                epsilon = Math.max(0.06, epsilon * 0.93);
-                                draw();
-                                if (epsilon <= 0.065) { clearInterval(interval); animating = false; }
-                            }, 40);
+                        VizEngine.createSlider(controls, 'r\u2081', -4, 0, r1, 0.5, function(v) {
+                            r1 = v; draw();
+                        });
+                        VizEngine.createSlider(controls, 'r\u2082', 0, 4, r2, 0.5, function(v) {
+                            r2 = v; draw();
                         });
 
                         function draw() {
                             viz.clear();
                             var ctx = viz.ctx;
 
-                            // Left panel: delta as limit
-                            var lw = 300, lh = viz.height;
-                            ctx.fillStyle = '#0f1117';
-                            ctx.fillRect(0, 0, lw, lh);
+                            // Compute partial fractions for 1/((s-r1)(s-r2))
+                            // = A/(s-r1) + B/(s-r2)
+                            // A = 1/(r1-r2), B = 1/(r2-r1) when r1 != r2
+                            var diff = r1 - r2;
+                            var repeated = Math.abs(diff) < 0.1;
 
-                            var axY = 260, axX = 30;
-                            ctx.strokeStyle = '#4a4a7a'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.moveTo(axX, axY); ctx.lineTo(lw - 10, axY); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(axX, 20); ctx.lineTo(axX, axY); ctx.stroke();
+                            viz.screenText('Partial Fraction Decomposition', viz.width / 2, 20, viz.colors.white, 15);
 
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.fillText('t', lw - 8, axY + 12);
+                            if (repeated) {
+                                // Repeated root case
+                                viz.screenText('1/(s - r)\u00b2  with r = ' + r1.toFixed(1), viz.width / 2, 55, viz.colors.orange, 13);
+                                viz.screenText('Already a simple fraction: inverts to t\u00b7e^{rt}', viz.width / 2, 80, viz.colors.teal, 12);
 
-                            // Gaussian approximation: (1/sqrt(2π)ε) * exp(-t²/(2ε²)) centered at 0
-                            var peak = 1 / (Math.sqrt(2 * Math.PI) * epsilon);
-                            var yMax = Math.max(3, peak * 1.1);
-                            var tRange = 3;
-                            var color = viz.colors.blue;
+                                // Plot time domain
+                                var plotX = 80, plotY = 110, plotW = 400, plotH = 220;
+                                ctx.strokeStyle = viz.colors.axis;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath(); ctx.moveTo(plotX, plotY + plotH/2); ctx.lineTo(plotX + plotW, plotY + plotH/2); ctx.stroke();
+                                ctx.beginPath(); ctx.moveTo(plotX, plotY); ctx.lineTo(plotX, plotY + plotH); ctx.stroke();
 
-                            ctx.strokeStyle = color; ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            var started = false;
-                            for (var i = 0; i <= 400; i++) {
-                                var t = -tRange / 2 + tRange * i / 400;
-                                var y = (1 / (Math.sqrt(2 * Math.PI) * epsilon)) * Math.exp(-t * t / (2 * epsilon * epsilon));
-                                var sx = axX + (t + tRange / 2) / tRange * (lw - axX - 15);
-                                var sy = axY - (y / yMax) * (axY - 30);
-                                if (!started) { ctx.moveTo(sx, sy); started = true; }
-                                else ctx.lineTo(sx, sy);
+                                var tMax = 6;
+                                var yMax = 0;
+                                var pts = [];
+                                for (var i = 0; i <= 200; i++) {
+                                    var t = tMax * i / 200;
+                                    var v = t * Math.exp(r1 * t);
+                                    if (!isFinite(v) || Math.abs(v) > 50) v = v > 0 ? 50 : -50;
+                                    pts.push(v);
+                                    yMax = Math.max(yMax, Math.abs(v));
+                                }
+                                if (yMax < 0.5) yMax = 1;
+
+                                ctx.strokeStyle = viz.colors.teal;
+                                ctx.lineWidth = 2.5;
+                                ctx.beginPath();
+                                var started = false;
+                                for (var i = 0; i <= 200; i++) {
+                                    var px = plotX + (i / 200) * plotW;
+                                    var py = plotY + plotH/2 - (pts[i] / yMax) * (plotH/2 - 10);
+                                    if (py < plotY || py > plotY + plotH) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+
+                                viz.screenText('y(t) = t\u00b7exp(' + r1.toFixed(1) + 't)', viz.width / 2, plotY + plotH + 20, viz.colors.teal, 13);
+                            } else {
+                                var A = 1 / diff;
+                                var B = 1 / (-diff);
+
+                                // Display decomposition
+                                viz.screenText('1 / [(s - ' + r1.toFixed(1) + ')(s - ' + r2.toFixed(1) + ')]', viz.width / 2, 55, viz.colors.orange, 13);
+                                viz.screenText('= ' + A.toFixed(2) + '/(s - ' + r1.toFixed(1) + ') + ' + B.toFixed(2) + '/(s - ' + r2.toFixed(1) + ')', viz.width / 2, 80, viz.colors.teal, 12);
+
+                                // Plot time domain
+                                var plotX = 80, plotY = 110, plotW = 400, plotH = 220;
+                                ctx.strokeStyle = viz.colors.axis;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath(); ctx.moveTo(plotX, plotY + plotH/2); ctx.lineTo(plotX + plotW, plotY + plotH/2); ctx.stroke();
+                                ctx.beginPath(); ctx.moveTo(plotX, plotY); ctx.lineTo(plotX, plotY + plotH); ctx.stroke();
+
+                                var tMax = 5;
+                                var yMax = 0;
+                                var pts1 = [], pts2 = [], ptsTotal = [];
+                                for (var i = 0; i <= 200; i++) {
+                                    var t = tMax * i / 200;
+                                    var v1 = A * Math.exp(r1 * t);
+                                    var v2 = B * Math.exp(r2 * t);
+                                    var vt = v1 + v2;
+                                    if (!isFinite(v1) || Math.abs(v1) > 50) v1 = v1 > 0 ? 50 : -50;
+                                    if (!isFinite(v2) || Math.abs(v2) > 50) v2 = v2 > 0 ? 50 : -50;
+                                    if (!isFinite(vt) || Math.abs(vt) > 50) vt = vt > 0 ? 50 : -50;
+                                    pts1.push(v1); pts2.push(v2); ptsTotal.push(vt);
+                                    yMax = Math.max(yMax, Math.abs(v1), Math.abs(v2), Math.abs(vt));
+                                }
+                                if (yMax < 0.5) yMax = 1;
+
+                                // Draw component 1
+                                ctx.strokeStyle = viz.colors.blue + '88';
+                                ctx.lineWidth = 1.5;
+                                ctx.setLineDash([4, 3]);
+                                ctx.beginPath();
+                                var started = false;
+                                for (var i = 0; i <= 200; i++) {
+                                    var px = plotX + (i / 200) * plotW;
+                                    var py = plotY + plotH/2 - (pts1[i] / yMax) * (plotH/2 - 10);
+                                    if (py < plotY || py > plotY + plotH) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+
+                                // Draw component 2
+                                ctx.strokeStyle = viz.colors.orange + '88';
+                                ctx.lineWidth = 1.5;
+                                ctx.setLineDash([4, 3]);
+                                ctx.beginPath();
+                                started = false;
+                                for (var i = 0; i <= 200; i++) {
+                                    var px = plotX + (i / 200) * plotW;
+                                    var py = plotY + plotH/2 - (pts2[i] / yMax) * (plotH/2 - 10);
+                                    if (py < plotY || py > plotY + plotH) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+
+                                // Draw total
+                                ctx.strokeStyle = viz.colors.teal;
+                                ctx.lineWidth = 2.5;
+                                ctx.beginPath();
+                                started = false;
+                                for (var i = 0; i <= 200; i++) {
+                                    var px = plotX + (i / 200) * plotW;
+                                    var py = plotY + plotH/2 - (ptsTotal[i] / yMax) * (plotH/2 - 10);
+                                    if (py < plotY || py > plotY + plotH) { started = false; continue; }
+                                    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+
+                                // Legend
+                                var legY = plotY + plotH + 10;
+                                ctx.setLineDash([4, 3]);
+                                ctx.strokeStyle = viz.colors.blue + '88'; ctx.lineWidth = 1.5;
+                                ctx.beginPath(); ctx.moveTo(plotX + 20, legY); ctx.lineTo(plotX + 50, legY); ctx.stroke();
+                                ctx.setLineDash([]);
+                                viz.screenText(A.toFixed(2) + 'e^{' + r1.toFixed(1) + 't}', plotX + 100, legY, viz.colors.blue, 11);
+
+                                ctx.setLineDash([4, 3]);
+                                ctx.strokeStyle = viz.colors.orange + '88'; ctx.lineWidth = 1.5;
+                                ctx.beginPath(); ctx.moveTo(plotX + 170, legY); ctx.lineTo(plotX + 200, legY); ctx.stroke();
+                                ctx.setLineDash([]);
+                                viz.screenText(B.toFixed(2) + 'e^{' + r2.toFixed(1) + 't}', plotX + 250, legY, viz.colors.orange, 11);
+
+                                ctx.strokeStyle = viz.colors.teal; ctx.lineWidth = 2.5;
+                                ctx.beginPath(); ctx.moveTo(plotX + 310, legY); ctx.lineTo(plotX + 340, legY); ctx.stroke();
+                                viz.screenText('Total', plotX + 365, legY, viz.colors.teal, 11);
                             }
-                            ctx.stroke();
-
-                            // If nearly delta, draw arrow
-                            if (epsilon < 0.1) {
-                                var cx = axX + (tRange / 2) / tRange * (lw - axX - 15);
-                                ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 3;
-                                ctx.beginPath(); ctx.moveTo(cx, axY); ctx.lineTo(cx, axY - 200); ctx.stroke();
-                                ctx.fillStyle = viz.colors.orange;
-                                ctx.beginPath(); ctx.moveTo(cx, axY - 210); ctx.lineTo(cx - 7, axY - 190); ctx.lineTo(cx + 7, axY - 190); ctx.closePath(); ctx.fill();
-                                ctx.font = 'bold 12px -apple-system,sans-serif';
-                                ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-                                ctx.fillText('δ(t)', cx, axY - 212);
-                            }
-
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText('ε = ' + epsilon.toFixed(3), 40, 10);
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.fillText('Area = 1 (always)', 40, 26);
-                            ctx.fillText('Peak = 1/√(2π)ε = ' + peak.toFixed(1), 40, 42);
-
-                            // Right panel: impulse response
-                            var rw = 310, rx = 330;
-                            ctx.fillStyle = '#0f1117';
-                            ctx.fillRect(rx, 0, rw, lh);
-
-                            var raxY = 260, raxX = rx + 20;
-                            ctx.strokeStyle = '#4a4a7a'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.moveTo(raxX, raxY); ctx.lineTo(rx + rw - 10, raxY); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(raxX, 20); ctx.lineTo(raxX, raxY); ctx.stroke();
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.fillText('t', rx + rw - 8, raxY + 12);
-
-                            // Impulse response of y' + y = delta(t-c): y(t) = e^{-(t-c)} u(t-c)
-                            var tMax2 = 5;
-                            var yMax2 = 1.2;
-                            ctx.strokeStyle = viz.colors.green; ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            started = false;
-                            for (var j = 0; j <= 400; j++) {
-                                var tv = tMax2 * j / 400;
-                                var yv = tv >= cVal ? Math.exp(-(tv - cVal)) : 0;
-                                var sx2 = raxX + tv / tMax2 * (rw - 30);
-                                var sy2 = raxY - (yv / yMax2) * (raxY - 30);
-                                if (!started) { ctx.moveTo(sx2, sy2); started = true; }
-                                else ctx.lineTo(sx2, sy2);
-                            }
-                            ctx.stroke();
-
-                            // Mark c
-                            var csx = raxX + cVal / tMax2 * (rw - 30);
-                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
-                            ctx.beginPath(); ctx.moveTo(csx, 20); ctx.lineTo(csx, raxY); ctx.stroke();
-                            ctx.setLineDash([]);
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-                            ctx.fillText('c=' + cVal.toFixed(1), csx, raxY - 4);
-
-                            ctx.fillStyle = viz.colors.white;
-                            ctx.font = 'bold 11px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            ctx.fillText("y' + y = δ(t−c)", rx + 25, 12);
-                            ctx.fillStyle = viz.colors.green;
-                            ctx.fillText('y(t) = e^{-(t-c)}u(t-c)', rx + 25, 28);
-
-                            // Divider
-                            ctx.strokeStyle = '#30363d'; ctx.lineWidth = 1;
-                            ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(320, lh); ctx.stroke();
                         }
-
                         draw();
                         return viz;
                     }
@@ -1126,192 +1112,306 @@ window.CHAPTERS.push({
             ],
             exercises: [
                 {
-                    question: 'Solve \\(y\' + 3y = 6\\), \\(y(0) = 0\\), using the Laplace transform.',
-                    hint: 'After transforming: \\(sY + 3Y = 6/s\\). Solve for \\(Y\\), decompose, invert.',
-                    solution: '\\((s+3)Y = 6/s\\) so \\(Y = 6/[s(s+3)] = 2/s - 2/(s+3)\\). Thus \\(y(t) = 2 - 2e^{-3t}\\).'
+                    question: 'Find \\(\\mathcal{L}^{-1}\\left\\{\\frac{s + 5}{s^2 + 4s + 13}\\right\\}\\).',
+                    hint: 'Complete the square in the denominator: \\(s^2 + 4s + 13 = (s+2)^2 + 9\\). Then write the numerator as \\((s+2) + 3\\).',
+                    solution: '\\(\\frac{s+5}{(s+2)^2 + 9} = \\frac{(s+2) + 3}{(s+2)^2 + 9} = \\frac{s+2}{(s+2)^2+9} + \\frac{3}{(s+2)^2+9}\\). Using the table: \\(y(t) = e^{-2t}\\cos(3t) + e^{-2t}\\sin(3t)\\).'
                 },
                 {
-                    question: 'Solve \\(y\'\' + y = 0\\), \\(y(0) = 1\\), \\(y\'(0) = 0\\).',
-                    hint: 'Transform to get \\((s^2+1)Y = s\\). Invert directly from the table.',
-                    solution: '\\((s^2+1)Y = s \\cdot 1 + 0 = s\\), so \\(Y = s/(s^2+1)\\). From the table: \\(y(t) = \\cos(t)\\). This is consistent with the solution found by other methods.'
-                },
-                {
-                    question: 'Solve \\(y\' + 2y = \\delta(t-3)\\), \\(y(0) = 0\\).',
-                    hint: '\\(\\mathcal{L}\\{\\delta(t-3)\\} = e^{-3s}\\). Factor out and use the second shifting theorem.',
-                    solution: '\\((s+2)Y = e^{-3s}\\) so \\(Y = e^{-3s}/(s+2)\\). Since \\(\\mathcal{L}^{-1}\\{1/(s+2)\\} = e^{-2t}\\), the second shifting theorem gives \\(y(t) = e^{-2(t-3)}u(t-3)\\). The system is at rest until the impulse at \\(t=3\\), then decays exponentially.'
+                    question: 'Find \\(\\mathcal{L}^{-1}\\left\\{\\frac{3s^2 + 8s + 6}{(s+1)(s+2)^2}\\right\\}\\).',
+                    hint: 'Set up partial fractions: \\(\\frac{A}{s+1} + \\frac{B}{s+2} + \\frac{C}{(s+2)^2}\\). Use cover-up or equating coefficients.',
+                    solution: '\\(3s^2 + 8s + 6 = A(s+2)^2 + B(s+1)(s+2) + C(s+1)\\). Set \\(s = -1\\): \\(1 = A\\). Set \\(s = -2\\): \\(2 = -C\\), so \\(C = -2\\). Compare \\(s^2\\) coefficients: \\(3 = A + B\\), so \\(B = 2\\). Thus \\(y(t) = e^{-t} + 2e^{-2t} - 2te^{-2t}\\).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 7: Bridge
+        // SECTION 6: Solving ODEs with Laplace Transforms
         // ================================================================
         {
-            id: 'sec-bridge',
-            title: 'Connections & What Comes Next',
+            id: 'sec-ode-solving',
+            title: 'Solving ODEs',
             content: `
-<h2>Connections &amp; What Comes Next</h2>
+<h2>Solving ODEs with the Laplace Transform</h2>
 
-<p>The Laplace transform is more than a computational tool. It connects several ideas in mathematics and lays the groundwork for further study.</p>
+<p>Now we put everything together. The method is completely systematic.</p>
 
-<h3>Connection to Eigenvalues</h3>
+<div class="env-block definition">
+    <div class="env-title">The Laplace Method for IVPs</div>
+    <div class="env-body">
+        <p>Given a constant-coefficient linear ODE with initial conditions:</p>
+        <ol>
+            <li><strong>Transform</strong> both sides using \\(\\mathcal{L}\\{y'\\} = sY - y_0\\), \\(\\mathcal{L}\\{y''\\} = s^2Y - sy_0 - y_0'\\), etc.</li>
+            <li><strong>Solve</strong> for \\(Y(s)\\) algebraically.</li>
+            <li><strong>Invert</strong> using partial fractions and the transform table.</li>
+        </ol>
+    </div>
+</div>
 
-<p>When you take \\(\\mathcal{L}\\{e^{\\lambda t}\\} = 1/(s - \\lambda)\\), the transform has a pole at \\(s = \\lambda\\). For a linear constant-coefficient ODE, the poles of \\(Y(s)\\) are precisely the roots of the characteristic equation. The behavior of \\(y(t)\\) as \\(t \\to \\infty\\) is determined by whether poles lie in the left half-plane (\\(\\text{Re}(s) < 0\\), decaying), on the imaginary axis (oscillatory), or in the right half-plane (growing).</p>
+<h3>First-Order Example</h3>
 
-<h3>Connection to Transfer Functions</h3>
+<div class="env-block example">
+    <div class="env-title">Example: \\(y' + 2y = e^{-t}, \\quad y(0) = 1\\)</div>
+    <div class="env-body">
+        <p><strong>Step 1 (Transform):</strong> \\(sY - 1 + 2Y = \\frac{1}{s+1}\\).</p>
+        <p><strong>Step 2 (Solve):</strong> \\((s+2)Y = 1 + \\frac{1}{s+1} = \\frac{s+2}{s+1}\\), so \\(Y = \\frac{1}{s+1}\\).</p>
+        <p><strong>Step 3 (Invert):</strong> \\(y(t) = e^{-t}\\).</p>
+        <p>Check: \\(y' + 2y = -e^{-t} + 2e^{-t} = e^{-t}\\) \\(\\checkmark\\), and \\(y(0) = 1\\) \\(\\checkmark\\).</p>
+    </div>
+</div>
 
-<p>In engineering, the <em>transfer function</em> \\(H(s) = Y(s)/U(s)\\) (output transform divided by input transform, with zero initial conditions) completely characterizes a linear system. The poles of \\(H(s)\\) determine stability; the zeros determine which frequencies are amplified or attenuated. This is the foundation of classical control theory.</p>
+<h3>Second-Order Example</h3>
 
-<h3>The Fourier Transform</h3>
+<div class="env-block example">
+    <div class="env-title">Example: \\(y'' + 4y = \\sin(t), \\quad y(0) = 0, \\; y'(0) = 1\\)</div>
+    <div class="env-body">
+        <p><strong>Step 1:</strong> \\(s^2 Y - 0 - 1 + 4Y = \\frac{1}{s^2 + 1}\\).</p>
+        <p><strong>Step 2:</strong> \\((s^2 + 4)Y = 1 + \\frac{1}{s^2+1} = \\frac{s^2 + 2}{s^2 + 1}\\).</p>
+        \\[Y = \\frac{s^2 + 2}{(s^2+1)(s^2+4)}.\\]
+        <p><strong>Step 3:</strong> Partial fractions: \\(\\frac{s^2+2}{(s^2+1)(s^2+4)} = \\frac{A s^2 + B}{s^2+1} + \\frac{Cs^2 + D}{s^2+4}\\).</p>
+        <p>Expanding: \\(s^2+2 = (As^2+B)(s^2+4)+(Cs^2+D)(s^2+1)\\). Matching: \\(A+C=0\\), \\(4A+B+C+D=1\\), \\(4B+D=2\\). Setting \\(s=0\\): \\(2=4B+D\\). Setting \\(s^2=-1\\): \\(1=3B-3D+3\\), etc. Solving gives \\(B=1/3\\), \\(D=2/3\\), \\(A=0\\), \\(C=0\\).</p>
+        \\[Y = \\frac{1/3}{s^2+1} + \\frac{2/3}{s^2+4} = \\frac{1}{3}\\cdot\\frac{1}{s^2+1} + \\frac{1}{3}\\cdot\\frac{2}{s^2+4}.\\]
+        <p>Inverting: \\(y(t) = \\frac{1}{3}\\sin(t) + \\frac{1}{3}\\sin(2t)\\).</p>
+    </div>
+</div>
 
-<p>Setting \\(s = i\\omega\\) (purely imaginary) in the Laplace transform gives the Fourier transform. While the Laplace transform is tailored for causal signals (defined for \\(t \\geq 0\\)) and handles exponential growth, the Fourier transform is best suited for signals defined on all of \\(\\mathbb{R}\\) and for steady-state frequency analysis. They are two faces of the same idea.</p>
+<h3>Handling Discontinuous Forcing</h3>
 
-<h3>Systems of ODEs</h3>
+<div class="env-block example">
+    <div class="env-title">Example: \\(y' + y = u_2(t), \\quad y(0) = 0\\)</div>
+    <div class="env-body">
+        <p>Here \\(u_2(t)\\) is the Heaviside function turning on at \\(t = 2\\).</p>
+        <p><strong>Step 1:</strong> \\(sY + Y = \\frac{e^{-2s}}{s}\\).</p>
+        <p><strong>Step 2:</strong> \\(Y = \\frac{e^{-2s}}{s(s+1)}\\).</p>
+        <p><strong>Step 3:</strong> Without the exponential, \\(\\frac{1}{s(s+1)} = \\frac{1}{s} - \\frac{1}{s+1}\\) inverts to \\(1 - e^{-t}\\). By the second shifting theorem (\\(e^{-2s}\\) shifts by 2):</p>
+        \\[y(t) = u_2(t)\\left(1 - e^{-(t-2)}\\right).\\]
+        <p>The solution is zero until \\(t = 2\\), then smoothly rises toward 1.</p>
+    </div>
+</div>
 
-<p>The Laplace transform extends naturally to systems: transform each equation in the system, solve the resulting algebraic system for \\(Y_1(s), Y_2(s), \\ldots\\) using linear algebra, then invert each component. This is computationally efficient for systems with many variables.</p>
-
-<h3>What Comes Next</h3>
-
-<ul>
-    <li><strong>Systems of ODEs</strong> — linear algebra meets differential equations; eigenvalue methods and matrix exponentials.</li>
-    <li><strong>Series solutions</strong> — power series methods for ODEs with non-constant coefficients (Legendre, Bessel equations).</li>
-    <li><strong>Partial differential equations</strong> — the Laplace transform in one variable can reduce PDEs to ODEs.</li>
-    <li><strong>Fourier series and transforms</strong> — periodic forcing, frequency-domain analysis, and the heat equation.</li>
-</ul>
-
-<div class="viz-placeholder" data-viz="viz-s-plane"></div>
+<div class="viz-placeholder" data-viz="viz-step-function"></div>
+<div class="viz-placeholder" data-viz="viz-delta-function"></div>
 `,
             visualizations: [
                 {
-                    id: 'viz-s-plane',
-                    title: 'Poles in the s-Plane and Time-Domain Behavior',
-                    description: 'Drag a pole in the complex s-plane and watch how its position determines the behavior of the corresponding time-domain term. Left half-plane poles decay, right half-plane poles grow, imaginary axis poles oscillate forever.',
+                    id: 'viz-step-function',
+                    title: 'Heaviside Step Function and Shifted Forcing',
+                    description: 'See how the Heaviside function \\(u_c(t)\\) turns on a forcing term at time \\(c\\). Adjust \\(c\\) to see the delay, and watch how the ODE solution responds.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 640, height: 340, originX: 240, originY: 170, scale: 60 });
-                        var poleRe = -0.8, poleIm = 1.5;
-
-                        var pole = viz.addDraggable('pole', poleRe, poleIm, viz.colors.orange, 8, function(x, y) {
-                            poleRe = Math.round(x * 100) / 100;
-                            poleIm = Math.round(y * 100) / 100;
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 60, originY: 270, scale: 40
                         });
 
-                        function timeFunc(t) {
-                            // e^{poleRe * t} * (cos(poleIm * t) if poleIm != 0 else 1)
-                            return Math.exp(poleRe * t) * (Math.abs(poleIm) > 0.01 ? Math.cos(poleIm * t) : 1);
-                        }
+                        var cVal = 2;
+                        VizEngine.createSlider(controls, 'c (delay)', 0, 6, cVal, 0.5, function(v) {
+                            cVal = v; draw();
+                        });
 
-                        viz.animate(function() {
+                        function draw() {
                             viz.clear();
-                            var ctx = viz.ctx;
-                            var halfW = viz.originX;
-
-                            // === LEFT: s-plane ===
-                            // Background
-                            ctx.fillStyle = poleRe < -0.01 ? '#0a1a0a' : poleRe > 0.01 ? '#1a0a0a' : '#0a0a1a';
-                            ctx.fillRect(0, 0, halfW * 2, viz.height);
-
-                            // Stability regions
-                            var [sx0] = viz.toScreen(0, 0);
-                            ctx.fillStyle = '#0d2a0d44';
-                            ctx.fillRect(0, 0, sx0, viz.height);
-                            ctx.fillStyle = '#2a0d0d44';
-                            ctx.fillRect(sx0, 0, viz.width, viz.height);
-
                             viz.drawGrid(1);
                             viz.drawAxes();
 
-                            // Label regions
-                            ctx.fillStyle = viz.colors.green + 'aa';
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                            ctx.fillText('Stable', sx0 - 40, viz.originY - 60);
-                            ctx.fillStyle = viz.colors.red + 'aa';
-                            ctx.fillText('Unstable', sx0 + 50, viz.originY - 60);
-                            ctx.fillStyle = viz.colors.blue + 'aa';
-                            ctx.fillText('Oscillatory', sx0 + 10, viz.originY + 60);
+                            var ctx = viz.ctx;
 
-                            // Imaginary axis label
-                            ctx.fillStyle = viz.colors.axis;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-                            ctx.fillText('iω', viz.originX + 18, 18);
-                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-                            ctx.fillText('σ', viz.width - 10, viz.originY + 4);
+                            // Draw Heaviside step u_c(t)
+                            viz.drawFunction(function(t) {
+                                return t >= cVal ? 1 : 0;
+                            }, -0.5, 10, viz.colors.orange, 2.5, 500);
 
-                            viz.drawDraggables();
+                            // Draw the ODE solution y' + y = u_c(t), y(0)=0
+                            // y(t) = 0 for t < c, y(t) = 1 - e^{-(t-c)} for t >= c
+                            viz.drawFunction(function(t) {
+                                if (t < cVal) return 0;
+                                return 1 - Math.exp(-(t - cVal));
+                            }, -0.5, 10, viz.colors.teal, 2.5, 500);
 
-                            // Pole label
-                            var [psx, psy] = viz.toScreen(pole.x, pole.y);
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-                            var signStr = pole.y >= 0 ? '+' : '';
-                            ctx.fillText('s = ' + pole.x.toFixed(2) + signStr + pole.y.toFixed(2) + 'i', psx + 12, psy - 6);
+                            // Vertical line at t = c
+                            viz.drawSegment(cVal, -0.3, cVal, 1.5, viz.colors.red + '66', 1, true);
 
-                            // === RIGHT: time domain (separate panel) ===
-                            var rx = halfW * 2 + 10, rw = viz.width - rx - 10;
-                            ctx.fillStyle = '#0f1117';
-                            ctx.fillRect(rx, 0, rw, viz.height);
-
-                            var raxY = viz.height * 0.6, raxX = rx + 20;
-                            ctx.strokeStyle = '#4a4a7a'; ctx.lineWidth = 1.5;
-                            ctx.beginPath(); ctx.moveTo(raxX, 20); ctx.lineTo(raxX, viz.height - 20); ctx.stroke();
-                            ctx.beginPath(); ctx.moveTo(raxX, raxY); ctx.lineTo(rx + rw - 10, raxY); ctx.stroke();
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
-                            ctx.textAlign = 'center'; ctx.fillText('t', rx + rw - 8, raxY + 12);
-                            ctx.textAlign = 'right'; ctx.fillText('y', raxX + 14, 22);
-
-                            var tMax = 6, yScale = 80;
-                            var behColor = poleRe < -0.01 ? viz.colors.green : poleRe > 0.01 ? viz.colors.red : viz.colors.blue;
-                            ctx.strokeStyle = behColor; ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            var started = false;
-                            for (var i = 0; i <= 400; i++) {
-                                var t = tMax * i / 400;
-                                var y = timeFunc(t);
-                                if (!isFinite(y)) { started = false; continue; }
-                                var sx = raxX + t / tMax * (rw - 30);
-                                var sy = raxY - y * yScale;
-                                sy = Math.max(22, Math.min(viz.height - 22, sy));
-                                if (!started) { ctx.moveTo(sx, sy); started = true; }
-                                else ctx.lineTo(sx, sy);
-                            }
-                            ctx.stroke();
-
-                            ctx.fillStyle = behColor;
-                            ctx.font = 'bold 11px -apple-system,sans-serif';
-                            ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-                            var behText = poleRe < -0.01 ? 'Decaying' : poleRe > 0.01 ? 'Growing' : 'Constant / Oscillating';
-                            ctx.fillText(behText, rx + 20, 8);
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.font = '10px -apple-system,sans-serif';
-                            ctx.fillText('e^{σt}cos(ωt)', rx + 20, 24);
-
-                            // Divider
-                            ctx.strokeStyle = '#30363d'; ctx.lineWidth = 1;
-                            ctx.beginPath(); ctx.moveTo(halfW * 2 + 5, 0); ctx.lineTo(halfW * 2 + 5, viz.height); ctx.stroke();
+                            // Labels
+                            viz.screenText('u_c(t), c = ' + cVal.toFixed(1), viz.width - 120, 25, viz.colors.orange, 12);
+                            viz.screenText("y(t): solution of y' + y = u_c(t)", viz.width - 150, 45, viz.colors.teal, 12);
+                            viz.screenText('t', viz.width - 15, viz.originY + 4, viz.colors.text, 11);
+                        }
+                        draw();
+                        return viz;
+                    }
+                },
+                {
+                    id: 'viz-delta-function',
+                    title: 'The Dirac Delta: Limit of Narrow Peaks',
+                    description: 'The Dirac delta \\(\\delta(t-c)\\) is not a function but can be visualized as the limit of increasingly tall, narrow peaks with unit area. Decrease \\(\\epsilon\\) to see the peak sharpen. The impulse response of \\(y\' + y = \\delta(t-c)\\) is also shown.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 60, originY: 280, scale: 40
                         });
 
+                        var eps = 0.5;
+                        var cVal = 2;
+
+                        VizEngine.createSlider(controls, '\u03b5 (width)', 0.05, 1.5, eps, 0.05, function(v) {
+                            eps = v; draw();
+                        });
+                        VizEngine.createSlider(controls, 'c (impulse time)', 0.5, 5, cVal, 0.5, function(v) {
+                            cVal = v; draw();
+                        });
+
+                        function draw() {
+                            viz.clear();
+                            viz.drawGrid(1);
+                            viz.drawAxes();
+
+                            var ctx = viz.ctx;
+                            var height = 1 / eps;
+
+                            // Draw the narrow pulse approximation
+                            viz.drawFunction(function(t) {
+                                if (t >= cVal && t <= cVal + eps) return height;
+                                return 0;
+                            }, -0.5, 10, viz.colors.orange, 2.5, 800);
+
+                            // Shade the pulse
+                            var sx1 = viz.toScreen(cVal, 0);
+                            var sx2 = viz.toScreen(cVal + eps, height);
+                            ctx.fillStyle = viz.colors.orange + '33';
+                            ctx.fillRect(sx1[0], sx2[1], sx2[0] - sx1[0], sx1[1] - sx2[1]);
+
+                            // Draw impulse response: y' + y = delta(t-c), y(0)=0
+                            // y(t) = 0 for t < c, y(t) = e^{-(t-c)} for t >= c
+                            viz.drawFunction(function(t) {
+                                if (t < cVal) return 0;
+                                return Math.exp(-(t - cVal));
+                            }, -0.5, 10, viz.colors.teal, 2.5, 500);
+
+                            // Labels
+                            viz.screenText('Pulse: height 1/\u03b5 = ' + height.toFixed(1) + ', width \u03b5 = ' + eps.toFixed(2) + ', area = 1', viz.width / 2, 20, viz.colors.orange, 12);
+                            viz.screenText("Impulse response: y' + y = \u03b4(t - " + cVal.toFixed(1) + ")", viz.width / 2, 40, viz.colors.teal, 12);
+                            viz.screenText('t', viz.width - 15, viz.originY + 4, viz.colors.text, 11);
+                        }
+                        draw();
                         return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'A transfer function is \\(H(s) = 1/[(s+1)(s+3)]\\). Where are the poles? Is the system stable?',
-                    hint: 'Poles are where the denominator is zero.',
-                    solution: 'The poles are at \\(s = -1\\) and \\(s = -3\\), both in the left half-plane (\\(\\text{Re}(s) < 0\\)). The system is stable: both poles correspond to decaying exponentials \\(e^{-t}\\) and \\(e^{-3t}\\) in the time domain.'
+                    question: 'Solve \\(y\'\' + y = 0\\), \\(y(0) = 2\\), \\(y\'(0) = -1\\) using the Laplace transform.',
+                    hint: 'Transform: \\(s^2Y - 2s + 1 + Y = 0\\). Solve for \\(Y\\) and decompose.',
+                    solution: '\\((s^2+1)Y = 2s - 1\\), so \\(Y = \\frac{2s}{s^2+1} - \\frac{1}{s^2+1}\\). Inverting: \\(y(t) = 2\\cos(t) - \\sin(t)\\). Check: \\(y(0) = 2\\), \\(y\'(0) = -1\\). \\(\\checkmark\\)'
                 },
                 {
-                    question: 'Explain in words why the Fourier transform can be viewed as the Laplace transform evaluated on the imaginary axis.',
-                    hint: 'Consider what \\(e^{-st}\\) becomes when \\(s = i\\omega\\).',
-                    solution: 'The Laplace transform kernel is \\(e^{-st}\\). Setting \\(s = i\\omega\\) gives \\(e^{-i\\omega t} = \\cos(\\omega t) - i\\sin(\\omega t)\\), which is exactly the Fourier transform kernel. So the Fourier transform decomposes a signal into complex sinusoids (pure frequencies), while the Laplace transform decomposes it into exponentially growing or decaying sinusoids — a strictly more general basis.'
+                    question: 'Solve \\(y\'\' + 4y\' + 4y = 0\\), \\(y(0) = 1\\), \\(y\'(0) = 3\\) using Laplace transforms.',
+                    hint: 'Transform to get \\((s^2 + 4s + 4)Y = s + 7\\). Factor the denominator as \\((s+2)^2\\).',
+                    solution: '\\((s+2)^2 Y = s + 7\\). So \\(Y = \\frac{s+7}{(s+2)^2} = \\frac{(s+2) + 5}{(s+2)^2} = \\frac{1}{s+2} + \\frac{5}{(s+2)^2}\\). Inverting: \\(y(t) = e^{-2t} + 5te^{-2t}\\).'
                 },
                 {
-                    question: 'If \\(Y(s) = \\dfrac{5}{(s+2)^2 + 9}\\), find \\(y(t)\\).',
-                    hint: 'Write \\(5 = (5/3) \\cdot 3\\) and match to the shifted sine formula.',
-                    solution: '\\(Y(s) = \\dfrac{5}{3} \\cdot \\dfrac{3}{(s+2)^2+9}\\). Using \\(a = -2\\), \\(\\omega = 3\\): \\(y(t) = \\dfrac{5}{3}e^{-2t}\\sin(3t)\\).'
+                    question: 'Solve \\(y\' + y = \\delta(t - 3)\\), \\(y(0) = 0\\).',
+                    hint: 'The transform of \\(\\delta(t-3)\\) is \\(e^{-3s}\\). Solve for \\(Y\\), then use the second shifting theorem.',
+                    solution: '\\((s+1)Y = e^{-3s}\\), so \\(Y = \\frac{e^{-3s}}{s+1}\\). By the second shifting theorem: \\(y(t) = u_3(t) e^{-(t-3)}\\). The system is dormant until \\(t = 3\\), then decays exponentially.'
+                }
+            ]
+        },
+
+        // ================================================================
+        // SECTION 7: Bridge to Chapter 11
+        // ================================================================
+        {
+            id: 'sec-bridge',
+            title: 'Looking Ahead',
+            content: `
+<h2>The Laplace Transform in Perspective</h2>
+
+<div class="env-block intuition">
+    <div class="env-title">What We Have Built</div>
+    <div class="env-body">
+        <p>The Laplace transform converts the calculus problem of solving a differential equation into the algebra problem of solving a polynomial equation. The initial conditions are baked in automatically; there is no separate step of "applying boundary conditions." Discontinuities and impulses, which defeat classical methods, are handled effortlessly through the Heaviside and delta functions.</p>
+    </div>
+</div>
+
+<h3>Summary of the Method</h3>
+
+<table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:0.9em;">
+    <tr style="border-bottom:2px solid var(--border-default);">
+        <th style="padding:8px; text-align:left;">Time Domain</th>
+        <th style="padding:8px; text-align:center;">\\(\\longleftrightarrow\\)</th>
+        <th style="padding:8px; text-align:left;">\\(s\\)-Domain</th>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border-subtle);">
+        <td style="padding:6px;">Differentiation \\(f'(t)\\)</td>
+        <td style="padding:6px; text-align:center;">\\(\\longleftrightarrow\\)</td>
+        <td style="padding:6px;">Multiplication \\(sF(s) - f(0)\\)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border-subtle);">
+        <td style="padding:6px;">Multiplication by \\(e^{at}\\)</td>
+        <td style="padding:6px; text-align:center;">\\(\\longleftrightarrow\\)</td>
+        <td style="padding:6px;">Shifting \\(F(s-a)\\)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border-subtle);">
+        <td style="padding:6px;">Delay \\(u_c(t)f(t-c)\\)</td>
+        <td style="padding:6px; text-align:center;">\\(\\longleftrightarrow\\)</td>
+        <td style="padding:6px;">Multiplication by \\(e^{-cs}\\)</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border-subtle);">
+        <td style="padding:6px;">Convolution \\(f * g\\)</td>
+        <td style="padding:6px; text-align:center;">\\(\\longleftrightarrow\\)</td>
+        <td style="padding:6px;">Multiplication \\(F \\cdot G\\)</td>
+    </tr>
+    <tr>
+        <td style="padding:6px;">Multiplication by \\(t\\)</td>
+        <td style="padding:6px; text-align:center;">\\(\\longleftrightarrow\\)</td>
+        <td style="padding:6px;">Differentiation \\(-F'(s)\\)</td>
+    </tr>
+</table>
+
+<h3>The Transfer Function and Systems Thinking</h3>
+
+<p>For a linear ODE \\(ay'' + by' + cy = g(t)\\) with zero initial conditions, the transform gives</p>
+\\[Y(s) = \\underbrace{\\frac{1}{as^2 + bs + c}}_{H(s)} \\cdot G(s),\\]
+<p>where \\(H(s)\\) is the <strong>transfer function</strong>. It depends only on the system (the left side of the ODE), not on the input \\(g(t)\\). The poles of \\(H(s)\\) are the roots of the characteristic polynomial, and they completely determine the system's natural behavior:</p>
+
+<ul>
+    <li>Poles in the left half-plane (\\(\\text{Re}(s) < 0\\)): stable, decaying transients.</li>
+    <li>Poles on the imaginary axis: marginal stability, sustained oscillations.</li>
+    <li>Poles in the right half-plane: unstable, growing oscillations.</li>
+</ul>
+
+<p>This connection between pole locations and stability is the foundation of control theory and signal processing.</p>
+
+<h3>What Comes Next</h3>
+
+<p>In Chapter 11, we apply the Laplace transform to more complex situations:</p>
+<ul>
+    <li><strong>Systems of ODEs:</strong> The transform extends naturally to vector equations \\(\\mathbf{x}' = A\\mathbf{x} + \\mathbf{g}(t)\\).</li>
+    <li><strong>Periodic forcing:</strong> Square waves, sawtooth waves, and their interaction with resonance.</li>
+    <li><strong>Integral equations:</strong> Equations where the unknown appears under an integral sign are converted to algebraic equations via the convolution theorem.</li>
+    <li><strong>Engineering applications:</strong> RLC circuits, mechanical vibrations with impulsive forcing, feedback control.</li>
+</ul>
+
+<div class="env-block remark">
+    <div class="env-title">The Bigger Picture</div>
+    <div class="env-body">
+        <p>The Laplace transform is one member of a family of integral transforms: the Fourier transform (Chapter 8 of a PDE course), the Z-transform (discrete systems), the Mellin transform (number theory). Each converts one class of operations into another, and the art lies in choosing the right transform for the problem at hand. For linear constant-coefficient ODEs with initial values on \\([0, \\infty)\\), the Laplace transform is the natural choice.</p>
+    </div>
+</div>
+`,
+            visualizations: [],
+            exercises: [
+                {
+                    question: 'Solve using Laplace transforms: \\(y\'\' + 3y\' + 2y = e^{-t}\\), \\(y(0) = 1\\), \\(y\'(0) = 0\\).',
+                    hint: 'Transform: \\((s^2+3s+2)Y = s + 3 + 1/(s+1)\\). Factor: \\(s^2+3s+2 = (s+1)(s+2)\\). Find \\(Y\\) and decompose with partial fractions.',
+                    solution: '\\((s+1)(s+2)Y = s + 3 + \\frac{1}{s+1} = \\frac{(s+3)(s+1)+1}{s+1} = \\frac{s^2+4s+4}{s+1} = \\frac{(s+2)^2}{s+1}\\). So \\(Y = \\frac{(s+2)^2}{(s+1)^2(s+2)} = \\frac{s+2}{(s+1)^2} = \\frac{(s+1)+1}{(s+1)^2} = \\frac{1}{s+1} + \\frac{1}{(s+1)^2}\\). Inverting: \\(y(t) = e^{-t} + te^{-t} = (1+t)e^{-t}\\).'
+                },
+                {
+                    question: 'A mass-spring system satisfies \\(y\'\' + 4y = u_\\pi(t) \\sin(2(t-\\pi))\\), \\(y(0) = 0\\), \\(y\'(0) = 0\\). Find \\(y(t)\\).',
+                    hint: 'Note that the forcing is \\(\\sin(2t)\\) delayed by \\(\\pi\\). Use \\(\\mathcal{L}\\{u_c(t)f(t-c)\\} = e^{-cs}F(s)\\) with \\(F(s) = 2/(s^2+4)\\).',
+                    solution: 'Transform: \\((s^2+4)Y = e^{-\\pi s} \\cdot \\frac{2}{s^2+4}\\). So \\(Y = \\frac{2e^{-\\pi s}}{(s^2+4)^2}\\). We need \\(\\mathcal{L}^{-1}\\{2/(s^2+4)^2\\}\\). By the convolution theorem or table: \\(\\mathcal{L}^{-1}\\{\\omega/((s^2+\\omega^2)^2)\\} = \\frac{1}{2\\omega}(\\sin(\\omega t) - \\omega t \\cos(\\omega t))\\). With \\(\\omega=2\\): \\(f(t) = \\frac{1}{4}(\\sin(2t) - 2t\\cos(2t))\\). By the shifting theorem: \\(y(t) = u_\\pi(t) \\cdot \\frac{1}{4}(\\sin(2(t-\\pi)) - 2(t-\\pi)\\cos(2(t-\\pi)))\\). This shows resonance building up after \\(t = \\pi\\).'
+                },
+                {
+                    question: 'Find the transfer function \\(H(s)\\) for the system \\(y\'\' + 5y\' + 6y = g(t)\\). Where are its poles, and what does this tell you about stability?',
+                    hint: 'Set zero initial conditions and take the transform. Factor \\(s^2 + 5s + 6\\).',
+                    solution: '\\(H(s) = \\frac{1}{s^2+5s+6} = \\frac{1}{(s+2)(s+3)}\\). Poles at \\(s = -2\\) and \\(s = -3\\), both in the left half-plane. The system is stable: all transients decay. The impulse response is \\(h(t) = e^{-2t} - e^{-3t}\\), which decays to zero.'
                 }
             ]
         }
