@@ -5,7 +5,6 @@ window.CHAPTERS.push({
     title: 'Matrix Exponentials',
     subtitle: 'e^{At}: the universal solution to x\' = Ax',
     sections: [
-
         // ================================================================
         // SECTION 1: Motivation
         // ================================================================
@@ -13,40 +12,44 @@ window.CHAPTERS.push({
             id: 'sec-motivation',
             title: 'Motivation',
             content: `
-<h2>Why the Matrix Exponential?</h2>
+<h2>Why Matrix Exponentials?</h2>
 
 <div class="env-block intuition">
-    <div class="env-title">The Scalar Prototype</div>
+    <div class="env-title">From Scalar to Matrix</div>
     <div class="env-body">
-        <p>The scalar IVP \\(x' = ax,\\ x(0) = x_0\\) has the unique solution \\(x(t) = e^{at} x_0\\). Every first-order linear ODE course establishes this. What happens when \\(a\\) is replaced by a matrix \\(A\\)?</p>
-        <p>The answer, we will see, is that the solution is still \\(x(t) = e^{At} x_0\\) — provided we define \\(e^{At}\\) correctly.</p>
+        <p>The scalar ODE \\(x' = ax\\) has the solution \\(x(t) = e^{at} x(0)\\). This is one of the first things you learn in differential equations, and it is perfect: a single formula that captures initial conditions, growth/decay rates, and the entire future trajectory. Can we do the same for <em>systems</em>?</p>
     </div>
 </div>
 
-<p>Consider the linear system \\(\\mathbf{x}' = A\\mathbf{x}\\), where \\(A\\) is an \\(n \\times n\\) constant matrix and \\(\\mathbf{x}(t) \\in \\mathbb{R}^n\\). In Chapter 12 we solved such systems by finding eigenvalues and eigenvectors, then assembling a fundamental matrix. That method works, but it requires the eigenvalues to be distinct (or careful handling of Jordan blocks). The matrix exponential unifies all cases into a single formula.</p>
-
-<h3>Three Reasons to Care</h3>
-
-<ol>
-    <li><strong>Universality.</strong> The formula \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0\\) holds for every constant-coefficient system, regardless of whether \\(A\\) is diagonalizable.</li>
-    <li><strong>Nonhomogeneous systems.</strong> Variation of parameters takes the elegant form \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{g}(s)\\,ds\\), which parallels the scalar formula exactly.</li>
-    <li><strong>Theory.</strong> \\(e^{At}\\) is the flow map of the vector field \\(A\\mathbf{x}\\): it transports every initial condition simultaneously and preserves the group structure \\(e^{A(t+s)} = e^{At}e^{As}\\).</li>
-</ol>
-
-<h3>Recap: What the Eigenvector Method Does</h3>
-
-<p>If \\(A\\) has eigenvalues \\(\\lambda_1, \\lambda_2\\) with eigenvectors \\(\\mathbf{v}_1, \\mathbf{v}_2\\), then the general solution is</p>
-
+<p>Consider the linear system</p>
 \\[
-\\mathbf{x}(t) = c_1 e^{\\lambda_1 t}\\mathbf{v}_1 + c_2 e^{\\lambda_2 t}\\mathbf{v}_2.
+\\mathbf{x}' = A\\mathbf{x}, \\qquad \\mathbf{x}(0) = \\mathbf{x}_0,
+\\]
+<p>where \\(A\\) is an \\(n \\times n\\) constant matrix and \\(\\mathbf{x}(t) \\in \\mathbb{R}^n\\). In Chapters 12 and 13, we solved such systems by finding eigenvalues and eigenvectors, then assembling a fundamental matrix column by column. That approach works, but it splinters into cases: real distinct eigenvalues, complex conjugate pairs, repeated eigenvalues with or without full eigenvector sets.</p>
+
+<p>The matrix exponential \\(e^{At}\\) unifies all of these cases into a single object. The solution is simply</p>
+\\[
+\\mathbf{x}(t) = e^{At}\\,\\mathbf{x}_0.
 \\]
 
-<p>The matrix exponential compresses this into \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0\\), where \\(e^{At}\\) is a single \\(2 \\times 2\\) matrix-valued function of \\(t\\). Computing \\(e^{At}\\) is the task of this chapter.</p>
+<p>This is not a metaphor or an analogy. It is literally the same formula as the scalar case, with \\(a\\) replaced by \\(A\\) and the exponential suitably generalized. Every case we struggled with before (nodes, spirals, defective nodes) is automatically handled.</p>
+
+<h3>What Does "\\(e^{\\text{matrix}}\\)" Even Mean?</h3>
+
+<p>For a real number \\(a\\), the exponential is defined by the power series</p>
+\\[
+e^a = \\sum_{k=0}^{\\infty} \\frac{a^k}{k!} = 1 + a + \\frac{a^2}{2!} + \\frac{a^3}{3!} + \\cdots
+\\]
+<p>We know how to raise matrices to integer powers (just multiply \\(A\\) by itself), and we know how to add matrices and multiply them by scalars. So the series</p>
+\\[
+e^{A} = \\sum_{k=0}^{\\infty} \\frac{A^k}{k!} = I + A + \\frac{A^2}{2!} + \\frac{A^3}{3!} + \\cdots
+\\]
+<p>makes perfect sense, provided it converges. And it does, always, for every square matrix \\(A\\). The factorial denominators tame even the largest matrix entries.</p>
 
 <div class="env-block remark">
-    <div class="env-title">Notation</div>
+    <div class="env-title">A Preview</div>
     <div class="env-body">
-        <p>We write \\(e^{At}\\) or \\(\\exp(At)\\) interchangeably. The argument is the matrix \\(At\\) (scalar \\(t\\) times the matrix \\(A\\)), not \\(A\\) times \\(e^t\\). The output is an \\(n \\times n\\) matrix.</p>
+        <p>The rest of this chapter builds this idea from the ground up. We define \\(e^{At}\\) rigorously, show how to compute it (via diagonalization, Jordan form, or Cayley-Hamilton), prove it gives the fundamental matrix, and use it to solve nonhomogeneous systems too. By the end, you will have one formula that does the work of an entire chapter's worth of case analysis.</p>
     </div>
 </div>
 
@@ -55,345 +58,351 @@ window.CHAPTERS.push({
             visualizations: [
                 {
                     id: 'viz-matrix-exp-series',
-                    title: 'Partial Sums of \\(e^{At} = I + At + \\frac{A^2t^2}{2!} + \\cdots\\)',
-                    description: 'Watch the partial sums of the matrix exponential series converge to the true \\(e^{At}\\) for a 2×2 matrix. Drag the slider to add terms; the heatmap shows entry magnitudes.',
+                    title: 'Partial Sums of the Matrix Exponential Series',
+                    description: 'Watch the partial sums \\(S_N = \\sum_{k=0}^{N} \\frac{(At)^k}{k!}\\) converge to \\(e^{At}\\) as \\(N\\) increases. Adjust \\(t\\) and the matrix entries to see how quickly or slowly the series settles.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 360, originX: 0, originY: 0, scale: 1 });
-
-                        // A = [[0.5, 1], [-0.8, 0.3]]
-                        var A = [[0.5, 1.0], [-0.8, 0.3]];
-                        var nTerms = 1;
-                        var tVal = 1.2;
-
-                        VizEngine.createSlider(controls, 'Terms (N)', 1, 15, nTerms, 1, function(v) {
-                            nTerms = Math.round(v); draw();
-                        });
-                        VizEngine.createSlider(controls, 't', 0.1, 3.0, tVal, 0.1, function(v) {
-                            tVal = v; draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 0, originY: 0, scale: 1
                         });
 
-                        // Multiply two 2x2 matrices
-                        function matMul(M1, M2) {
-                            return [
-                                [M1[0][0]*M2[0][0]+M1[0][1]*M2[1][0], M1[0][0]*M2[0][1]+M1[0][1]*M2[1][1]],
-                                [M1[1][0]*M2[0][0]+M1[1][1]*M2[1][0], M1[1][0]*M2[0][1]+M1[1][1]*M2[1][1]]
-                            ];
-                        }
-                        // Scale matrix by scalar
-                        function matScale(M, s) {
-                            return [[M[0][0]*s, M[0][1]*s], [M[1][0]*s, M[1][1]*s]];
-                        }
-                        // Add two matrices
-                        function matAdd(M1, M2) {
-                            return [
-                                [M1[0][0]+M2[0][0], M1[0][1]+M2[0][1]],
-                                [M1[1][0]+M2[1][0], M1[1][1]+M2[1][1]]
-                            ];
-                        }
-                        // Identity
-                        function eye() { return [[1,0],[0,1]]; }
+                        var t = 1.0;
+                        var a11 = 0, a12 = -1, a21 = 1, a22 = 0;
+                        var maxN = 20;
 
-                        // Partial sum: sum_{k=0}^{N} (At)^k / k!
-                        function partialSum(N, t) {
-                            var result = [[0,0],[0,0]];
-                            var Apow = eye(); // (At)^0 = I
+                        VizEngine.createSlider(controls, 't', 0, 3, t, 0.1, function(v) { t = v; draw(); });
+                        VizEngine.createSlider(controls, 'N max', 1, 30, maxN, 1, function(v) { maxN = Math.round(v); draw(); });
+
+                        function matScale(M, s) { return [[M[0][0]*s, M[0][1]*s],[M[1][0]*s, M[1][1]*s]]; }
+                        function matAdd(A, B) { return [[A[0][0]+B[0][0], A[0][1]+B[0][1]], [A[1][0]+B[1][0], A[1][1]+B[1][1]]]; }
+                        function matMul(A, B) {
+                            return [
+                                [A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]],
+                                [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]
+                            ];
+                        }
+
+                        function computePartialSums(A, tVal, Nmax) {
+                            var I = [[1,0],[0,1]];
+                            var sums = [I];
+                            var Ak = I;
+                            var S = [[1,0],[0,1]];
                             var fact = 1;
-                            for (var k = 0; k <= N; k++) {
-                                if (k > 0) {
-                                    Apow = matMul(Apow, matScale(A, t));
-                                    fact *= k;
-                                }
-                                result = matAdd(result, matScale(Apow, 1/fact));
+                            for (var k = 1; k <= Nmax; k++) {
+                                Ak = matMul(Ak, A);
+                                fact *= k;
+                                var term = matScale(Ak, Math.pow(tVal, k) / fact);
+                                S = matAdd(S, term);
+                                sums.push([[S[0][0], S[0][1]], [S[1][0], S[1][1]]]);
                             }
-                            return result;
-                        }
-
-                        // True e^{At} using Cayley-Hamilton for 2x2
-                        // char poly: lambda^2 - tr*lambda + det = 0
-                        // e^{At} = alpha(t)*I + beta(t)*A  where
-                        // alpha = (lambda2*e^{l1*t} - lambda1*e^{l2*t})/(lambda2-lambda1)
-                        // beta  = (e^{l1*t} - e^{l2*t})/(lambda1-lambda2)
-                        function trueExpAt(t) {
-                            var tr2 = A[0][0]+A[1][1];
-                            var det2 = A[0][0]*A[1][1]-A[0][1]*A[1][0];
-                            var disc = tr2*tr2 - 4*det2;
-                            if (disc >= 0) {
-                                var sq = Math.sqrt(disc);
-                                var l1 = (tr2+sq)/2, l2 = (tr2-sq)/2;
-                                var e1 = Math.exp(l1*t), e2 = Math.exp(l2*t);
-                                if (Math.abs(l1-l2) < 1e-8) {
-                                    // Repeated eigenvalue
-                                    var a2 = (1 + l1*t*-1+1)*e1; // fallback to series
-                                    return partialSum(20, t);
-                                }
-                                var alpha = (l2*e1 - l1*e2)/(l2-l1);
-                                var beta  = (e1 - e2)/(l1-l2);
-                                return matAdd(matScale(eye(), alpha), matScale(A, beta));
-                            } else {
-                                // Complex eigenvalues: use series
-                                return partialSum(20, t);
-                            }
+                            return sums;
                         }
 
                         function draw() {
                             viz.clear();
                             var ctx = viz.ctx;
-                            var W = viz.width, H = viz.height;
+                            var A = [[a11, a12], [a21, a22]];
+                            var sums = computePartialSums(A, t, maxN);
 
-                            viz.screenText('Partial Sum S_N(t) vs. True e^{At}', W/2, 22, viz.colors.white, 15);
+                            viz.screenText('Partial sums of exp(At), A = [[' + a11 + ',' + a12 + '],[' + a21 + ',' + a22 + ']], t=' + t.toFixed(1), viz.width / 2, 18, viz.colors.white, 13);
 
-                            var partial = partialSum(nTerms - 1, tVal);
-                            var truth   = trueExpAt(tVal);
+                            var labels = ['(1,1)', '(1,2)', '(2,1)', '(2,2)'];
+                            var entryColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple];
+                            var chartH = 110, chartW = 460;
+                            var rows = 2, cols = 2;
 
-                            // Draw two 2x2 matrices side by side as coloured cells
-                            var cellW = 80, cellH = 60, gap = 80;
-                            var startX = W/2 - cellW - gap/2;
+                            for (var ei = 0; ei < 4; ei++) {
+                                var r = Math.floor(ei / 2), c = ei % 2;
+                                var ox = 50 + c * (chartW / 2 + 30);
+                                var oy = 50 + r * (chartH + 50);
 
-                            function drawMatrix(M, label, cx, topY, color) {
-                                // Border box
-                                ctx.strokeStyle = color;
-                                ctx.lineWidth = 2;
-                                ctx.strokeRect(cx, topY, 2*cellW, 2*cellH);
-
-                                // Entries
-                                for (var r = 0; r < 2; r++) {
-                                    for (var c2 = 0; c2 < 2; c2++) {
-                                        var val = M[r][c2];
-                                        // Background shade by magnitude
-                                        var intensity = Math.min(1, Math.abs(val)/3);
-                                        ctx.fillStyle = 'rgba(88,166,255,' + (intensity*0.35) + ')';
-                                        ctx.fillRect(cx + c2*cellW, topY + r*cellH, cellW, cellH);
-                                        // Cell border
-                                        ctx.strokeStyle = '#2a2a4a';
-                                        ctx.lineWidth = 1;
-                                        ctx.strokeRect(cx + c2*cellW, topY + r*cellH, cellW, cellH);
-                                        // Value
-                                        ctx.fillStyle = viz.colors.white;
-                                        ctx.font = '14px -apple-system,monospace';
-                                        ctx.textAlign = 'center';
-                                        ctx.textBaseline = 'middle';
-                                        ctx.fillText(val.toFixed(4), cx + c2*cellW + cellW/2, topY + r*cellH + cellH/2);
-                                    }
-                                }
-                                // Label above
-                                ctx.fillStyle = color;
-                                ctx.font = 'bold 13px -apple-system,sans-serif';
+                                ctx.fillStyle = viz.colors.text;
+                                ctx.font = '11px -apple-system,sans-serif';
                                 ctx.textAlign = 'center';
-                                ctx.fillText(label, cx + cellW, topY - 14);
+                                ctx.textBaseline = 'bottom';
+                                ctx.fillText('Entry ' + labels[ei], ox + chartW / 4, oy - 2);
+
+                                ctx.strokeStyle = viz.colors.grid;
+                                ctx.lineWidth = 0.5;
+                                ctx.strokeRect(ox, oy, chartW / 2, chartH);
+
+                                var vals = [];
+                                for (var k = 0; k < sums.length; k++) {
+                                    vals.push(sums[k][r][c]);
+                                }
+
+                                var vMin = vals[0], vMax = vals[0];
+                                for (var k = 0; k < vals.length; k++) {
+                                    if (vals[k] < vMin) vMin = vals[k];
+                                    if (vals[k] > vMax) vMax = vals[k];
+                                }
+                                var pad = Math.max(0.1, (vMax - vMin) * 0.15);
+                                vMin -= pad; vMax += pad;
+                                if (Math.abs(vMax - vMin) < 0.01) { vMin -= 0.5; vMax += 0.5; }
+
+                                var final = vals[vals.length - 1];
+                                ctx.setLineDash([4, 3]);
+                                ctx.strokeStyle = entryColors[ei] + '55';
+                                ctx.lineWidth = 1;
+                                var fy = oy + chartH - (final - vMin) / (vMax - vMin) * chartH;
+                                ctx.beginPath(); ctx.moveTo(ox, fy); ctx.lineTo(ox + chartW / 2, fy); ctx.stroke();
+                                ctx.setLineDash([]);
+
+                                ctx.strokeStyle = entryColors[ei];
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                for (var k = 0; k < vals.length; k++) {
+                                    var px = ox + (k / Math.max(1, vals.length - 1)) * (chartW / 2);
+                                    var py = oy + chartH - (vals[k] - vMin) / (vMax - vMin) * chartH;
+                                    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                                }
+                                ctx.stroke();
+
+                                for (var k = 0; k < vals.length; k++) {
+                                    var px = ox + (k / Math.max(1, vals.length - 1)) * (chartW / 2);
+                                    var py = oy + chartH - (vals[k] - vMin) / (vMax - vMin) * chartH;
+                                    ctx.fillStyle = entryColors[ei];
+                                    ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+                                }
+
+                                ctx.fillStyle = viz.colors.text;
+                                ctx.font = '9px -apple-system,sans-serif';
+                                ctx.textAlign = 'right';
+                                ctx.textBaseline = 'top';
+                                ctx.fillText(vMax.toFixed(2), ox - 3, oy);
+                                ctx.textBaseline = 'bottom';
+                                ctx.fillText(vMin.toFixed(2), ox - 3, oy + chartH);
+                                ctx.textBaseline = 'top';
+                                ctx.textAlign = 'right';
+                                ctx.fillText(final.toFixed(4), ox + chartW / 2, fy + 2);
                             }
 
-                            var matTop = 80;
-                            drawMatrix(partial, 'S_' + nTerms + '(t), t=' + tVal.toFixed(1), startX - cellW, matTop, viz.colors.blue);
-                            drawMatrix(truth,   'True e^{At}', startX + gap + cellW, matTop, viz.colors.teal);
-
-                            // Error display
-                            var err = 0;
-                            for (var r = 0; r < 2; r++) for (var c2 = 0; c2 < 2; c2++) err += Math.pow(partial[r][c2]-truth[r][c2],2);
-                            err = Math.sqrt(err);
-
-                            ctx.fillStyle = err < 0.001 ? viz.colors.green : viz.colors.orange;
-                            ctx.font = '13px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('Frobenius error: ' + err.toExponential(3), W/2, matTop + 2*cellH + 30);
-
-                            // Series formula reminder
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('S_N = I + At + (At)^2/2! + ... + (At)^N/N!', W/2, H - 30);
-
-                            // Convergence bar
-                            var barY = matTop + 2*cellH + 55;
-                            var barW = W - 120;
-                            ctx.fillStyle = '#1a1a40';
-                            ctx.fillRect(60, barY, barW, 14);
-                            var frac = Math.max(0, Math.min(1, 1 - err / (err + 1)));
-                            ctx.fillStyle = err < 0.01 ? viz.colors.green : viz.colors.blue;
-                            ctx.fillRect(60, barY, barW * frac, 14);
-                            ctx.strokeStyle = '#4a4a7a'; ctx.lineWidth = 1;
-                            ctx.strokeRect(60, barY, barW, 14);
-                            ctx.fillStyle = viz.colors.text; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
-                            ctx.fillText('Convergence', 60, barY - 4);
+                            viz.screenText('N (number of terms)', viz.width / 2, viz.height - 10, viz.colors.text, 10);
                         }
+
+                        var presets = [
+                            {label:'Rotation', a:[[0,-1],[1,0]]},
+                            {label:'Saddle', a:[[1,0],[0,-1]]},
+                            {label:'Spiral', a:[[-0.5,-1],[1,-0.5]]},
+                            {label:'Defective', a:[[1,1],[0,1]]}
+                        ];
+                        presets.forEach(function(p) {
+                            VizEngine.createButton(controls, p.label, function() {
+                                a11 = p.a[0][0]; a12 = p.a[0][1]; a21 = p.a[1][0]; a22 = p.a[1][1];
+                                draw();
+                            });
+                        });
+
                         draw();
                         return viz;
                     }
                 }
             ],
-            exercises: [
-                {
-                    question: 'For the scalar case \\(n=1\\), what does \\(e^{At}\\) reduce to? Verify it satisfies \\(\\frac{d}{dt}e^{At} = A e^{At}\\).',
-                    hint: 'When \\(A = [a]\\) is a \\(1\\times 1\\) matrix, \\(e^{At} = [e^{at}]\\). Differentiate and compare.',
-                    solution: '\\(e^{At} = e^{at}\\) in the scalar case. Differentiating: \\(\\frac{d}{dt}e^{at} = a e^{at} = A e^{At}\\). The matrix definition is a direct generalization.'
-                },
-                {
-                    question: 'Write the first four terms of the power series for \\(e^{At}\\) explicitly, labeling each term as the \\(k=0,1,2,3\\) contribution.',
-                    hint: 'The series is \\(\\sum_{k=0}^\\infty \\frac{(At)^k}{k!}\\). The \\(k=0\\) term is \\(I\\).',
-                    solution: '\\(e^{At} = I + At + \\frac{A^2t^2}{2!} + \\frac{A^3t^3}{3!} + \\cdots\\). The \\(k=0\\) term is the identity \\(I\\); \\(k=1\\) gives \\(At\\); \\(k=2\\) gives \\(\\frac{1}{2}A^2t^2\\); \\(k=3\\) gives \\(\\frac{1}{6}A^3t^3\\).'
-                }
-            ]
+            exercises: []
         },
 
         // ================================================================
-        // SECTION 2: Definition of e^{At}
+        // SECTION 2: Definition (Power Series)
         // ================================================================
         {
             id: 'sec-definition',
-            title: 'Definition of e^{At}',
+            title: 'Definition via Power Series',
             content: `
-<h2>Definition of \\(e^{At}\\)</h2>
+<h2>The Matrix Exponential: Definition</h2>
 
 <div class="env-block definition">
     <div class="env-title">Definition 14.1 (Matrix Exponential)</div>
     <div class="env-body">
-        <p>For an \\(n \\times n\\) matrix \\(A\\) and scalar \\(t\\), define</p>
+        <p>For any \\(n \\times n\\) matrix \\(A\\), the <strong>matrix exponential</strong> is defined by the power series</p>
         \\[
-        e^{At} = \\sum_{k=0}^{\\infty} \\frac{(At)^k}{k!} = I + At + \\frac{A^2 t^2}{2!} + \\frac{A^3 t^3}{3!} + \\cdots.
+        e^{A} = \\sum_{k=0}^{\\infty} \\frac{A^k}{k!} = I + A + \\frac{A^2}{2!} + \\frac{A^3}{3!} + \\cdots
         \\]
-        <p>This series converges absolutely for every \\(A\\) and every \\(t \\in \\mathbb{R}\\) (or \\(\\mathbb{C}\\)).</p>
+        <p>where \\(A^0 = I\\) (the identity matrix). For the time-dependent version, we write</p>
+        \\[
+        e^{At} = \\sum_{k=0}^{\\infty} \\frac{(At)^k}{k!} = \\sum_{k=0}^{\\infty} \\frac{t^k}{k!} A^k.
+        \\]
     </div>
 </div>
 
-<p>The convergence follows because the matrix norm satisfies \\(\\|A^k\\| \\le \\|A\\|^k\\), so</p>
-\\[
-\\sum_{k=0}^\\infty \\frac{\\|A\\|^k |t|^k}{k!} = e^{\\|A\\||t|} < \\infty.
-\\]
-
-<h3>Key Algebraic Properties</h3>
+<h3>Convergence</h3>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 14.1 (Properties of \\(e^{At}\\))</div>
+    <div class="env-title">Theorem 14.1 (Absolute Convergence)</div>
     <div class="env-body">
-        <ol>
-            <li>\\(e^{A \\cdot 0} = I\\).</li>
-            <li>\\(\\displaystyle\\frac{d}{dt} e^{At} = A e^{At} = e^{At} A\\).</li>
-            <li>\\(e^{A(t+s)} = e^{At} e^{As}\\) for all \\(t, s\\).</li>
-            <li>\\(\\left(e^{At}\\right)^{-1} = e^{-At}\\).</li>
-            <li>If \\(AB = BA\\), then \\(e^{(A+B)t} = e^{At}e^{Bt}\\).</li>
-        </ol>
+        <p>The series \\(\\sum_{k=0}^{\\infty} \\frac{A^k}{k!}\\) converges absolutely for every square matrix \\(A\\). Specifically, for any submultiplicative matrix norm \\(\\|\\cdot\\|\\),</p>
+        \\[
+        \\left\\| e^A \\right\\| \\leq e^{\\|A\\|}.
+        \\]
     </div>
 </div>
 
 <div class="env-block proof">
     <div class="env-title">Proof Sketch</div>
     <div class="env-body">
-        <p><strong>Property 2.</strong> Differentiate the series term-by-term (justified by uniform convergence):</p>
+        <p>By submultiplicativity, \\(\\|A^k\\| \\leq \\|A\\|^k\\). Therefore</p>
         \\[
-        \\frac{d}{dt}\\sum_{k=0}^\\infty \\frac{A^k t^k}{k!} = \\sum_{k=1}^\\infty \\frac{A^k t^{k-1}}{(k-1)!} = A\\sum_{j=0}^\\infty \\frac{A^j t^j}{j!} = Ae^{At}.
+        \\sum_{k=0}^{\\infty} \\frac{\\|A^k\\|}{k!} \\leq \\sum_{k=0}^{\\infty} \\frac{\\|A\\|^k}{k!} = e^{\\|A\\|} < \\infty.
         \\]
-        <p>Since \\(A\\) commutes with \\(e^{At}\\) (both are power series in \\(A\\)), we also have \\(e^{At}A\\).</p>
-        <p><strong>Property 3</strong> follows from the Cauchy product of absolutely convergent series combined with the binomial theorem (valid because \\(At\\) and \\(As\\) commute).</p>
-        <p><strong>Property 5</strong> requires \\(AB=BA\\). The product rule \\(e^{(A+B)t}=e^{At}e^{Bt}\\) fails when \\(A\\) and \\(B\\) do not commute; the Baker-Campbell-Hausdorff formula handles the general case.</p>
+        <p>Since the scalar exponential series converges for all real numbers, the matrix series converges absolutely.</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
+
+<h3>Essential Properties</h3>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 14.2 (Properties of the Matrix Exponential)</div>
+    <div class="env-body">
+        <p>Let \\(A\\) and \\(B\\) be \\(n \\times n\\) matrices. Then:</p>
+        <ol>
+            <li>\\(e^{0} = I\\), i.e., \\(e^{At}\\big|_{t=0} = I\\).</li>
+            <li>\\(\\dfrac{d}{dt} e^{At} = A\\,e^{At} = e^{At}\\,A\\).</li>
+            <li>\\(e^{A(t+s)} = e^{At}\\,e^{As}\\) for all \\(t, s \\in \\mathbb{R}\\).</li>
+            <li>\\(\\left(e^{A}\\right)^{-1} = e^{-A}\\), so \\(e^{A}\\) is always invertible.</li>
+            <li>If \\(AB = BA\\), then \\(e^{A+B} = e^{A}\\,e^{B}\\).</li>
+            <li>If \\(P\\) is invertible, then \\(e^{PAP^{-1}} = P\\,e^{A}\\,P^{-1}\\).</li>
+        </ol>
+    </div>
+</div>
+
+<div class="env-block proof">
+    <div class="env-title">Proof of Property 2</div>
+    <div class="env-body">
+        <p>Differentiate term by term:</p>
+        \\[
+        \\frac{d}{dt} e^{At} = \\frac{d}{dt} \\sum_{k=0}^{\\infty} \\frac{t^k A^k}{k!} = \\sum_{k=1}^{\\infty} \\frac{k t^{k-1} A^k}{k!} = \\sum_{k=1}^{\\infty} \\frac{t^{k-1} A^k}{(k-1)!} = A \\sum_{j=0}^{\\infty} \\frac{t^j A^j}{j!} = A\\,e^{At}.
+        \\]
+        <p>The last step uses the reindex \\(j = k-1\\). Since \\(A\\) commutes with \\(A^j\\), we also have \\(e^{At}\\,A\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
+
+<div class="env-block remark">
+    <div class="env-title">Warning: Commutativity Matters</div>
+    <div class="env-body">
+        <p>Property 5 requires \\(AB = BA\\). In general, \\(e^{A+B} \\neq e^A e^B\\). The correction is the Baker-Campbell-Hausdorff formula, which involves commutators \\([A,B] = AB - BA\\). This subtlety has no scalar analogue, since all scalars commute.</p>
     </div>
 </div>
 
 <div class="env-block example">
     <div class="env-title">Example: Diagonal Matrix</div>
     <div class="env-body">
-        <p>If \\(D = \\operatorname{diag}(\\lambda_1, \\lambda_2)\\), then \\(D^k = \\operatorname{diag}(\\lambda_1^k, \\lambda_2^k)\\), so</p>
+        <p>If \\(D = \\operatorname{diag}(\\lambda_1, \\ldots, \\lambda_n)\\), then \\(D^k = \\operatorname{diag}(\\lambda_1^k, \\ldots, \\lambda_n^k)\\), so</p>
         \\[
-        e^{Dt} = \\operatorname{diag}\\!\\left(e^{\\lambda_1 t},\\, e^{\\lambda_2 t}\\right).
+        e^{Dt} = \\operatorname{diag}(e^{\\lambda_1 t}, \\ldots, e^{\\lambda_n t}).
         \\]
-        <p>This is the core of the diagonalization method in Section 3.</p>
-    </div>
-</div>
-
-<div class="env-block example">
-    <div class="env-title">Example: Nilpotent Matrix</div>
-    <div class="env-body">
-        <p>A matrix \\(N\\) is <em>nilpotent</em> if \\(N^m = 0\\) for some \\(m\\). Then the series terminates:</p>
-        \\[
-        e^{Nt} = I + Nt + \\frac{N^2 t^2}{2!} + \\cdots + \\frac{N^{m-1}t^{m-1}}{(m-1)!}.
-        \\]
-        <p>For a \\(2\\times 2\\) strictly upper-triangular matrix \\(N = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}\\), we have \\(N^2=0\\), so \\(e^{Nt} = I + Nt = \\begin{pmatrix}1&t\\\\0&1\\end{pmatrix}\\).</p>
-    </div>
-</div>
-
-<div class="env-block remark">
-    <div class="env-title">Warning: Non-Commutativity</div>
-    <div class="env-body">
-        <p>In general, \\(e^{A+B} \\neq e^A e^B\\) when \\(AB \\neq BA\\). For example, take \\(A=\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}\\) and \\(B=\\begin{pmatrix}0&0\\\\1&0\\end{pmatrix}\\). Then \\(e^{A+B} \\neq e^A e^B\\).</p>
+        <p>Each entry in the exponential is just the scalar exponential of the corresponding eigenvalue times \\(t\\). This is the simplest possible case, and it is the key to computing \\(e^{At}\\) for diagonalizable matrices.</p>
     </div>
 </div>
 `,
             visualizations: [],
             exercises: [
                 {
-                    question: 'Verify Property 1: show that \\(e^{A \\cdot 0} = I\\) directly from the power series.',
-                    hint: 'Substitute \\(t=0\\): the \\(k=0\\) term is \\(I\\) and all \\(k\\ge1\\) terms contain \\(t^k=0\\).',
-                    solution: '\\(e^{A \\cdot 0} = \\sum_{k=0}^\\infty \\frac{A^k \\cdot 0^k}{k!} = I + 0 + 0 + \\cdots = I\\). (Note: \\(0^0 = 1\\) by convention for the \\(k=0\\) term.)'
+                    question: 'Compute \\(e^{At}\\) where \\(A = \\begin{pmatrix} 2 & 0 \\\\ 0 & -3 \\end{pmatrix}\\).',
+                    hint: 'A diagonal matrix exponential is obtained by exponentiating each diagonal entry.',
+                    solution: 'Since \\(A\\) is diagonal, \\(e^{At} = \\begin{pmatrix} e^{2t} & 0 \\\\ 0 & e^{-3t} \\end{pmatrix}\\).'
                 },
                 {
-                    question: 'Let \\(N = \\begin{pmatrix}0&1&0\\\\0&0&1\\\\0&0&0\\end{pmatrix}\\). Compute \\(e^{Nt}\\) using the fact that \\(N^3 = 0\\).',
-                    hint: 'Compute \\(N^2\\) explicitly, verify \\(N^3 = 0\\), then truncate the series at \\(k=2\\).',
-                    solution: '\\(N^2 = \\begin{pmatrix}0&0&1\\\\0&0&0\\\\0&0&0\\end{pmatrix}\\), \\(N^3 = 0\\). So \\(e^{Nt} = I + Nt + \\frac{N^2 t^2}{2} = \\begin{pmatrix}1&t&t^2/2\\\\0&1&t\\\\0&0&1\\end{pmatrix}\\).'
-                },
-                {
-                    question: 'Show that \\(\\left(e^{At}\\right)^{-1} = e^{-At}\\) using Property 3.',
-                    hint: 'Use Property 3 with \\(s = -t\\).',
-                    solution: 'Setting \\(s = -t\\) in Property 3: \\(e^{At}e^{-At} = e^{A(t + (-t))} = e^{A \\cdot 0} = I\\). So \\(e^{-At}\\) is the left inverse. By the same argument with \\(s = t\\), it is also the right inverse.'
+                    question: 'Verify that \\(e^{At} e^{-At} = I\\) directly from the series definition when \\(A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}\\).',
+                    hint: 'First compute \\(A^2\\), then write out \\(e^{At}\\) and \\(e^{-At}\\) as finite sums (since \\(A^2 = 0\\)).',
+                    solution: '\\(A^2 = 0\\), so \\(e^{At} = I + At = \\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix}\\) and \\(e^{-At} = I - At = \\begin{pmatrix} 1 & -t \\\\ 0 & 1 \\end{pmatrix}\\). Multiplying: \\(\\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix}\\begin{pmatrix} 1 & -t \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix} = I\\). \\(\\checkmark\\)'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 3: Computing e^{At}
+        // SECTION 3: Computation Methods
         // ================================================================
         {
             id: 'sec-computation',
             title: 'Computing e^{At}',
             content: `
-<h2>Computing \\(e^{At}\\)</h2>
+<h2>How to Compute \\(e^{At}\\)</h2>
 
-<p>The power series definition is not a practical computational tool for anything beyond diagonal or nilpotent matrices. Three systematic methods cover all 2×2 and most higher-dimensional cases encountered in ODE courses.</p>
+<p>The power series definition is theoretically clean, but summing infinitely many matrix powers by hand is impractical. Three methods cover virtually every case you will encounter.</p>
 
 <h3>Method 1: Diagonalization</h3>
 
-<p>Suppose \\(A = PDP^{-1}\\) where \\(D = \\operatorname{diag}(\\lambda_1, \\ldots, \\lambda_n)\\). Then \\(A^k = PD^kP^{-1}\\), so</p>
-\\[
-e^{At} = P e^{Dt} P^{-1} = P\\,\\operatorname{diag}\\!\\left(e^{\\lambda_1 t}, \\ldots, e^{\\lambda_n t}\\right)P^{-1}.
-\\]
-
-<div class="env-block example">
-    <div class="env-title">Example</div>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 14.3 (Diagonalizable Case)</div>
     <div class="env-body">
-        <p>\\(A = \\begin{pmatrix}1&2\\\\0&3\\end{pmatrix}\\). Eigenvalues: \\(\\lambda_1 = 1\\), \\(\\lambda_2 = 3\\). Eigenvectors: \\(\\mathbf{v}_1 = \\begin{pmatrix}1\\\\0\\end{pmatrix}\\), \\(\\mathbf{v}_2 = \\begin{pmatrix}1\\\\1\\end{pmatrix}\\).</p>
-        <p>So \\(P = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}\\), \\(P^{-1} = \\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix}\\), and</p>
+        <p>If \\(A = PDP^{-1}\\) where \\(D = \\operatorname{diag}(\\lambda_1, \\ldots, \\lambda_n)\\), then</p>
         \\[
-        e^{At} = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}\\begin{pmatrix}e^t&0\\\\0&e^{3t}\\end{pmatrix}\\begin{pmatrix}1&-1\\\\0&1\\end{pmatrix} = \\begin{pmatrix}e^t & e^{3t}-e^t\\\\0&e^{3t}\\end{pmatrix}.
+        e^{At} = P\\,e^{Dt}\\,P^{-1} = P\\,\\operatorname{diag}(e^{\\lambda_1 t}, \\ldots, e^{\\lambda_n t})\\,P^{-1}.
         \\]
     </div>
 </div>
 
-<h3>Method 2: Cayley-Hamilton (2×2 Shortcut)</h3>
-
-<p>For a \\(2 \\times 2\\) matrix with eigenvalues \\(\\lambda_1 \\neq \\lambda_2\\), the Cayley-Hamilton theorem implies that \\(e^{At}\\) is a linear combination of \\(I\\) and \\(A\\):</p>
-\\[
-e^{At} = \\alpha(t)\\, I + \\beta(t)\\, A,
-\\]
-where \\(\\alpha(t)\\) and \\(\\beta(t)\\) are determined by requiring the formula to hold on eigenvalues:
-\\[
-e^{\\lambda_1 t} = \\alpha + \\beta \\lambda_1, \\qquad e^{\\lambda_2 t} = \\alpha + \\beta \\lambda_2.
-\\]
-Solving: \\(\\beta = \\dfrac{e^{\\lambda_1 t} - e^{\\lambda_2 t}}{\\lambda_1 - \\lambda_2}\\), \\(\\alpha = e^{\\lambda_1 t} - \\beta \\lambda_1\\).
+<div class="env-block proof">
+    <div class="env-title">Proof</div>
+    <div class="env-body">
+        <p>By Property 6 of Theorem 14.2, \\(e^{At} = e^{P D t P^{-1}} = P\\,e^{Dt}\\,P^{-1}\\). Then \\(e^{Dt}\\) is just the diagonal matrix of scalar exponentials.</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
 
 <div class="env-block example">
-    <div class="env-title">Example: Cayley-Hamilton for 2×2</div>
+    <div class="env-title">Example: 2x2 Diagonalizable</div>
     <div class="env-body">
-        <p>\\(A = \\begin{pmatrix}0&1\\\\-2&-3\\end{pmatrix}\\). Characteristic polynomial: \\(\\lambda^2 + 3\\lambda + 2 = (\\lambda+1)(\\lambda+2)\\), so \\(\\lambda_1 = -1\\), \\(\\lambda_2 = -2\\).</p>
-        <p>\\(\\beta = \\dfrac{e^{-t} - e^{-2t}}{-1 - (-2)} = e^{-t} - e^{-2t}\\).</p>
-        <p>\\(\\alpha = e^{-t} - (-1)(e^{-t}-e^{-2t}) = 2e^{-t} - e^{-2t}\\cdot 0 \\) — wait, more carefully: \\(\\alpha = e^{-t} + (e^{-t}-e^{-2t}) = 2e^{-t} - e^{-2t}\\).</p>
-        <p>Therefore \\(e^{At} = (2e^{-t}-e^{-2t})I + (e^{-t}-e^{-2t})A\\).</p>
+        <p>Let \\(A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 3 \\end{pmatrix}\\). The eigenvalues are \\(\\lambda_1 = 1\\), \\(\\lambda_2 = 3\\). Eigenvectors: \\(\\mathbf{v}_1 = \\begin{pmatrix}1\\\\0\\end{pmatrix}\\), \\(\\mathbf{v}_2 = \\begin{pmatrix}1\\\\1\\end{pmatrix}\\). So</p>
+        \\[
+        P = \\begin{pmatrix}1 & 1\\\\0 & 1\\end{pmatrix}, \\quad P^{-1} = \\begin{pmatrix}1 & -1\\\\0 & 1\\end{pmatrix}.
+        \\]
+        \\[
+        e^{At} = \\begin{pmatrix}1 & 1\\\\0 & 1\\end{pmatrix} \\begin{pmatrix}e^t & 0\\\\0 & e^{3t}\\end{pmatrix} \\begin{pmatrix}1 & -1\\\\0 & 1\\end{pmatrix} = \\begin{pmatrix}e^t & e^{3t}-e^t\\\\0 & e^{3t}\\end{pmatrix}.
+        \\]
     </div>
 </div>
 
-<h3>Method 3: Jordan Form</h3>
+<h3>Method 2: Jordan Normal Form</h3>
 
-<p>For a repeated eigenvalue \\(\\lambda\\) with Jordan block \\(J = \\lambda I + N\\) (where \\(N\\) is nilpotent), we use \\(e^{Jt} = e^{\\lambda t} e^{Nt}\\):</p>
+<p>When \\(A\\) is not diagonalizable, it has a <em>Jordan normal form</em> \\(A = PJP^{-1}\\), where \\(J\\) consists of Jordan blocks. The key observation: a Jordan block \\(J_m(\\lambda) = \\lambda I + N\\), where \\(N\\) is nilpotent (\\(N^m = 0\\)), and \\(\\lambda I\\) commutes with \\(N\\). Therefore</p>
 \\[
-e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\text{(2\\times2 case)}.
+e^{J_m(\\lambda)t} = e^{\\lambda t}\\,e^{Nt} = e^{\\lambda t} \\left(I + Nt + \\frac{N^2 t^2}{2!} + \\cdots + \\frac{N^{m-1}t^{m-1}}{(m-1)!}\\right).
 \\]
-<p>Then \\(e^{At} = P e^{Jt} P^{-1}\\) where \\(J\\) is the Jordan normal form of \\(A\\).</p>
+
+<div class="env-block example">
+    <div class="env-title">Example: 2x2 Jordan Block</div>
+    <div class="env-body">
+        <p>For \\(J = \\begin{pmatrix} \\lambda & 1 \\\\ 0 & \\lambda \\end{pmatrix}\\), we have \\(N = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}\\) with \\(N^2 = 0\\), so</p>
+        \\[
+        e^{Jt} = e^{\\lambda t}\\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix}.
+        \\]
+        <p>The \\(t\\) in the off-diagonal entry is the signature of a defective eigenvalue: secular growth that eventually dominates the exponential envelope.</p>
+    </div>
+</div>
+
+<h3>Method 3: Cayley-Hamilton</h3>
+
+<div class="env-block theorem">
+    <div class="env-title">Theorem 14.4 (Cayley-Hamilton Approach)</div>
+    <div class="env-body">
+        <p>By the Cayley-Hamilton theorem, every \\(n \\times n\\) matrix satisfies its own characteristic polynomial. Therefore \\(e^{At}\\) can be written as a polynomial of degree at most \\(n-1\\) in \\(A\\):</p>
+        \\[
+        e^{At} = \\alpha_0(t)\\,I + \\alpha_1(t)\\,A + \\cdots + \\alpha_{n-1}(t)\\,A^{n-1}.
+        \\]
+        <p>The coefficients \\(\\alpha_j(t)\\) are determined by requiring that the same formula holds when \\(A\\) is replaced by each eigenvalue \\(\\lambda_i\\):</p>
+        \\[
+        e^{\\lambda_i t} = \\alpha_0(t) + \\alpha_1(t)\\lambda_i + \\cdots + \\alpha_{n-1}(t)\\lambda_i^{n-1}.
+        \\]
+        <p>For repeated eigenvalues, take derivatives with respect to \\(\\lambda\\).</p>
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: Cayley-Hamilton for a 2x2</div>
+    <div class="env-body">
+        <p>Let \\(A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}\\) (rotation). Eigenvalues: \\(\\pm i\\). We need</p>
+        \\[
+        e^{it} = \\alpha_0(t) + \\alpha_1(t)(i), \\quad e^{-it} = \\alpha_0(t) + \\alpha_1(t)(-i).
+        \\]
+        <p>Adding: \\(2\\alpha_0 = e^{it} + e^{-it} = 2\\cos t\\), so \\(\\alpha_0 = \\cos t\\). Subtracting: \\(2i\\alpha_1 = e^{it} - e^{-it} = 2i\\sin t\\), so \\(\\alpha_1 = \\sin t\\).</p>
+        \\[
+        e^{At} = (\\cos t)\\,I + (\\sin t)\\,A = \\begin{pmatrix}\\cos t & -\\sin t\\\\\\sin t & \\cos t\\end{pmatrix}.
+        \\]
+        <p>This is the rotation matrix, exactly as we would expect for a matrix whose eigenvalues are \\(\\pm i\\).</p>
+    </div>
+</div>
 
 <div class="viz-placeholder" data-viz="viz-diagonalization"></div>
 <div class="viz-placeholder" data-viz="viz-cayley-hamilton"></div>
@@ -401,109 +410,69 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
             visualizations: [
                 {
                     id: 'viz-diagonalization',
-                    title: 'Diagonalization: \\(e^{At} = P e^{Dt} P^{-1}\\)',
-                    description: 'Visualize each step of the diagonalization computation. Adjust the matrix entries and see how eigenvalues, eigenvectors, and the final \\(e^{At}\\) change.',
+                    title: 'Diagonalization: Step by Step',
+                    description: 'See how \\(e^{At} = P e^{Dt} P^{-1}\\) is computed. The matrix \\(P\\) transforms from the eigenbasis to the standard basis, the diagonal exponential acts independently on each coordinate, and \\(P^{-1}\\) converts back.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 400, originX: 0, originY: 0, scale: 1 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 280, originY: 200, scale: 50
+                        });
 
-                        // A = [[a,b],[c,d]]
-                        var aVal=1, bVal=1, cVal=0, dVal=2;
+                        var t = 1.0;
+                        VizEngine.createSlider(controls, 't', 0, 3, t, 0.1, function(v) { t = v; draw(); });
 
-                        VizEngine.createSlider(controls, 'a₁₁', -3, 3, aVal, 0.5, function(v){ aVal=v; draw(); });
-                        VizEngine.createSlider(controls, 'a₁₂', -3, 3, bVal, 0.5, function(v){ bVal=v; draw(); });
-                        VizEngine.createSlider(controls, 'a₂₂', -3, 3, dVal, 0.5, function(v){ dVal=v; draw(); });
-                        var tSlider = VizEngine.createSlider(controls, 't', 0, 2, 0.8, 0.05, function(v){ draw(); });
+                        // A = [[1,2],[0,3]], eigenvalues 1,3, eigenvectors [1,0],[1,1]
+                        var P = [[1, 1], [0, 1]];
+                        var Pinv = [[1, -1], [0, 1]];
 
                         function draw() {
                             viz.clear();
+                            viz.drawGrid();
+                            viz.drawAxes();
                             var ctx = viz.ctx;
-                            var W = viz.width, H = viz.height;
-                            var t = parseFloat(tSlider.value);
-                            var A = [[aVal, bVal],[cVal, dVal]];
 
-                            var tr2 = A[0][0]+A[1][1];
-                            var det2 = A[0][0]*A[1][1]-A[0][1]*A[1][0];
-                            var disc = tr2*tr2 - 4*det2;
+                            var eD = [[Math.exp(t), 0], [0, Math.exp(3*t)]];
+                            var eAt = VizEngine.matMul(P, VizEngine.matMul(eD, Pinv));
 
-                            ctx.fillStyle = viz.colors.text;
-                            ctx.font = '13px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
+                            // Draw eigenvectors
+                            viz.drawVector(0, 0, P[0][0], P[1][0], viz.colors.blue, 'v1', 2);
+                            viz.drawVector(0, 0, P[0][1], P[1][1], viz.colors.teal, 'v2', 2);
 
-                            if (disc < 0) {
-                                viz.screenText('Complex eigenvalues — use Jordan/Schur form', W/2, H/2, viz.colors.orange, 14);
-                                viz.screenText('tr = ' + tr2.toFixed(2) + ', det = ' + det2.toFixed(2) + ', disc = ' + disc.toFixed(2), W/2, H/2+30, viz.colors.text, 12);
-                                return;
+                            // Draw transformed eigenvectors
+                            var ev1 = [P[0][0] * Math.exp(t), P[1][0] * Math.exp(t)];
+                            var ev2 = [P[0][1] * Math.exp(3*t), P[1][1] * Math.exp(3*t)];
+
+                            // Clamp for display
+                            var maxLen = 4;
+                            var l1 = Math.sqrt(ev1[0]*ev1[0]+ev1[1]*ev1[1]);
+                            var l2 = Math.sqrt(ev2[0]*ev2[0]+ev2[1]*ev2[1]);
+                            if (l1 > maxLen) { ev1[0] *= maxLen/l1; ev1[1] *= maxLen/l1; }
+                            if (l2 > maxLen) { ev2[0] *= maxLen/l2; ev2[1] *= maxLen/l2; }
+
+                            viz.drawVector(0, 0, ev1[0], ev1[1], viz.colors.blue + 'aa', 'e^t v1', 2.5);
+                            viz.drawVector(0, 0, ev2[0], ev2[1], viz.colors.teal + 'aa', 'e^3t v2', 2.5);
+
+                            // Draw unit square and its image
+                            ctx.globalAlpha = 0.15;
+                            viz.drawTransformedUnitSquare([[1,0],[0,1]], viz.colors.white + '22', viz.colors.white, 1);
+                            ctx.globalAlpha = 0.3;
+                            var eAt_draw = [[eAt[0][0], eAt[0][1]], [eAt[1][0], eAt[1][1]]];
+                            // Clamp entries for display
+                            for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+                                eAt_draw[i][j] = Math.max(-maxLen, Math.min(maxLen, eAt_draw[i][j]));
                             }
+                            viz.drawTransformedUnitSquare(eAt_draw, viz.colors.orange + '33', viz.colors.orange, 2);
+                            ctx.globalAlpha = 1.0;
 
-                            var sq = Math.sqrt(Math.max(0, disc));
-                            var l1 = (tr2+sq)/2, l2 = (tr2-sq)/2;
+                            // Info text
+                            viz.screenText('A = [[1,2],[0,3]]', 100, 20, viz.colors.white, 12);
+                            viz.screenText('eigenvalues: 1, 3', 100, 36, viz.colors.text, 11);
+                            viz.screenText('t = ' + t.toFixed(1), 100, 52, viz.colors.teal, 12);
 
-                            // Eigenvectors
-                            function eigvec(lam) {
-                                var a2 = A[0][0]-lam, b2 = A[0][1];
-                                if (Math.abs(b2) > 1e-8) return VizEngine.normalize([1, -a2/b2]);
-                                if (Math.abs(a2) > 1e-8) return VizEngine.normalize([-b2/a2, 1]);
-                                return [1, 0];
-                            }
-                            var v1 = eigvec(l1), v2 = eigvec(l2);
-                            var detP = v1[0]*v2[1] - v1[1]*v2[0];
-
-                            // e^{At} via diagonalization
-                            var e1 = Math.exp(l1*t), e2 = Math.exp(l2*t);
-
-                            // Steps diagram
-                            var stepY = [50, 140, 230, 320];
-                            var labels = [
-                                'A = [[' + A[0][0].toFixed(1) + ', ' + A[0][1].toFixed(1) + '],[' + A[1][0].toFixed(1) + ', ' + A[1][1].toFixed(1) + ']]',
-                                '\u03bb\u2081 = ' + l1.toFixed(3) + ',  \u03bb\u2082 = ' + l2.toFixed(3),
-                                'e^{Dt} = diag(e^{\u03bb\u2081t}, e^{\u03bb\u2082t}) = diag(' + e1.toFixed(3) + ', ' + e2.toFixed(3) + ')',
-                                'e^{At} = P e^{Dt} P\u207B\u00B9'
-                            ];
-                            var stepColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.green];
-
-                            for (var s = 0; s < 4; s++) {
-                                ctx.fillStyle = stepColors[s];
-                                ctx.font = (s===3?'bold ':'') + '13px -apple-system,sans-serif';
-                                ctx.textAlign = 'center';
-                                ctx.fillText(labels[s], W/2, stepY[s]);
-                                if (s < 3) {
-                                    ctx.fillStyle = '#3a3a6a';
-                                    ctx.fillText('\u25bc', W/2, stepY[s]+18);
-                                }
-                            }
-
-                            // Final matrix entries
-                            if (Math.abs(detP) > 1e-6) {
-                                // P = [[v1[0], v2[0]],[v1[1], v2[1]]]
-                                // P^{-1} = 1/detP * [[v2[1], -v2[0]],[-v1[1], v1[0]]]
-                                var invP = [[v2[1]/detP, -v2[0]/detP],[-v1[1]/detP, v1[0]/detP]];
-                                // e^{Dt}
-                                var eDt = [[e1,0],[0,e2]];
-                                // P * e^{Dt}
-                                function mm(M1,M2){
-                                    return [[M1[0][0]*M2[0][0]+M1[0][1]*M2[1][0], M1[0][0]*M2[0][1]+M1[0][1]*M2[1][1]],
-                                            [M1[1][0]*M2[0][0]+M1[1][1]*M2[1][0], M1[1][0]*M2[0][1]+M1[1][1]*M2[1][1]]];
-                                }
-                                var P = [[v1[0],v2[0]],[v1[1],v2[1]]];
-                                var result = mm(mm(P, eDt), invP);
-
-                                ctx.fillStyle = viz.colors.green;
-                                ctx.font = '12px -apple-system,monospace';
-                                ctx.textAlign = 'center';
-                                var ry = stepY[3] + 22;
-                                ctx.fillText(
-                                    '[[' + result[0][0].toFixed(4) + ', ' + result[0][1].toFixed(4) + '], [' + result[1][0].toFixed(4) + ', ' + result[1][1].toFixed(4) + ']]',
-                                    W/2, ry
-                                );
-                                ctx.fillStyle = viz.colors.text;
-                                ctx.font = '11px -apple-system,sans-serif';
-                                ctx.fillText('v\u2081 = (' + v1[0].toFixed(3) + ', ' + v1[1].toFixed(3) + '),  v\u2082 = (' + v2[0].toFixed(3) + ', ' + v2[1].toFixed(3) + ')', W/2, ry + 20);
-                            } else {
-                                ctx.fillStyle = viz.colors.orange;
-                                ctx.font = '12px -apple-system,sans-serif';
-                                ctx.textAlign = 'center';
-                                ctx.fillText('Degenerate: eigenvectors parallel — need Jordan form', W/2, stepY[3]+22);
-                            }
+                            viz.screenText('e^{At}(1,1)=' + eAt[0][0].toFixed(2), 420, 20, viz.colors.text, 10);
+                            viz.screenText('e^{At}(1,2)=' + eAt[0][1].toFixed(2), 420, 34, viz.colors.text, 10);
+                            viz.screenText('e^{At}(2,1)=' + eAt[1][0].toFixed(2), 420, 48, viz.colors.text, 10);
+                            viz.screenText('e^{At}(2,2)=' + eAt[1][1].toFixed(2), 420, 62, viz.colors.text, 10);
                         }
                         draw();
                         return viz;
@@ -511,54 +480,60 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
                 },
                 {
                     id: 'viz-cayley-hamilton',
-                    title: 'Cayley-Hamilton: \\(e^{At} = \\alpha(t)I + \\beta(t)A\\)',
-                    description: 'For a 2×2 matrix with real distinct eigenvalues, e^{At} lies in the span of I and A. Watch \\(\\alpha(t)\\) and \\(\\beta(t)\\) evolve as t increases.',
+                    title: 'Cayley-Hamilton: Polynomial Representation',
+                    description: 'For a 2x2 matrix, \\(e^{At} = \\alpha_0(t)I + \\alpha_1(t)A\\). See how the scalar coefficients \\(\\alpha_0(t)\\) and \\(\\alpha_1(t)\\) evolve with time for different matrices.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 340, originX: 60, originY: 170, scale: 55 });
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 340,
+                            originX: 70, originY: 250, scale: 40
+                        });
 
-                        var l1 = -0.3, l2 = -1.2;
-                        VizEngine.createSlider(controls, '\u03bb\u2081', -2.5, -0.1, l1, 0.1, function(v){ l1=v; draw(); });
-                        VizEngine.createSlider(controls, '\u03bb\u2082', -2.5, -0.1, l2, 0.1, function(v){ l2=v; draw(); });
+                        var matType = 0; // 0=rotation, 1=real distinct, 2=repeated
+                        VizEngine.createButton(controls, 'Rotation', function() { matType = 0; draw(); });
+                        VizEngine.createButton(controls, 'Real Distinct', function() { matType = 1; draw(); });
+                        VizEngine.createButton(controls, 'Repeated', function() { matType = 2; draw(); });
+
+                        function getCoeffs(type, t) {
+                            if (type === 0) { // eigenvalues +/-i
+                                return [Math.cos(t), Math.sin(t)];
+                            } else if (type === 1) { // eigenvalues 1, -1
+                                return [Math.cosh(t), Math.sinh(t)];
+                            } else { // eigenvalue 2 (repeated)
+                                return [Math.exp(2*t)*(1 - 2*t), Math.exp(2*t)*t];
+                            }
+                        }
 
                         function draw() {
                             viz.clear();
-                            viz.drawGrid(0.5);
+                            var ctx = viz.ctx;
+                            var labels = ['Rotation (eigenvalues +/- i)', 'Real Distinct (eigenvalues 1, -1)', 'Repeated (eigenvalue 2, defective)'];
+                            viz.screenText(labels[matType], viz.width / 2, 18, viz.colors.white, 13);
+
+                            viz.drawGrid();
                             viz.drawAxes();
 
-                            var tMax = 4;
-                            // alpha(t) = (l2*e^{l1*t} - l1*e^{l2*t}) / (l2 - l1)
-                            // beta(t)  = (e^{l1*t} - e^{l2*t}) / (l1 - l2)
-                            if (Math.abs(l1-l2) < 0.05) {
-                                viz.screenText('Eigenvalues too close — use repeated-root formulas', viz.width/2, 20, viz.colors.orange, 12);
-                                return;
-                            }
+                            // t-axis labels
+                            ctx.fillStyle = viz.colors.text; ctx.font = '10px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            ctx.fillText('t', viz.width - 15, viz.originY + 4);
 
-                            viz.drawFunction(function(t){
-                                return (l2*Math.exp(l1*t) - l1*Math.exp(l2*t))/(l2-l1);
-                            }, 0, tMax, viz.colors.blue, 2.5);
+                            // Draw alpha_0(t)
+                            var tMin = -1, tMax = (viz.width - viz.originX - 20) / viz.scale;
+                            viz.drawFunction(function(t) { return getCoeffs(matType, t)[0]; }, tMin, tMax, viz.colors.blue, 2.5);
+                            viz.drawFunction(function(t) { return getCoeffs(matType, t)[1]; }, tMin, tMax, viz.colors.orange, 2.5);
 
-                            viz.drawFunction(function(t){
-                                return (Math.exp(l1*t) - Math.exp(l2*t))/(l1-l2);
-                            }, 0, tMax, viz.colors.orange, 2.5);
-
-                            // Also draw e^{l1*t} and e^{l2*t} for reference
-                            viz.drawFunction(function(t){ return Math.exp(l1*t); }, 0, tMax, viz.colors.teal, 1.5, 200);
-                            viz.drawFunction(function(t){ return Math.exp(l2*t); }, 0, tMax, viz.colors.purple, 1.5, 200);
-
-                            // Labels
-                            var ctx = viz.ctx;
-                            ctx.font = '12px -apple-system,sans-serif';
-                            ctx.textAlign = 'left';
-                            var lx = viz.width - 150;
-                            ctx.fillStyle = viz.colors.blue;  ctx.fillText('\u03b1(t)', lx, 40);
-                            ctx.fillStyle = viz.colors.orange; ctx.fillText('\u03b2(t)', lx, 56);
-                            ctx.fillStyle = viz.colors.teal;   ctx.fillText('e^{\u03bb\u2081t}', lx, 72);
-                            ctx.fillStyle = viz.colors.purple; ctx.fillText('e^{\u03bb\u2082t}', lx, 88);
-
-                            ctx.fillStyle = viz.colors.text;
+                            // Legend
+                            ctx.fillStyle = viz.colors.blue;
+                            ctx.fillRect(viz.width - 150, 40, 12, 12);
+                            ctx.fillStyle = viz.colors.blue;
                             ctx.font = '11px -apple-system,sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('e^{At} = \u03b1(t)I + \u03b2(t)A,  \u03bb\u2081=' + l1.toFixed(1) + ', \u03bb\u2082=' + l2.toFixed(1), viz.width/2, viz.height - 12);
+                            ctx.textAlign = 'left';
+                            ctx.fillText('alpha_0(t)', viz.width - 134, 51);
+
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillRect(viz.width - 150, 58, 12, 12);
+                            ctx.fillStyle = viz.colors.orange;
+                            ctx.fillText('alpha_1(t)', viz.width - 134, 69);
                         }
                         draw();
                         return viz;
@@ -567,19 +542,14 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
             ],
             exercises: [
                 {
-                    question: 'Compute \\(e^{At}\\) for \\(A = \\begin{pmatrix}2&0\\\\0&-1\\end{pmatrix}\\) using the diagonal formula.',
-                    hint: 'Diagonal matrices exponentiate entry-by-entry.',
-                    solution: '\\(e^{At} = \\begin{pmatrix}e^{2t}&0\\\\0&e^{-t}\\end{pmatrix}\\). For diagonal \\(D\\), \\(e^{Dt} = \\operatorname{diag}(e^{d_{11}t}, e^{d_{22}t})\\) because all off-diagonal powers vanish.'
+                    question: 'Compute \\(e^{At}\\) for \\(A = \\begin{pmatrix} 3 & 0 \\\\ 0 & -2 \\end{pmatrix}\\) using the diagonalization method.',
+                    hint: 'A diagonal matrix is already diagonalized: \\(P = I\\).',
+                    solution: '\\(A\\) is already diagonal, so \\(e^{At} = \\begin{pmatrix} e^{3t} & 0 \\\\ 0 & e^{-2t} \\end{pmatrix}\\).'
                 },
                 {
-                    question: 'Use the Cayley-Hamilton formula to compute \\(e^{At}\\) for \\(A = \\begin{pmatrix}0&1\\\\-6&-5\\end{pmatrix}\\). Eigenvalues are \\(-2\\) and \\(-3\\).',
-                    hint: 'Find \\(\\beta = (e^{\\lambda_1 t}-e^{\\lambda_2 t})/(\\lambda_1-\\lambda_2)\\) and \\(\\alpha = e^{\\lambda_1 t} - \\beta\\lambda_1\\).',
-                    solution: '\\(\\lambda_1=-2,\\lambda_2=-3\\). \\(\\beta = (e^{-2t}-e^{-3t})/((-2)-(-3)) = e^{-2t}-e^{-3t}\\). \\(\\alpha = e^{-2t} - (-2)(e^{-2t}-e^{-3t}) = 3e^{-2t}-2e^{-3t}\\). So \\(e^{At} = (3e^{-2t}-2e^{-3t})I + (e^{-2t}-e^{-3t})A\\).'
-                },
-                {
-                    question: 'Compute \\(e^{At}\\) for the Jordan block \\(A = \\begin{pmatrix}\\lambda & 1\\\\0&\\lambda\\end{pmatrix}\\).',
-                    hint: 'Write \\(A = \\lambda I + N\\) where \\(N\\) is nilpotent. Use \\(e^{At} = e^{\\lambda t}e^{Nt}\\) since \\(\\lambda I\\) and \\(N\\) commute.',
-                    solution: '\\(N = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}\\), \\(N^2=0\\), \\(e^{Nt}=I+Nt\\). Since \\(\\lambda I\\) commutes with everything: \\(e^{At} = e^{\\lambda t}(I+Nt) = e^{\\lambda t}\\begin{pmatrix}1&t\\\\0&1\\end{pmatrix}\\).'
+                    question: 'Compute \\(e^{At}\\) for the Jordan block \\(A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}\\).',
+                    hint: 'Write \\(A = 2I + N\\) where \\(N = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}\\). Since \\(2I\\) and \\(N\\) commute and \\(N^2 = 0\\), use \\(e^{At} = e^{2t} e^{Nt}\\).',
+                    solution: '\\(N^2 = 0\\), so \\(e^{Nt} = I + Nt = \\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix}\\). Therefore \\(e^{At} = e^{2t}\\begin{pmatrix} 1 & t \\\\ 0 & 1 \\end{pmatrix} = \\begin{pmatrix} e^{2t} & te^{2t} \\\\ 0 & e^{2t} \\end{pmatrix}\\).'
                 }
             ]
         },
@@ -589,166 +559,254 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
         // ================================================================
         {
             id: 'sec-fundamental',
-            title: 'Fundamental Matrix',
+            title: 'The Fundamental Matrix',
             content: `
-<h2>The Fundamental Matrix \\(\\Phi(t) = e^{At}\\)</h2>
-
-<p>Recall from Chapter 12: a <em>fundamental matrix</em> \\(\\Phi(t)\\) for \\(\\mathbf{x}' = A\\mathbf{x}\\) is any \\(n\\times n\\) matrix-valued function whose columns are \\(n\\) linearly independent solutions and which satisfies \\(\\Phi' = A\\Phi\\).</p>
+<h2>\\(\\Phi(t) = e^{At}\\): The Fundamental Matrix</h2>
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 14.2 (\\(e^{At}\\) is the Principal Fundamental Matrix)</div>
+    <div class="env-title">Theorem 14.5 (Matrix Exponential Solves the IVP)</div>
     <div class="env-body">
-        <p>The matrix exponential \\(e^{At}\\) is a fundamental matrix for \\(\\mathbf{x}' = A\\mathbf{x}\\) satisfying the initial condition \\(\\Phi(0) = I\\). The unique solution to the IVP</p>
+        <p>The unique solution of the initial value problem</p>
         \\[
-        \\mathbf{x}' = A\\mathbf{x}, \\quad \\mathbf{x}(0) = \\mathbf{x}_0,
+        \\mathbf{x}' = A\\mathbf{x}, \\qquad \\mathbf{x}(0) = \\mathbf{x}_0
         \\]
-        <p>is</p>
-        \\[
-        \\mathbf{x}(t) = e^{At}\\mathbf{x}_0.
-        \\]
+        <p>is \\(\\mathbf{x}(t) = e^{At}\\,\\mathbf{x}_0\\).</p>
     </div>
 </div>
 
 <div class="env-block proof">
     <div class="env-title">Proof</div>
     <div class="env-body">
-        <p>Let \\(\\Phi(t) = e^{At}\\). By Property 2 of Theorem 14.1, \\(\\Phi'(t) = Ae^{At} = A\\Phi(t)\\), so each column of \\(\\Phi\\) satisfies \\(\\mathbf{x}' = A\\mathbf{x}\\). At \\(t=0\\), \\(\\Phi(0) = I\\), so the columns are the standard basis vectors. Since \\(\\det(I) = 1 \\neq 0\\), they are linearly independent — hence \\(\\Phi\\) is a fundamental matrix. The function \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 = \\Phi(t)\\mathbf{x}_0\\) satisfies the ODE and \\(\\mathbf{x}(0) = \\mathbf{x}_0\\). Uniqueness follows from Theorem 3.1 (Picard-Lindelof).</p>
+        <p>Let \\(\\mathbf{x}(t) = e^{At}\\,\\mathbf{x}_0\\). Then:</p>
+        <ol>
+            <li><strong>Initial condition:</strong> \\(\\mathbf{x}(0) = e^{A \\cdot 0}\\,\\mathbf{x}_0 = I\\,\\mathbf{x}_0 = \\mathbf{x}_0\\). \\(\\checkmark\\)</li>
+            <li><strong>ODE:</strong> \\(\\mathbf{x}'(t) = \\frac{d}{dt}e^{At}\\,\\mathbf{x}_0 = A\\,e^{At}\\,\\mathbf{x}_0 = A\\,\\mathbf{x}(t)\\). \\(\\checkmark\\)</li>
+        </ol>
+        <p>By the existence-uniqueness theorem for linear systems, this is the unique solution.</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
+
+<h3>Columns as Solution Curves</h3>
+
+<p>The \\(j\\)-th column of \\(e^{At}\\) is the solution with initial condition \\(\\mathbf{e}_j\\) (the \\(j\\)-th standard basis vector). So the matrix \\(\\Phi(t) = e^{At}\\) is a <em>fundamental matrix</em>: its columns form a complete set of linearly independent solutions.</p>
+
+<div class="env-block definition">
+    <div class="env-title">Definition 14.2 (Fundamental Matrix, State Transition Matrix)</div>
+    <div class="env-body">
+        <p>The matrix \\(\\Phi(t) = e^{At}\\) is called the <strong>fundamental matrix</strong> (or <strong>state transition matrix</strong>) of \\(\\mathbf{x}' = A\\mathbf{x}\\). It satisfies:</p>
+        <ol>
+            <li>\\(\\Phi'(t) = A\\,\\Phi(t)\\) (the matrix ODE).</li>
+            <li>\\(\\Phi(0) = I\\) (normalized at \\(t=0\\)).</li>
+            <li>\\(\\Phi(t+s) = \\Phi(t)\\,\\Phi(s)\\) (the semigroup property).</li>
+            <li>\\(\\det \\Phi(t) = e^{\\operatorname{tr}(A)\\,t} \\neq 0\\) for all \\(t\\) (Liouville's formula).</li>
+        </ol>
     </div>
 </div>
 
-<h3>Geometric Interpretation: Columns as Solution Curves</h3>
-
-<p>The \\(j\\)-th column of \\(e^{At}\\) is the solution starting at the \\(j\\)-th standard basis vector \\(\\mathbf{e}_j\\). So \\(e^{At}\\) packages \\(n\\) independent solution curves into one matrix. Any solution is a linear combination of these columns, weighted by the initial condition.</p>
-
-<p>Equivalently: \\(e^{At}\\mathbf{x}_0 = x_{0,1}\\cdot\\text{col}_1(e^{At}) + x_{0,2}\\cdot\\text{col}_2(e^{At}) + \\cdots\\)</p>
-
 <div class="env-block remark">
-    <div class="env-title">Relation to Other Fundamental Matrices</div>
+    <div class="env-title">Connection to Phase Portraits</div>
     <div class="env-body">
-        <p>If \\(\\Psi(t)\\) is any fundamental matrix, then \\(\\Psi(t) = e^{At}\\Psi(0)\\). The principal fundamental matrix \\(e^{At}\\) is the unique one with \\(\\Psi(0) = I\\).</p>
+        <p>The fundamental matrix \\(e^{At}\\) is the <em>flow map</em> of the linear system. Given any initial condition \\(\\mathbf{x}_0\\), the trajectory \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0\\) traces out a curve in the phase plane. All the phase portraits from Chapter 13 (nodes, saddles, spirals, centers) are generated by this single formula applied to different matrices \\(A\\).</p>
+    </div>
+</div>
+
+<div class="env-block example">
+    <div class="env-title">Example: Harmonic Oscillator as a System</div>
+    <div class="env-body">
+        <p>The equation \\(x'' + x = 0\\) (simple harmonic oscillator) becomes the system \\(\\mathbf{x}' = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}\\mathbf{x}\\). The matrix exponential is</p>
+        \\[
+        e^{At} = \\begin{pmatrix} \\cos t & \\sin t \\\\ -\\sin t & \\cos t \\end{pmatrix}.
+        \\]
+        <p>Column 1 gives the solution with \\(x(0)=1, x'(0)=0\\) (starts at displacement, no velocity). Column 2 gives \\(x(0)=0, x'(0)=1\\) (starts at rest, unit velocity). Together they span all solutions.</p>
     </div>
 </div>
 
 <div class="viz-placeholder" data-viz="viz-fundamental-matrix"></div>
+<div class="viz-placeholder" data-viz="viz-flow-map"></div>
 `,
             visualizations: [
                 {
                     id: 'viz-fundamental-matrix',
-                    title: 'Columns of \\(e^{At}\\) as Independent Solution Curves',
-                    description: 'The two columns of e^{At} are the solution curves starting at e₁=(1,0) and e₂=(0,1). Together they span all solutions. Animate t to watch them evolve.',
+                    title: 'Fundamental Matrix: Columns as Solution Curves',
+                    description: 'Each column of \\(e^{At}\\) is a solution starting from a standard basis vector. Watch how the two columns trace out trajectories in the phase plane as \\(t\\) evolves.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 420, originX: 280, originY: 210, scale: 55 });
-
-                        var A = [[-0.2, -1.0],[1.0, -0.2]];
-                        var animating = false;
-                        var tCur = 0;
-                        var animId = null;
-
-                        var tSlider = VizEngine.createSlider(controls, 't', 0, 6, 0, 0.05, function(v){
-                            tCur = v; draw();
-                        });
-                        var btnPlay = VizEngine.createButton(controls, 'Play', function(){
-                            if (animating) { animating=false; btnPlay.textContent='Play'; if(animId) cancelAnimationFrame(animId); }
-                            else { animating=true; btnPlay.textContent='Pause'; animate(); }
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 280, originY: 190, scale: 55
                         });
 
-                        function matExpAt(t) {
-                            // e^{At} for A with complex eigenvalues: use series (20 terms)
-                            var eye = [[1,0],[0,1]];
-                            var result = [[0,0],[0,0]];
-                            var Apow = [[1,0],[0,1]]; // A^0
+                        var matType = 0;
+                        var matrices = [
+                            {label:'Center', A:[[0,1],[-1,0]]},
+                            {label:'Stable Node', A:[[-1,0],[0,-2]]},
+                            {label:'Saddle', A:[[1,0],[0,-1]]},
+                            {label:'Spiral', A:[[-0.2,1],[-1,-0.2]]}
+                        ];
+                        matrices.forEach(function(m, i) {
+                            VizEngine.createButton(controls, m.label, function() { matType = i; });
+                        });
+
+                        function matExp2x2(A, t) {
+                            // Compute via series (20 terms, sufficient for |t|<5)
+                            var S = [[1,0],[0,1]];
+                            var Ak = [[1,0],[0,1]];
                             var fact = 1;
-                            function mm2(M1,M2){
-                                return [[M1[0][0]*M2[0][0]+M1[0][1]*M2[1][0], M1[0][0]*M2[0][1]+M1[0][1]*M2[1][1]],
-                                        [M1[1][0]*M2[0][0]+M1[1][1]*M2[1][0], M1[1][0]*M2[0][1]+M1[1][1]*M2[1][1]]];
+                            for (var k = 1; k <= 25; k++) {
+                                Ak = [[Ak[0][0]*A[0][0]+Ak[0][1]*A[1][0], Ak[0][0]*A[0][1]+Ak[0][1]*A[1][1]],
+                                       [Ak[1][0]*A[0][0]+Ak[1][1]*A[1][0], Ak[1][0]*A[0][1]+Ak[1][1]*A[1][1]]];
+                                fact *= k;
+                                var c = Math.pow(t, k) / fact;
+                                S = [[S[0][0]+Ak[0][0]*c, S[0][1]+Ak[0][1]*c],
+                                     [S[1][0]+Ak[1][0]*c, S[1][1]+Ak[1][1]*c]];
                             }
-                            for (var k = 0; k <= 20; k++) {
-                                if (k > 0) { Apow = mm2(Apow, [[A[0][0]*t, A[0][1]*t],[A[1][0]*t, A[1][1]*t]]); fact *= k; }
-                                result[0][0] += Apow[0][0]/fact;
-                                result[0][1] += Apow[0][1]/fact;
-                                result[1][0] += Apow[1][0]/fact;
-                                result[1][1] += Apow[1][1]/fact;
-                            }
-                            return result;
+                            return S;
                         }
 
-                        // Trail for col1 and col2
-                        function draw() {
+                        viz.animate(function(time) {
                             viz.clear();
-                            viz.drawGrid(0.5);
+                            viz.drawGrid();
                             viz.drawAxes();
 
-                            // Draw trails
-                            var steps = 200;
-                            var tEnd = tCur;
+                            var A = matrices[matType].A;
+                            var ctx = viz.ctx;
+                            var tNow = (time / 1000) % 8;
+                            var tMax = Math.min(tNow, 6);
+
+                            // Draw trajectories for column 1 (e1) and column 2 (e2)
+                            var cols = [viz.colors.blue, viz.colors.orange];
+                            var ics = [[1,0],[0,1]];
+
+                            for (var c = 0; c < 2; c++) {
+                                ctx.strokeStyle = cols[c];
+                                ctx.lineWidth = 2;
+                                ctx.beginPath();
+                                var started = false;
+                                for (var s = 0; s <= 200; s++) {
+                                    var tt = -2 + (tMax + 2) * s / 200;
+                                    var eAt = matExp2x2(A, tt);
+                                    var x = eAt[0][c];
+                                    var y = eAt[1][c];
+                                    if (Math.abs(x) > 10 || Math.abs(y) > 10) { started = false; continue; }
+                                    var sp = viz.toScreen(x, y);
+                                    if (!started) { ctx.moveTo(sp[0], sp[1]); started = true; }
+                                    else ctx.lineTo(sp[0], sp[1]);
+                                }
+                                ctx.stroke();
+
+                                // Current point
+                                var eNow = matExp2x2(A, tMax - 2);
+                                var px = eNow[0][c], py = eNow[1][c];
+                                if (Math.abs(px) < 10 && Math.abs(py) < 10) {
+                                    viz.drawPoint(px, py, cols[c], 'col ' + (c+1), 5);
+                                }
+
+                                // Initial point
+                                viz.drawPoint(ics[c][0], ics[c][1], cols[c], null, 4);
+                            }
+
+                            viz.screenText(matrices[matType].label + ': A = [[' + A[0][0] + ',' + A[0][1] + '],[' + A[1][0] + ',' + A[1][1] + ']]', viz.width / 2, 15, viz.colors.white, 12);
+                            viz.screenText('Blue = column 1 (IC: e1)    Orange = column 2 (IC: e2)', viz.width / 2, viz.height - 12, viz.colors.text, 10);
+                        });
+                        return viz;
+                    }
+                },
+                {
+                    id: 'viz-flow-map',
+                    title: 'Flow Map: All Initial Conditions Simultaneously',
+                    description: 'The matrix exponential \\(e^{At}\\) maps every initial condition to its position at time \\(t\\). Watch a grid of points flow under the linear system, revealing the geometry of the phase portrait.',
+                    setup: function(body, controls) {
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 280, originY: 190, scale: 50
+                        });
+
+                        var matType = 0;
+                        var matrices = [
+                            {label:'Center', A:[[0,1],[-1,0]]},
+                            {label:'Stable Node', A:[[-1,0.5],[0,-0.5]]},
+                            {label:'Saddle', A:[[0.5,0],[0,-0.8]]},
+                            {label:'Stable Spiral', A:[[-0.15,1],[-1,-0.15]]},
+                            {label:'Unstable Node', A:[[0.5,0],[0,1]]}
+                        ];
+                        matrices.forEach(function(m, i) {
+                            VizEngine.createButton(controls, m.label, function() { matType = i; });
+                        });
+
+                        function matExp2x2(A, t) {
+                            var S = [[1,0],[0,1]];
+                            var Ak = [[1,0],[0,1]];
+                            var fact = 1;
+                            for (var k = 1; k <= 25; k++) {
+                                Ak = [[Ak[0][0]*A[0][0]+Ak[0][1]*A[1][0], Ak[0][0]*A[0][1]+Ak[0][1]*A[1][1]],
+                                       [Ak[1][0]*A[0][0]+Ak[1][1]*A[1][0], Ak[1][0]*A[0][1]+Ak[1][1]*A[1][1]]];
+                                fact *= k;
+                                var c = Math.pow(t, k) / fact;
+                                S = [[S[0][0]+Ak[0][0]*c, S[0][1]+Ak[0][1]*c],
+                                     [S[1][0]+Ak[1][0]*c, S[1][1]+Ak[1][1]*c]];
+                            }
+                            return S;
+                        }
+
+                        // Create grid of initial conditions
+                        var gridPts = [];
+                        for (var gx = -3; gx <= 3; gx += 0.7) {
+                            for (var gy = -3; gy <= 3; gy += 0.7) {
+                                if (Math.abs(gx) < 0.2 && Math.abs(gy) < 0.2) continue;
+                                gridPts.push([gx, gy]);
+                            }
+                        }
+
+                        viz.animate(function(time) {
+                            viz.clear();
+                            viz.drawGrid();
+                            viz.drawAxes();
+
+                            var A = matrices[matType].A;
+                            var tVal = ((time / 1000) % 10) * 0.7;
+                            var eAt = matExp2x2(A, tVal);
                             var ctx = viz.ctx;
 
-                            // Col1 trail
-                            ctx.beginPath();
-                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2;
-                            for (var i = 0; i <= steps; i++) {
-                                var ti = tEnd * i / steps;
-                                var M = matExpAt(ti);
-                                var x = M[0][0], y = M[1][0]; // first col
-                                var sc = viz.toScreen(x, y);
-                                i === 0 ? ctx.moveTo(sc[0],sc[1]) : ctx.lineTo(sc[0],sc[1]);
+                            // Draw all flowed points
+                            for (var i = 0; i < gridPts.length; i++) {
+                                var x0 = gridPts[i][0], y0 = gridPts[i][1];
+                                var xt = eAt[0][0]*x0 + eAt[0][1]*y0;
+                                var yt = eAt[1][0]*x0 + eAt[1][1]*y0;
+
+                                if (Math.abs(xt) > 8 || Math.abs(yt) > 8) continue;
+
+                                // Faded initial position
+                                var sp0 = viz.toScreen(x0, y0);
+                                ctx.fillStyle = viz.colors.white + '22';
+                                ctx.beginPath(); ctx.arc(sp0[0], sp0[1], 2, 0, Math.PI * 2); ctx.fill();
+
+                                // Current position
+                                var sp = viz.toScreen(xt, yt);
+                                var dist = Math.sqrt(xt*xt + yt*yt);
+                                var alpha = Math.max(0.3, 1 - dist / 8);
+                                ctx.fillStyle = viz.colors.teal;
+                                ctx.globalAlpha = alpha;
+                                ctx.beginPath(); ctx.arc(sp[0], sp[1], 3.5, 0, Math.PI * 2); ctx.fill();
+                                ctx.globalAlpha = 1;
                             }
-                            ctx.stroke();
 
-                            // Col2 trail
-                            ctx.beginPath();
-                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 2;
-                            for (var j = 0; j <= steps; j++) {
-                                var tj = tEnd * j / steps;
-                                var M2 = matExpAt(tj);
-                                var x2 = M2[0][1], y2 = M2[1][1];
-                                var sc2 = viz.toScreen(x2, y2);
-                                j === 0 ? ctx.moveTo(sc2[0],sc2[1]) : ctx.lineTo(sc2[0],sc2[1]);
-                            }
-                            ctx.stroke();
-
-                            // Current positions
-                            var Mt = matExpAt(tCur);
-                            viz.drawPoint(Mt[0][0], Mt[1][0], viz.colors.blue, 'col\u2081', 7);
-                            viz.drawPoint(Mt[0][1], Mt[1][1], viz.colors.orange, 'col\u2082', 7);
-
-                            // Origin mark
-                            viz.drawPoint(1, 0, viz.colors.blue+'80', 'e\u2081', 4);
-                            viz.drawPoint(0, 1, viz.colors.orange+'80', 'e\u2082', 4);
-
-                            // Info
-                            var ry = viz.height - 30;
-                            ctx.fillStyle = viz.colors.text; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('col\u2081(t) = e^{At}e\u2081,  col\u2082(t) = e^{At}e\u2082,   t = ' + tCur.toFixed(2), viz.width/2, ry);
-                        }
-
-                        function animate() {
-                            if (!animating) return;
-                            tCur += 0.02;
-                            if (tCur > 6) tCur = 0;
-                            tSlider.value = tCur;
-                            draw();
-                            animId = requestAnimationFrame(animate);
-                        }
-
-                        draw();
-                        // Return object with stopAnimation
-                        return {
-                            stopAnimation: function(){ animating=false; if(animId) cancelAnimationFrame(animId); }
-                        };
+                            viz.screenText(matrices[matType].label, viz.width / 2, 15, viz.colors.white, 13);
+                            viz.screenText('t = ' + tVal.toFixed(2), viz.width / 2, 33, viz.colors.teal, 12);
+                        });
+                        return viz;
                     }
                 }
             ],
             exercises: [
                 {
-                    question: 'For \\(A = \\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}\\), compute \\(e^{At}\\) and verify that its columns satisfy \\(\\mathbf{x}' = A\\mathbf{x}\\).',
-                    hint: 'The eigenvalues of \\(A\\) are \\(\\pm i\\). The Cayley-Hamilton formula with complex eigenvalues gives \\(e^{At} = \\cos(t)I + \\sin(t)A\\).',
-                    solution: '\\(e^{At} = \\begin{pmatrix}\\cos t & \\sin t \\\\ -\\sin t & \\cos t\\end{pmatrix}\\). Column 1: \\((\\cos t, -\\sin t)^T\\); differentiating gives \\((-\\sin t, -\\cos t)^T = A(\\cos t, -\\sin t)^T\\). Column 2 similarly. Both satisfy the system.'
+                    question: 'Solve \\(\\mathbf{x}\' = \\begin{pmatrix} -1 & 0 \\\\ 0 & -3 \\end{pmatrix}\\mathbf{x}\\), \\(\\mathbf{x}(0) = \\begin{pmatrix} 2 \\\\ 5 \\end{pmatrix}\\).',
+                    hint: 'The matrix is diagonal, so apply the matrix exponential directly.',
+                    solution: '\\(e^{At} = \\begin{pmatrix} e^{-t} & 0 \\\\ 0 & e^{-3t} \\end{pmatrix}\\), so \\(\\mathbf{x}(t) = \\begin{pmatrix} 2e^{-t} \\\\ 5e^{-3t} \\end{pmatrix}\\). Both components decay to zero (stable node).'
                 },
                 {
-                    question: 'Explain why \\(\\det(e^{At}) = e^{(\\operatorname{tr} A)t}\\). What does this imply about whether \\(e^{At}\\) is ever singular?',
-                    hint: 'Use the identity \\(\\det(e^M) = e^{\\operatorname{tr} M}\\), which follows from the Jordan form.',
-                    solution: 'Since \\(\\operatorname{tr}(At) = t\\cdot\\operatorname{tr}(A)\\), the Jacobi formula gives \\(\\det(e^{At}) = e^{\\operatorname{tr}(At)} = e^{(\\operatorname{tr} A)t}\\). Because the real exponential is never zero, \\(\\det(e^{At}) \\neq 0\\) for all \\(t\\). So \\(e^{At}\\) is invertible for all \\(t\\) — confirming that \\(e^{-At}\\) is the inverse.'
+                    question: 'Show that \\(\\det(e^{At}) = e^{\\operatorname{tr}(A)t}\\) for a 2x2 matrix by direct computation in the diagonalizable case.',
+                    hint: 'If \\(A\\) has eigenvalues \\(\\lambda_1, \\lambda_2\\), then \\(e^{At}\\) has eigenvalues \\(e^{\\lambda_1 t}, e^{\\lambda_2 t}\\). The determinant is the product of eigenvalues.',
+                    solution: '\\(\\det(e^{At}) = \\det(P e^{Dt} P^{-1}) = \\det(e^{Dt}) = e^{\\lambda_1 t} \\cdot e^{\\lambda_2 t} = e^{(\\lambda_1+\\lambda_2)t} = e^{\\operatorname{tr}(A)t}\\), since the trace equals the sum of eigenvalues.'
                 }
             ]
         },
@@ -760,51 +818,67 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
             id: 'sec-nonhomogeneous',
             title: 'Nonhomogeneous Systems',
             content: `
-<h2>Nonhomogeneous Systems: Variation of Parameters</h2>
+<h2>Variation of Parameters for Systems</h2>
 
-<p>Consider the nonhomogeneous system</p>
+<p>Now consider the nonhomogeneous system</p>
 \\[
-\\mathbf{x}' = A\\mathbf{x} + \\mathbf{g}(t), \\quad \\mathbf{x}(0) = \\mathbf{x}_0.
+\\mathbf{x}' = A\\mathbf{x} + \\mathbf{f}(t), \\qquad \\mathbf{x}(0) = \\mathbf{x}_0.
 \\]
 
 <div class="env-block theorem">
-    <div class="env-title">Theorem 14.3 (Variation of Parameters Formula)</div>
+    <div class="env-title">Theorem 14.6 (Variation of Parameters / Duhamel's Formula)</div>
     <div class="env-body">
         <p>The unique solution is</p>
         \\[
-        \\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{g}(s)\\,ds.
+        \\mathbf{x}(t) = e^{At}\\,\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\,\\mathbf{f}(s)\\,ds.
         \\]
-        <p>This is the direct matrix generalization of the scalar formula \\(x(t) = e^{at}x_0 + \\int_0^t e^{a(t-s)}g(s)\\,ds\\).</p>
     </div>
 </div>
 
 <div class="env-block proof">
-    <div class="env-title">Proof by Variation of Parameters</div>
+    <div class="env-title">Proof</div>
     <div class="env-body">
-        <p>Seek a solution of the form \\(\\mathbf{x}(t) = e^{At}\\mathbf{u}(t)\\) for an unknown \\(\\mathbf{u}(t)\\). Substituting:</p>
+        <p>Try the ansatz \\(\\mathbf{x}(t) = e^{At}\\mathbf{c}(t)\\) (variation of parameters). Then</p>
         \\[
-        \\mathbf{x}' = Ae^{At}\\mathbf{u} + e^{At}\\mathbf{u}' = A\\mathbf{x} + \\mathbf{g},
+        \\mathbf{x}' = A\\,e^{At}\\mathbf{c}(t) + e^{At}\\mathbf{c}'(t).
         \\]
-        so \\(e^{At}\\mathbf{u}' = \\mathbf{g}(t)\\), hence \\(\\mathbf{u}' = e^{-At}\\mathbf{g}(t)\\). Integrating:
+        <p>Substituting into \\(\\mathbf{x}' = A\\mathbf{x} + \\mathbf{f}\\):</p>
         \\[
-        \\mathbf{u}(t) = \\mathbf{x}_0 + \\int_0^t e^{-As}\\mathbf{g}(s)\\,ds.
+        A\\,e^{At}\\mathbf{c} + e^{At}\\mathbf{c}' = A\\,e^{At}\\mathbf{c} + \\mathbf{f}.
         \\]
-        Therefore \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{At}e^{-As}\\mathbf{g}(s)\\,ds = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{g}(s)\\,ds\\).
+        <p>Cancel the first terms: \\(e^{At}\\mathbf{c}'(t) = \\mathbf{f}(t)\\), so \\(\\mathbf{c}'(t) = e^{-At}\\mathbf{f}(t)\\). Integrating from 0 to \\(t\\):</p>
+        \\[
+        \\mathbf{c}(t) = \\mathbf{x}_0 + \\int_0^t e^{-As}\\,\\mathbf{f}(s)\\,ds.
+        \\]
+        <p>Therefore \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{f}(s)\\,ds\\).</p>
+    </div>
+    <div class="qed">&marker;</div>
+</div>
+
+<h3>Structure of the Solution</h3>
+
+<p>The formula has two parts:</p>
+<ul>
+    <li><strong>Homogeneous part:</strong> \\(e^{At}\\mathbf{x}_0\\) accounts for the initial condition propagated by the natural dynamics.</li>
+    <li><strong>Particular part:</strong> \\(\\int_0^t e^{A(t-s)}\\mathbf{f}(s)\\,ds\\) is a <em>convolution</em> integral. The forcing \\(\\mathbf{f}(s)\\) at time \\(s\\) is propagated forward by the matrix exponential \\(e^{A(t-s)}\\) for the remaining time \\(t-s\\). Then we sum (integrate) over all past times.</li>
+</ul>
+
+<div class="env-block remark">
+    <div class="env-title">Physical Interpretation</div>
+    <div class="env-body">
+        <p>Think of the system as receiving a continuous stream of "impulses" \\(\\mathbf{f}(s)\\,ds\\). Each impulse at time \\(s\\) propagates through the system for duration \\(t-s\\), governed by the matrix exponential. The total response is the superposition (integral) of all these impulse responses. This is the principle of superposition for linear systems, formalized.</p>
     </div>
 </div>
 
-<h3>Interpretation: Convolution with the Impulse Response</h3>
-
-<p>The kernel \\(e^{A(t-s)}\\) is the <em>impulse response matrix</em>: it propagates the forcing \\(\\mathbf{g}(s)\\) applied at time \\(s\\) forward to time \\(t\\). The integral sums all these contributions.</p>
-
 <div class="env-block example">
-    <div class="env-title">Example</div>
+    <div class="env-title">Example: Forced Harmonic Oscillator</div>
     <div class="env-body">
-        <p>Solve \\(\\mathbf{x}' = \\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}\\mathbf{x} + \\begin{pmatrix}0\\\\1\\end{pmatrix}\\), \\(\\mathbf{x}(0) = \\mathbf{0}\\).</p>
-        <p>Here \\(e^{At} = \\begin{pmatrix}\\cos t&\\sin t\\\\-\\sin t&\\cos t\\end{pmatrix}\\) and \\(\\mathbf{g}(s) = (0, 1)^T\\). The convolution integral gives</p>
+        <p>Consider \\(x'' + x = \\cos(2t)\\), equivalently \\(\\mathbf{x}' = \\begin{pmatrix} 0 & 1 \\\\ -1 & 0 \\end{pmatrix}\\mathbf{x} + \\begin{pmatrix} 0 \\\\ \\cos(2t) \\end{pmatrix}\\) with \\(\\mathbf{x}(0) = \\mathbf{0}\\).</p>
+        <p>Using the formula with \\(e^{At} = \\begin{pmatrix} \\cos t & \\sin t \\\\ -\\sin t & \\cos t \\end{pmatrix}\\):</p>
         \\[
-        \\mathbf{x}(t) = \\int_0^t \\begin{pmatrix}\\cos(t-s)&\\sin(t-s)\\\\-\\sin(t-s)&\\cos(t-s)\\end{pmatrix}\\begin{pmatrix}0\\\\1\\end{pmatrix}ds = \\int_0^t \\begin{pmatrix}\\sin(t-s)\\\\\\cos(t-s)\\end{pmatrix}ds = \\begin{pmatrix}1-\\cos t\\\\ \\sin t\\end{pmatrix}.
+        \\mathbf{x}(t) = \\int_0^t \\begin{pmatrix} \\cos(t-s) & \\sin(t-s) \\\\ -\\sin(t-s) & \\cos(t-s) \\end{pmatrix} \\begin{pmatrix} 0 \\\\ \\cos(2s) \\end{pmatrix} ds.
         \\]
+        <p>The first component gives \\(x(t) = \\int_0^t \\sin(t-s)\\cos(2s)\\,ds\\). After using product-to-sum identities, one obtains \\(x(t) = \\frac{1}{3}(\\cos t - \\cos 2t)\\).</p>
     </div>
 </div>
 
@@ -813,81 +887,137 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
             visualizations: [
                 {
                     id: 'viz-nonhomogeneous-construction',
-                    title: 'Convolution \\(\\int_0^t e^{A(t-s)}\\mathbf{g}(s)\\,ds\\): Building the Particular Solution',
-                    description: 'At each time s, the forcing g(s) is propagated forward by e^{A(t-s)} to contribute to x(t). The slider shows how the integral accumulates from s=0 to s=t.',
+                    title: 'Nonhomogeneous Solution: Convolution in Action',
+                    description: 'The solution to \\(\\mathbf{x}\' = A\\mathbf{x} + \\mathbf{f}(t)\\) is built by propagating each "impulse" \\(\\mathbf{f}(s)ds\\) forward through \\(e^{A(t-s)}\\) and integrating. Watch how the homogeneous and particular parts combine.',
                     setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 380, originX: 280, originY: 190, scale: 50 });
-
-                        // A = [[0,1],[-1,0]], g = [0,1]^T
-                        var tFinal = 2.0;
-                        var tSlider = VizEngine.createSlider(controls, 't', 0.1, 5.0, tFinal, 0.1, function(v){
-                            tFinal = v; draw();
+                        var viz = new VizEngine(body, {
+                            width: 560, height: 380,
+                            originX: 60, originY: 290, scale: 45
                         });
 
-                        function eAt_rotation(t) {
-                            return [[Math.cos(t), Math.sin(t)],[-Math.sin(t), Math.cos(t)]];
-                        }
+                        var tMax = 1.0;
+                        VizEngine.createSlider(controls, 't', 0.1, 8, tMax, 0.1, function(v) { tMax = v; draw(); });
 
-                        function matVec2(M, v) {
-                            return [M[0][0]*v[0]+M[0][1]*v[1], M[1][0]*v[0]+M[1][1]*v[1]];
-                        }
-
-                        // Numerical integral: sum of e^{A(t-s)} g(s) ds
-                        function particularSolution(t) {
-                            var g = [0, 1];
-                            var N = 200;
-                            var sum = [0, 0];
-                            for (var k = 0; k < N; k++) {
-                                var s = t * k / N;
-                                var ds = t / N;
-                                var M = eAt_rotation(t - s);
-                                var contrib = matVec2(M, g);
-                                sum[0] += contrib[0] * ds;
-                                sum[1] += contrib[1] * ds;
-                            }
-                            return sum;
-                        }
+                        // System: x' = -0.5 x + cos(2t), scalar for clarity
+                        var a = -0.5;
 
                         function draw() {
                             viz.clear();
-                            viz.drawGrid(0.5);
-                            viz.drawAxes();
-
-                            // Draw the accumulating particular solution curve from 0 to tFinal
                             var ctx = viz.ctx;
-                            var steps = 150;
+
+                            // Draw axes manually
+                            var ox = viz.originX, oy = viz.originY;
+                            ctx.strokeStyle = viz.colors.axis; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(ox, 20); ctx.lineTo(ox, oy + 10); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(ox - 10, oy); ctx.lineTo(viz.width - 10, oy); ctx.stroke();
+                            ctx.fillStyle = viz.colors.text; ctx.font = '11px -apple-system,sans-serif';
+                            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+                            ctx.fillText('t', viz.width - 15, oy + 2);
+                            ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                            ctx.fillText('x', ox - 8, 25);
+
+                            var tScale = (viz.width - 80) / 8;
+                            var yScale = 80;
+
+                            function toP(t, y) { return [ox + t * tScale, oy - y * yScale]; }
+
+                            // Forcing function
+                            function f(t) { return Math.cos(2*t); }
+
+                            // Exact solution via Duhamel (x0=1): x(t) = e^{at} + integral
+                            function exact(t) {
+                                var x0Part = Math.exp(a * t);
+                                // Numerical integration
+                                var N = 200;
+                                var dt = t / N;
+                                var integral = 0;
+                                for (var i = 0; i < N; i++) {
+                                    var s = (i + 0.5) * dt;
+                                    integral += Math.exp(a * (t - s)) * f(s) * dt;
+                                }
+                                return x0Part + integral;
+                            }
+
+                            function homogeneous(t) { return Math.exp(a * t); }
+
+                            function particular(t) {
+                                var N = 200;
+                                var dt = t / N;
+                                var integral = 0;
+                                for (var i = 0; i < N; i++) {
+                                    var s = (i + 0.5) * dt;
+                                    integral += Math.exp(a * (t - s)) * f(s) * dt;
+                                }
+                                return integral;
+                            }
+
+                            // Draw forcing
+                            ctx.strokeStyle = viz.colors.purple; ctx.lineWidth = 1.5;
+                            ctx.setLineDash([4,3]);
                             ctx.beginPath();
-                            ctx.strokeStyle = viz.colors.teal; ctx.lineWidth = 2.5;
-                            for (var i = 0; i <= steps; i++) {
-                                var ti = tFinal * i / steps;
-                                var xp = particularSolution(ti);
-                                var sc = viz.toScreen(xp[0], xp[1]);
-                                i === 0 ? ctx.moveTo(sc[0], sc[1]) : ctx.lineTo(sc[0], sc[1]);
+                            for (var i = 0; i <= 300; i++) {
+                                var tt = i * 8 / 300;
+                                var p = toP(tt, f(tt) * 0.5);
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+                            }
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            // Draw homogeneous solution
+                            ctx.strokeStyle = viz.colors.blue; ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            for (var i = 0; i <= 300; i++) {
+                                var tt = i * 8 / 300;
+                                var p = toP(tt, homogeneous(tt));
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
                             }
                             ctx.stroke();
 
-                            // Mark current x_p(t)
-                            var xpT = particularSolution(tFinal);
-                            viz.drawPoint(xpT[0], xpT[1], viz.colors.teal, 'x_p(t)', 7);
-
-                            // Show a few individual contributions at sample s values
-                            var nArrows = 5;
-                            for (var j = 1; j <= nArrows; j++) {
-                                var sj = tFinal * j / (nArrows+1);
-                                var M = eAt_rotation(tFinal - sj);
-                                var g = [0, 1];
-                                var delta = matVec2(M, [g[0]*0.15, g[1]*0.15]); // scaled arrow
-                                var base = particularSolution(sj);
-                                ctx.globalAlpha = 0.5;
-                                viz.drawVector(base[0], base[1], base[0]+delta[0], base[1]+delta[1], viz.colors.orange, null, 1.5);
-                                ctx.globalAlpha = 1.0;
+                            // Draw particular solution
+                            ctx.strokeStyle = viz.colors.orange; ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            for (var i = 0; i <= 300; i++) {
+                                var tt = i * 8 / 300;
+                                var p = toP(tt, particular(tt));
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
                             }
+                            ctx.stroke();
 
-                            // Info text
-                            ctx.fillStyle = viz.colors.text; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('x_p(t) = \u222b\u2080\u1d57 e^{A(t-s)} g(s) ds,   t=' + tFinal.toFixed(2), viz.width/2, viz.height - 16);
-                            ctx.fillStyle = viz.colors.orange;
-                            ctx.fillText('Arrows: scaled contributions e^{A(t-s)}g(s)\u0394s', viz.width/2, viz.height - 2);
+                            // Draw total solution
+                            ctx.strokeStyle = viz.colors.green; ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            for (var i = 0; i <= 300; i++) {
+                                var tt = i * 8 / 300;
+                                var p = toP(tt, exact(tt));
+                                if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+                            }
+                            ctx.stroke();
+
+                            // Mark current t
+                            var pNow = toP(tMax, exact(tMax));
+                            ctx.fillStyle = viz.colors.green;
+                            ctx.beginPath(); ctx.arc(pNow[0], pNow[1], 5, 0, Math.PI * 2); ctx.fill();
+
+                            // Vertical line at t
+                            ctx.strokeStyle = viz.colors.white + '33'; ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(ox + tMax * tScale, 20);
+                            ctx.lineTo(ox + tMax * tScale, oy);
+                            ctx.stroke();
+
+                            // Legend
+                            var lx = 140, ly = 18;
+                            ctx.font = '10px -apple-system,sans-serif'; ctx.textAlign = 'left';
+                            ctx.fillStyle = viz.colors.blue; ctx.fillRect(lx, ly, 10, 10);
+                            ctx.fillText('e^{at} x0 (homogeneous)', lx + 14, ly + 9);
+                            ctx.fillStyle = viz.colors.orange; ctx.fillRect(lx, ly + 15, 10, 10);
+                            ctx.fillText('convolution integral (particular)', lx + 14, ly + 24);
+                            ctx.fillStyle = viz.colors.green; ctx.fillRect(lx, ly + 30, 10, 10);
+                            ctx.fillText('total solution', lx + 14, ly + 39);
+                            ctx.fillStyle = viz.colors.purple; ctx.fillRect(lx, ly + 45, 10, 10);
+                            ctx.fillText('f(t) = cos(2t) (scaled)', lx + 14, ly + 54);
+
+                            viz.screenText("x' = -0.5x + cos(2t),  x(0) = 1", viz.width / 2, viz.height - 15, viz.colors.text, 11);
                         }
                         draw();
                         return viz;
@@ -896,224 +1026,90 @@ e^{Jt} = e^{\\lambda t}\\begin{pmatrix}1 & t \\\\ 0 & 1\\end{pmatrix} \\quad \\t
             ],
             exercises: [
                 {
-                    question: 'Use the variation of parameters formula to solve \\(\\mathbf{x}' = \\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}\\mathbf{x} + \\begin{pmatrix}e^t\\\\0\\end{pmatrix}\\), \\(\\mathbf{x}(0) = \\begin{pmatrix}0\\\\1\\end{pmatrix}\\).',
-                    hint: 'The matrix is diagonal: \\(e^{At} = \\operatorname{diag}(e^t, e^{2t})\\). Compute \\(e^{A(t-s)}\\mathbf{g}(s)\\) and integrate.',
-                    solution: '\\(e^{At} = \\operatorname{diag}(e^t, e^{2t})\\). Homogeneous part: \\(e^{At}\\mathbf{x}_0 = (0, e^{2t})^T\\). Particular: \\(\\int_0^t e^{A(t-s)}(e^s, 0)^T ds = \\int_0^t (e^{t-s}e^s, 0)^T ds = (te^t, 0)^T\\). Total: \\(\\mathbf{x}(t) = (te^t, e^{2t})^T\\).'
+                    question: 'Solve \\(\\mathbf{x}\' = \\begin{pmatrix} -1 & 0 \\\\ 0 & -1 \\end{pmatrix}\\mathbf{x} + \\begin{pmatrix} 1 \\\\ t \\end{pmatrix}\\), \\(\\mathbf{x}(0) = \\mathbf{0}\\).',
+                    hint: 'Since \\(A = -I\\), we have \\(e^{At} = e^{-t}I\\). Use the Duhamel formula component by component.',
+                    solution: '\\(e^{A(t-s)} = e^{-(t-s)}I\\). Component 1: \\(x_1(t) = \\int_0^t e^{-(t-s)} \\cdot 1\\,ds = 1 - e^{-t}\\). Component 2: \\(x_2(t) = \\int_0^t e^{-(t-s)} s\\,ds = t - 1 + e^{-t}\\) (integrate by parts). So \\(\\mathbf{x}(t) = \\begin{pmatrix} 1 - e^{-t} \\\\ t - 1 + e^{-t} \\end{pmatrix}\\).'
                 },
                 {
-                    question: 'Show directly that \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{g}(s)\\,ds\\) satisfies the initial condition \\(\\mathbf{x}(0) = \\mathbf{x}_0\\).',
-                    hint: 'Evaluate at \\(t=0\\): the first term gives \\(e^{A\\cdot 0}\\mathbf{x}_0 = I\\mathbf{x}_0\\); the integral from 0 to 0 is 0.',
-                    solution: 'At \\(t=0\\): \\(\\mathbf{x}(0) = e^{A\\cdot 0}\\mathbf{x}_0 + \\int_0^0 e^{A(0-s)}\\mathbf{g}(s)\\,ds = I\\mathbf{x}_0 + \\mathbf{0} = \\mathbf{x}_0\\). \\(\\checkmark\\)'
-                },
-                {
-                    question: 'Give a physical interpretation of the kernel \\(e^{A(t-s)}\\mathbf{g}(s)\\) in the variation of parameters formula. Why does it depend on \\(t - s\\) rather than \\(t\\) and \\(s\\) separately?',
-                    hint: 'Think of \\(\\mathbf{g}(s)\\,ds\\) as an impulse applied at time \\(s\\). How does the system respond to that impulse at a later time \\(t\\)?',
-                    solution: '\\(\\mathbf{g}(s)\\,ds\\) is an instantaneous kick applied at time \\(s\\). The system then evolves freely under \\(A\\) for duration \\(t - s\\), contributing \\(e^{A(t-s)}\\mathbf{g}(s)\\,ds\\) at time \\(t\\). Dependence on \\(t-s\\) reflects time-translation invariance: a constant-coefficient system behaves the same regardless of when the impulse is applied; only the elapsed time since the impulse matters.'
+                    question: 'Why does the convolution integral \\(\\int_0^t e^{A(t-s)}\\mathbf{f}(s)\\,ds\\) vanish at \\(t = 0\\)?',
+                    hint: 'Consider what happens to the limits of integration when \\(t = 0\\).',
+                    solution: 'At \\(t = 0\\), the integral becomes \\(\\int_0^0 (\\cdots)\\,ds = 0\\). This is correct: at time zero, no forcing has yet been applied, so the particular part contributes nothing. The entire initial condition is carried by the homogeneous part \\(e^{A \\cdot 0}\\mathbf{x}_0 = \\mathbf{x}_0\\).'
                 }
             ]
         },
 
         // ================================================================
-        // SECTION 6: Bridge
+        // SECTION 6: Bridge to Nonlinear Systems
         // ================================================================
         {
             id: 'sec-bridge',
-            title: 'Bridge',
+            title: 'Bridge: Linearization & Beyond',
             content: `
-<h2>Bridge: From Matrix Exponentials to Nonlinear Dynamics</h2>
+<h2>From Linear to Nonlinear: The Matrix Exponential as a Bridge</h2>
 
-<p>The matrix exponential closes the loop on linear systems. Let us consolidate what \\(e^{At}\\) accomplishes and preview what lies ahead.</p>
+<p>The matrix exponential is not just a tool for solving linear systems; it is the foundation for understanding nonlinear ones. Here is why.</p>
 
-<h3>What e^{At} Achieves</h3>
+<h3>Linearization and the Local Flow</h3>
 
-<table style="width:100%;border-collapse:collapse;margin:1em 0;">
-<thead>
-<tr style="border-bottom:1px solid #30363d;">
-<th style="text-align:left;padding:8px;color:#8b949e;">Problem</th>
-<th style="text-align:left;padding:8px;color:#8b949e;">Solution</th>
-</tr>
-</thead>
-<tbody>
-<tr style="border-bottom:1px solid #1a1a40;">
-<td style="padding:8px;">\\(\\mathbf{x}' = A\\mathbf{x},\\ \\mathbf{x}(0)=\\mathbf{x}_0\\)</td>
-<td style="padding:8px;">\\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0\\)</td>
-</tr>
-<tr style="border-bottom:1px solid #1a1a40;">
-<td style="padding:8px;">\\(\\mathbf{x}' = A\\mathbf{x}+\\mathbf{g}(t),\\ \\mathbf{x}(0)=\\mathbf{x}_0\\)</td>
-<td style="padding:8px;">\\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{g}(s)\\,ds\\)</td>
-</tr>
-<tr style="border-bottom:1px solid #1a1a40;">
-<td style="padding:8px;">Fundamental matrix with \\(\\Phi(0) = I\\)</td>
-<td style="padding:8px;">\\(\\Phi(t) = e^{At}\\)</td>
-</tr>
-<tr>
-<td style="padding:8px;">Flow map of \\(\\mathbf{x}' = A\\mathbf{x}\\)</td>
-<td style="padding:8px;">\\(\\varphi_t(\\mathbf{x}_0) = e^{At}\\mathbf{x}_0\\)</td>
-</tr>
-</tbody>
-</table>
+<p>Consider a nonlinear system \\(\\mathbf{x}' = \\mathbf{F}(\\mathbf{x})\\) with an equilibrium at \\(\\mathbf{x}^*\\) (so \\(\\mathbf{F}(\\mathbf{x}^*) = \\mathbf{0}\\)). Near \\(\\mathbf{x}^*\\), the system is well approximated by its linearization:</p>
+\\[
+\\mathbf{y}' = A\\mathbf{y}, \\qquad A = D\\mathbf{F}(\\mathbf{x}^*) \\quad \\text{(the Jacobian matrix at }\\mathbf{x}^*\\text{)}.
+\\]
 
-<h3>The Flow Perspective</h3>
+<p>The matrix exponential \\(e^{At}\\) gives the <em>local flow</em> near the equilibrium. The Hartman-Grobman theorem (Chapter 15) makes this precise: if \\(A\\) has no eigenvalues on the imaginary axis, then the nonlinear flow is <em>topologically conjugate</em> to the linear flow \\(e^{At}\\) near \\(\\mathbf{x}^*\\). In other words, the phase portrait of the nonlinear system near \\(\\mathbf{x}^*\\) looks qualitatively like the phase portrait generated by \\(e^{At}\\).</p>
 
-<p>We can think of \\(e^{At}\\) as a <em>flow</em>: it simultaneously moves every point of \\(\\mathbb{R}^n\\) along the vector field \\(A\\mathbf{x}\\). For linear systems this flow is particularly clean: it is a one-parameter group of linear maps satisfying \\(\\varphi_0 = \\text{id}\\) and \\(\\varphi_{t+s} = \\varphi_t \\circ \\varphi_s\\).</p>
+<h3>The Spectrum Determines Stability</h3>
 
-<div class="viz-placeholder" data-viz="viz-flow-map"></div>
-
-<h3>Stability via Eigenvalues</h3>
-
-<p>The long-time behavior of \\(e^{At}\\mathbf{x}_0\\) depends on the eigenvalues of \\(A\\):</p>
-
-<ul>
-    <li><strong>All \\(\\operatorname{Re}(\\lambda_j) < 0\\):</strong> \\(e^{At} \\to 0\\) as \\(t \\to \\infty\\) — asymptotically stable.</li>
-    <li><strong>Some \\(\\operatorname{Re}(\\lambda_j) > 0\\):</strong> \\(\\|e^{At}\\| \\to \\infty\\) — unstable.</li>
-    <li><strong>All \\(\\operatorname{Re}(\\lambda_j) \\le 0\\) with purely imaginary eigenvalues simple:</strong> bounded — stable but not asymptotically stable.</li>
-</ul>
-
-<h3>Preview: Nonlinear Systems (Chapter 15)</h3>
-
-<p>For a nonlinear system \\(\\mathbf{x}' = \\mathbf{f}(\\mathbf{x})\\), the <em>linearization</em> at an equilibrium \\(\\mathbf{x}^*\\) is \\(\\mathbf{y}' = D\\mathbf{f}(\\mathbf{x}^*)\\mathbf{y}\\). The Jacobian \\(D\\mathbf{f}(\\mathbf{x}^*)\\) plays the role of \\(A\\), and \\(e^{D\\mathbf{f}(\\mathbf{x}^*)t}\\) governs the local behavior near \\(\\mathbf{x}^*\\). The matrix exponential is thus the bridge between linear theory and the analysis of nonlinear flows.</p>
-
-<div class="env-block remark">
-    <div class="env-title">Exponential Map in Lie Theory</div>
+<div class="env-block theorem">
+    <div class="env-title">Theorem 14.7 (Spectral Stability Criterion)</div>
     <div class="env-body">
-        <p>In differential geometry and Lie group theory, the matrix exponential \\(\\exp: \\mathfrak{g} \\to G\\) maps a Lie algebra (the tangent space at the identity) to the Lie group itself. For \\(G = GL_n(\\mathbb{R})\\), this is exactly \\(A \\mapsto e^A\\). Linear ODE theory is therefore a first encounter with ideas that generalize far beyond calculus.</p>
+        <p>Let \\(\\sigma(A) = \\{\\lambda_1, \\ldots, \\lambda_n\\}\\) be the eigenvalues of \\(A\\). Then:</p>
+        <ol>
+            <li>\\(\\|e^{At}\\| \\to 0\\) as \\(t \\to \\infty\\) if and only if \\(\\operatorname{Re}(\\lambda_i) < 0\\) for all \\(i\\) (asymptotic stability).</li>
+            <li>\\(\\|e^{At}\\|\\) remains bounded for all \\(t \\geq 0\\) if and only if \\(\\operatorname{Re}(\\lambda_i) \\leq 0\\) for all \\(i\\), and any eigenvalue with \\(\\operatorname{Re}(\\lambda_i) = 0\\) has equal algebraic and geometric multiplicity.</li>
+            <li>If any \\(\\operatorname{Re}(\\lambda_i) > 0\\), then \\(\\|e^{At}\\| \\to \\infty\\) (unstable).</li>
+        </ol>
     </div>
 </div>
+
+<p>This theorem connects the algebraic data (eigenvalues) to the dynamical behavior (growth/decay). It is the workhorse behind stability analysis in every branch of applied mathematics and engineering.</p>
+
+<h3>Looking Ahead</h3>
+
+<div class="env-block remark">
+    <div class="env-title">What Comes Next</div>
+    <div class="env-body">
+        <ul>
+            <li><strong>Chapter 15 (Nonlinear Systems):</strong> The Hartman-Grobman theorem uses \\(e^{At}\\) to classify equilibria of nonlinear systems.</li>
+            <li><strong>Chapter 16 (Lyapunov Stability):</strong> Lyapunov functions give stability conditions that do not require computing eigenvalues, but the matrix exponential provides the benchmark case.</li>
+            <li><strong>Chapter 17 (Limit Cycles):</strong> Floquet theory generalizes the matrix exponential to systems with periodic coefficients, \\(\\mathbf{x}' = A(t)\\mathbf{x}\\).</li>
+            <li><strong>Control Theory:</strong> The formula \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)} B\\mathbf{u}(s)\\,ds\\) is the foundation of linear control theory (controllability, observability, state feedback).</li>
+        </ul>
+    </div>
+</div>
+
+<h3>Summary of the Chapter</h3>
+
+<p>We have built one of the most powerful tools in the theory of linear ODEs:</p>
+<ol>
+    <li>The matrix exponential \\(e^{At}\\) is defined by the power series \\(\\sum_{k=0}^\\infty \\frac{(At)^k}{k!}\\), which converges for every matrix.</li>
+    <li>It can be computed via diagonalization (\\(P e^{Dt} P^{-1}\\)), Jordan form (for defective matrices), or the Cayley-Hamilton theorem (polynomial representation).</li>
+    <li>It is the fundamental matrix: \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0\\) solves \\(\\mathbf{x}' = A\\mathbf{x}\\).</li>
+    <li>For nonhomogeneous systems, the variation of parameters formula (Duhamel's principle) gives \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0 + \\int_0^t e^{A(t-s)}\\mathbf{f}(s)\\,ds\\).</li>
+    <li>The eigenvalues of \\(A\\) determine the long-time behavior of \\(e^{At}\\), connecting algebra to dynamics.</li>
+</ol>
 `,
-            visualizations: [
-                {
-                    id: 'viz-flow-map',
-                    title: '\\(e^{At}\\) as a Flow: Every Initial Point Moves Simultaneously',
-                    description: 'A grid of initial conditions all flow simultaneously under x\'=Ax. Each point traces the curve e^{At}x₀. Toggle Play to animate.',
-                    setup: function(body, controls) {
-                        var viz = new VizEngine(body, { width: 560, height: 420, originX: 280, originY: 210, scale: 60 });
-
-                        // Choose A with spiral sink: eigenvalues -0.15 ± 0.9i
-                        var a11 = -0.15, a12 = -0.9, a21 = 0.9, a22 = -0.15;
-
-                        var tCur = 0;
-                        var animating = false;
-                        var animId = null;
-
-                        var tSlider = VizEngine.createSlider(controls, 't', 0, 8, 0, 0.05, function(v){
-                            tCur = v; draw();
-                        });
-                        var btnPlay = VizEngine.createButton(controls, 'Play', function(){
-                            if (animating){ animating=false; btnPlay.textContent='Play'; if(animId) cancelAnimationFrame(animId); }
-                            else { animating=true; btnPlay.textContent='Pause'; animate(); }
-                        });
-
-                        // Closed form for e^{At} with complex eigenvalues λ = μ ± iω
-                        // μ = (a11+a22)/2, ω² = -(λ1-λ2)²/4 = -((a11-a22)²/4 + a12*a21)
-                        function eAt(t) {
-                            var tr2 = a11+a22;
-                            var det2 = a11*a22-a12*a21;
-                            var mu = tr2/2;
-                            var disc = tr2*tr2-4*det2;
-                            if (disc < 0) {
-                                var omega = Math.sqrt(-disc)/2;
-                                var emu = Math.exp(mu*t);
-                                var ct = Math.cos(omega*t), st = Math.sin(omega*t);
-                                // e^{At} = e^{mu*t}[(cos(wt)I + sin(wt)/w * (A - mu*I)]
-                                var B11 = a11-mu, B12 = a12, B21 = a21, B22 = a22-mu;
-                                return [
-                                    [emu*(ct + B11*st/omega), emu*(B12*st/omega)],
-                                    [emu*(B21*st/omega), emu*(ct + B22*st/omega)]
-                                ];
-                            } else {
-                                // Real eigenvalues - use series fallback
-                                var result = [[0,0],[0,0]];
-                                var Apow = [[1,0],[0,1]];
-                                var fact = 1;
-                                for (var k2 = 0; k2 <= 20; k2++) {
-                                    if (k2 > 0) {
-                                        var prev = [[Apow[0][0],Apow[0][1]],[Apow[1][0],Apow[1][1]]];
-                                        Apow = [[prev[0][0]*(a11*t)+prev[0][1]*(a21*t), prev[0][0]*(a12*t)+prev[0][1]*(a22*t)],
-                                                [prev[1][0]*(a11*t)+prev[1][1]*(a21*t), prev[1][0]*(a12*t)+prev[1][1]*(a22*t)]];
-                                        fact *= k2;
-                                    }
-                                    result[0][0]+=Apow[0][0]/fact; result[0][1]+=Apow[0][1]/fact;
-                                    result[1][0]+=Apow[1][0]/fact; result[1][1]+=Apow[1][1]/fact;
-                                }
-                                return result;
-                            }
-                        }
-
-                        function applyEAt(t, x0, y0) {
-                            var M = eAt(t);
-                            return [M[0][0]*x0+M[0][1]*y0, M[1][0]*x0+M[1][1]*y0];
-                        }
-
-                        // Grid of initial conditions
-                        var grid = [];
-                        for (var gi = -2; gi <= 2; gi++) {
-                            for (var gj = -2; gj <= 2; gj++) {
-                                grid.push([gi*0.9, gj*0.9]);
-                            }
-                        }
-                        var gridColors = [viz.colors.blue, viz.colors.teal, viz.colors.orange, viz.colors.purple, viz.colors.green];
-
-                        function draw() {
-                            viz.clear();
-                            viz.drawGrid(0.5);
-                            viz.drawAxes();
-
-                            var ctx = viz.ctx;
-
-                            // Draw trails
-                            for (var p = 0; p < grid.length; p++) {
-                                var x0 = grid[p][0], y0 = grid[p][1];
-                                var col = gridColors[p % gridColors.length];
-                                ctx.beginPath();
-                                ctx.strokeStyle = col + '55'; ctx.lineWidth = 1;
-                                var steps = 80;
-                                for (var si = 0; si <= steps; si++) {
-                                    var ti = tCur * si / steps;
-                                    var pos = applyEAt(ti, x0, y0);
-                                    var sc = viz.toScreen(pos[0], pos[1]);
-                                    si===0 ? ctx.moveTo(sc[0],sc[1]) : ctx.lineTo(sc[0],sc[1]);
-                                }
-                                ctx.stroke();
-                                // Current position dot
-                                var posT = applyEAt(tCur, x0, y0);
-                                viz.drawPoint(posT[0], posT[1], col, null, 4);
-                            }
-
-                            ctx.fillStyle = viz.colors.text; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('Flow \u03c6_t(x\u2080) = e^{At}x\u2080,   t = ' + tCur.toFixed(2), viz.width/2, viz.height - 14);
-                        }
-
-                        function animate() {
-                            if (!animating) return;
-                            tCur += 0.025;
-                            if (tCur > 8) tCur = 0;
-                            tSlider.value = tCur;
-                            draw();
-                            animId = requestAnimationFrame(animate);
-                        }
-
-                        draw();
-                        return {
-                            stopAnimation: function(){ animating=false; if(animId) cancelAnimationFrame(animId); }
-                        };
-                    }
-                }
-            ],
+            visualizations: [],
             exercises: [
                 {
-                    question: 'The one-parameter group property says \\(e^{A(t+s)} = e^{At}e^{As}\\). Verify this for \\(A = \\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}\\) by computing both sides explicitly.',
-                    hint: 'Compute \\(e^{A(t+s)}\\) as a diagonal matrix; compute \\(e^{At}e^{As}\\) by multiplying two diagonal matrices.',
-                    solution: '\\(e^{A(t+s)} = \\operatorname{diag}(e^{t+s}, e^{2(t+s)})\\). On the other side: \\(e^{At}e^{As} = \\operatorname{diag}(e^t, e^{2t})\\cdot\\operatorname{diag}(e^s, e^{2s}) = \\operatorname{diag}(e^{t+s}, e^{2(t+s)})\\). Both sides agree. \\(\\checkmark\\)'
+                    question: 'Consider the matrix \\(A = \\begin{pmatrix} -1 & 2 \\\\ -2 & -1 \\end{pmatrix}\\). (a) Find the eigenvalues. (b) Without computing \\(e^{At}\\), determine whether \\(\\|e^{At}\\| \\to 0\\) as \\(t \\to \\infty\\). (c) What type of phase portrait does this produce?',
+                    hint: 'The characteristic polynomial is \\(\\lambda^2 + 2\\lambda + 5 = 0\\). The eigenvalues are complex.',
+                    solution: '(a) \\(\\lambda = -1 \\pm 2i\\). (b) Since \\(\\operatorname{Re}(\\lambda) = -1 < 0\\) for both eigenvalues, \\(\\|e^{At}\\| \\to 0\\) (asymptotically stable). (c) Complex eigenvalues with negative real part give a <strong>stable spiral</strong> (all trajectories spiral inward to the origin).'
                 },
                 {
-                    question: 'If all eigenvalues of \\(A\\) have negative real parts, show that \\(\\|e^{At}\\mathbf{x}_0\\| \\to 0\\) as \\(t \\to \\infty\\) for any \\(\\mathbf{x}_0\\).',
-                    hint: 'Each component of \\(e^{At}\\mathbf{x}_0\\) is a linear combination of terms of the form \\(t^k e^{\\lambda_j t}\\). If \\(\\operatorname{Re}(\\lambda_j) < 0\\), these all decay.',
-                    solution: 'In the Jordan form, each entry of \\(e^{Jt}\\) is a polynomial in \\(t\\) times \\(e^{\\lambda_j t}\\). Since polynomial growth is dominated by the exponential: \\(t^k e^{\\lambda_j t} \\to 0\\) when \\(\\operatorname{Re}(\\lambda_j) < 0\\). So every entry of \\(e^{At}\\) decays to zero, and \\(\\|e^{At}\\mathbf{x}_0\\| \\le \\|e^{At}\\|\\|\\mathbf{x}_0\\| \\to 0\\).'
-                },
-                {
-                    question: '(Connecting chapters) Suppose \\(A\\) has purely imaginary eigenvalues \\(\\pm i\\omega\\). Describe the shape of the trajectories of \\(\\mathbf{x}(t) = e^{At}\\mathbf{x}_0\\) in the phase plane, and relate this to what you learned about centers in Chapter 13.',
-                    hint: '\\(e^{At}\\) involves \\(\\cos(\\omega t)\\) and \\(\\sin(\\omega t)\\): the solution oscillates. What geometric shape do oscillating solutions trace?',
-                    solution: 'Purely imaginary eigenvalues give \\(e^{At}\\) with entries involving \\(\\cos(\\omega t)\\) and \\(\\sin(\\omega t)\\). The solutions are periodic with period \\(2\\pi/\\omega\\) and trace closed ellipses (or circles if \\(A\\) is a pure rotation). This is the center equilibrium of Chapter 13: orbits neither spiral in nor out, and the origin is stable but not asymptotically stable.'
+                    question: 'Show that if \\(A\\) is skew-symmetric (\\(A^\\top = -A\\)), then \\(e^{At}\\) is orthogonal for all \\(t\\). What does this mean for the phase portrait?',
+                    hint: 'Consider \\(\\frac{d}{dt}(e^{At})^\\top e^{At}\\) and use the fact that \\((e^{At})^\\top = e^{A^\\top t}\\).',
+                    solution: '\\(\\frac{d}{dt}[(e^{At})^\\top e^{At}] = (A^\\top e^{A^\\top t}) e^{At} + e^{A^\\top t}(Ae^{At}) = e^{A^\\top t}(A^\\top + A)e^{At} = 0\\) since \\(A^\\top = -A\\). At \\(t=0\\), \\((e^{A\\cdot 0})^\\top e^{A\\cdot 0} = I\\), so \\((e^{At})^\\top e^{At} = I\\) for all \\(t\\). This means \\(e^{At}\\) preserves lengths and angles: the phase portrait consists of concentric circles (a center). All eigenvalues are purely imaginary.'
                 }
             ]
         }
